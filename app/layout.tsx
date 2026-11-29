@@ -5,6 +5,7 @@ import "./globals.css";
 import "./site.css";
 import { isProductionSite, siteUrl } from "@/lib/site";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
+import { StyleGuard } from "@/components/pwa/StyleGuard";
 
 /** Inter carries all UI text (weights 400/500/600); Satoshi Bold is the
  * display face for headings and the wordmark (website design). */
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         {children}
         <PwaRegister />
+        <StyleGuard />
       </body>
     </html>
   );
