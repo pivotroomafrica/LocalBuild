@@ -6,6 +6,7 @@ import { APPLICATION_FORM_ID, IdentityStepForm } from "@/components/expert/Onboa
 import { LiveProfilePreview } from "@/components/expert/LiveProfilePreview";
 import { previewValuesFrom } from "@/components/expert/previewValues";
 import { PhotoUpload } from "@/components/expert/PhotoUpload";
+import { nameDefaults } from "@/lib/auth/names";
 
 export default async function ExpertApplicationProfilePage({ searchParams }: PageProps<"/expert/application/profile">) {
   const expertProfile = await ensureExpertProfileDraft();
@@ -13,7 +14,7 @@ export default async function ExpertApplicationProfilePage({ searchParams }: Pag
   const [photoUrl, { saved }, { data: account }, categories, data] = await Promise.all([
     getExpertPhotoUrl(supabase, expertProfile.profile_image_path),
     searchParams,
-    supabase.from("profiles").select("full_name").eq("id", expertProfile.user_id).maybeSingle(),
+    supabase.from("profiles").select("full_name, first_name, last_name").eq("id", expertProfile.user_id).maybeSingle(),
     getActiveExpertCategories(supabase),
     getExpertApplicationData(supabase, expertProfile.user_id, expertProfile),
   ]);
@@ -46,7 +47,7 @@ export default async function ExpertApplicationProfilePage({ searchParams }: Pag
             <PhotoUpload currentPhotoUrl={photoUrl} />
           </div>
 
-          <IdentityStepForm profile={expertProfile} fullName={fullName} saved={saved === "1"} />
+          <IdentityStepForm profile={expertProfile} names={nameDefaults(account ?? {})} saved={saved === "1"} />
         </div>
         <LiveProfilePreview
           formId={APPLICATION_FORM_ID}

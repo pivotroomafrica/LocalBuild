@@ -1,5 +1,7 @@
 "use client";
 
+import { NameFields } from "@/components/auth/NameFields";
+import { nameDefaults } from "@/lib/auth/names";
 import { useActionState, useState } from "react";
 import { updateProfileAction, type ProfileActionState } from "@/lib/profile/actions";
 import { TextField } from "@/components/ui/TextField";
@@ -74,7 +76,7 @@ function ProfileSummary({
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-[var(--color-text)]">Personal Information</h2>
         <dl className="m-0">
-          <Row label="Full name" value={profile.full_name} />
+          <Row label="Name" value={profile.full_name} />
           <Row label="Email" value={email} />
           <Row label="Phone" value={profile.phone} />
           <Row label="Country" value={profile.country} />
@@ -160,14 +162,7 @@ export function ProfileForm({ email, profile, customerProfile, industries }: Pro
       <section className="flex flex-col gap-4">
         <h2 className="text-base font-semibold text-[var(--color-text)]">Personal Information</h2>
 
-        <TextField
-          label="Full Name"
-          name="full_name"
-          type="text"
-          defaultValue={profile.full_name}
-          maxLength={100}
-          required
-        />
+        <NameFields defaults={nameDefaults(profile)} />
 
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-[var(--color-text)]">Email</span>

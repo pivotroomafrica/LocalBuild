@@ -1,5 +1,6 @@
 "use server";
 
+import { readNames } from "@/lib/auth/names";
 import { checkListedCity } from "@/lib/geo/cityCheck";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,7 +8,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyAuthError } from "@/lib/auth/errors";
 import {
-  validateFullName,
   validatePassword,
   validatePhone,
 } from "@/lib/validation/profile";
@@ -27,25 +27,6 @@ async function siteOrigin() {
   if (configured) return configured;
   const originHeader = (await headers()).get("origin");
   return originHeader ?? "http://localhost:3000";
-}
-
-type Names = { first_name: string; middle_name: string | null; last_name: string; full_name: string };
-
-/** First and last name required, middle optional; full_name is built from
- * them (it's the one name the rest of the app shows). */
-function readNames(formData: FormData): Names | { error: string } {
-  const clean = (key: string) => String(formData.get(key) ?? "").trim().replace(/\s+/g, " ");
-  const first = clean("first_name");
-  const middle = clean("middle_name");
-  const last = clean("last_name");
-  if (!first) return { error: "Enter your first name." };
-  if (!last) return { error: "Enter your last name." };
-  if (first.length > 50 || middle.length > 50 || last.length > 50) {
-    return { error: "Each name must be 50 characters or fewer." };
-  }
-  const full = validateFullName([first, middle, last].filter(Boolean).join(" "));
-  if (!full.valid) return { error: full.error };
-  return { first_name: first, middle_name: middle || null, last_name: last, full_name: full.value };
 }
 
 /** The Terms and Privacy Policy box must be ticked to create an account. */

@@ -1,5 +1,6 @@
 "use server";
 
+import { readNames } from "@/lib/auth/names";
 import { checkListedCity } from "@/lib/geo/cityCheck";
 import { revalidatePath } from "next/cache";
 import { invalidatePublicExperts } from "@/lib/public/cached";
@@ -11,7 +12,6 @@ import {
   validateCurrentRole,
   validateEmploymentType,
   validateExperienceRange,
-  validateFullName,
   validateLinkedinUrl,
   validateOptionalPhone,
 } from "@/lib/validation/profile";
@@ -41,8 +41,8 @@ export async function updateProfileAction(
 
   if (!user) return { error: "You must be logged in to do that." };
 
-  const fullName = validateFullName(String(formData.get("full_name") ?? ""));
-  if (!fullName.valid) return { error: fullName.error };
+  const names = readNames(formData);
+  if ("error" in names) return { error: names.error };
 
   const phone = validateOptionalPhone(String(formData.get("phone") ?? ""));
   if (!phone.valid) return { error: phone.error };
@@ -82,7 +82,7 @@ export async function updateProfileAction(
   const { error: profileError } = await supabase
     .from("profiles")
     .update({
-      full_name: fullName.value,
+      ...names,
       phone: phone.value,
       country: country.value,
       city: city.value,

@@ -82,34 +82,48 @@ function Counted({
 }
 
 /** Step 1, "Introduce yourself" (the photo is uploaded separately). The name
- * question shows only when `fullName` is given (the expert's own form). */
+ * question (first and father's name) shows only when `names` is given (the
+ * expert's own form). */
 export function IdentityQuestions({
   profile,
-  fullName,
+  names,
   startAt = 1,
 }: {
   profile: ExpertProfile;
-  fullName?: string;
+  names?: { first: string; last: string };
   startAt?: number;
 }) {
   const known = (profile.languages ?? []).filter((l) => COMMON_LANGUAGES.includes(l));
   const other = (profile.languages ?? []).filter((l) => !COMMON_LANGUAGES.includes(l)).join(", ");
-  const first = fullName === undefined ? startAt : startAt + 1;
+  const first = names === undefined ? startAt : startAt + 1;
 
   return (
     <>
-      {fullName !== undefined ? (
-        <Question n={startAt} label="Your full name, as clients should see it" required htmlFor="q-name">
-          <input
-            id="q-name"
-            name="full_name"
-            className="input"
-            maxLength={100}
-            required
-            defaultValue={fullName}
-            autoComplete="name"
-            placeholder="e.g. Hailemichael Adugna"
-          />
+      {names !== undefined ? (
+        <Question n={startAt} label="Your name, as clients should see it" required htmlFor="q-name">
+          <div className="oq-two">
+            <input
+              id="q-name"
+              name="first_name"
+              className="input"
+              maxLength={50}
+              required
+              defaultValue={names.first}
+              autoComplete="given-name"
+              aria-label="First name"
+              placeholder="First name"
+            />
+            <input
+              name="last_name"
+              className="input"
+              maxLength={50}
+              required
+              defaultValue={names.last}
+              autoComplete="family-name"
+              aria-label="Father's name"
+              placeholder="Father's name"
+            />
+          </div>
         </Question>
       ) : null}
 

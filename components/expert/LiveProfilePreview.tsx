@@ -47,6 +47,13 @@ function readForm(form: HTMLFormElement, saved: PreviewValues): PreviewValues {
   for (const [key, name] of TEXT_FIELDS) {
     if (has(name)) (next[key] as string) = String(data.get(name) ?? "").trim();
   }
+  // The name is typed as first name + father's name.
+  if (has("first_name")) {
+    next.fullName = [data.get("first_name"), data.get("last_name")]
+      .map((part) => String(part ?? "").trim())
+      .filter(Boolean)
+      .join(" ");
+  }
   if (has("languages") || has("languages_other")) {
     const other = String(data.get("languages_other") ?? "")
       .split(",")

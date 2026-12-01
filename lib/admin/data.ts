@@ -174,6 +174,8 @@ export async function getAdminExpertList(
 export type AdminExpertDetail = {
   id: string;
   full_name: string;
+  first_name: string | null;
+  last_name: string | null;
 };
 
 /** Identity info for the admin detail page header -- just the applicant's
@@ -184,6 +186,6 @@ export async function getApplicantIdentity(
   supabase: TypedClient,
   userId: string,
 ): Promise<AdminExpertDetail | null> {
-  const { data } = await supabase.from("profiles").select("id, full_name").eq("id", userId).maybeSingle();
+  const { data } = await supabase.from("profiles").select("id, full_name, first_name, last_name").eq("id", userId).maybeSingle();
   return data;
 }

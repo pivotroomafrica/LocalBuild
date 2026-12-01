@@ -31,11 +31,11 @@ function StepButtons({ isPending, next }: { isPending: boolean; next: string }) 
 /** Onboarding step 1, "Introduce yourself". */
 export function IdentityStepForm({
   profile,
-  fullName,
+  names,
   saved,
 }: {
   profile: ExpertProfile;
-  fullName: string;
+  names: { first: string; last: string };
   saved: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(saveOnboardingIdentityAction, initialState);
@@ -48,7 +48,7 @@ export function IdentityStepForm({
           <SavedToast />
         </>
       ) : null}
-      <IdentityQuestions profile={profile} fullName={fullName} startAt={2} />
+      <IdentityQuestions profile={profile} names={names} startAt={2} />
       <StepButtons isPending={isPending} next="step 2" />
     </form>
   );

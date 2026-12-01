@@ -22,12 +22,12 @@ function Result({ state, saved }: { state: AdminActionState; saved: string }) {
 /** Admin edit of every detail the expert gave during onboarding. */
 export function AdminExpertProfileEditor({
   profile,
-  fullName,
+  names,
   categories,
   selectedCategoryIds,
 }: {
   profile: ExpertProfile;
-  fullName: string;
+  names: { first: string; last: string };
   categories: ExpertCategory[];
   selectedCategoryIds: string[];
 }) {
@@ -35,7 +35,7 @@ export function AdminExpertProfileEditor({
   return (
     <form action={formAction} className="oq-form">
       <input type="hidden" name="expert_profile_id" value={profile.id} />
-      <IdentityQuestions profile={profile} fullName={fullName} startAt={1} />
+      <IdentityQuestions profile={profile} names={names} startAt={1} />
       <ExpertiseQuestions profile={profile} categories={categories} selectedCategoryIds={selectedCategoryIds} startAt={8} />
       <div className="oq">
         <div className="oq-head">

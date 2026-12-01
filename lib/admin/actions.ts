@@ -1,12 +1,12 @@
 "use server";
 
+import { readNames } from "@/lib/auth/names";
 import { revalidatePath } from "next/cache";
 import { invalidatePublicExperts } from "@/lib/public/cached";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminForAction } from "@/lib/admin/data";
 import { getExpertApplicationDataById, getMissingRequiredFields } from "@/lib/expert/data";
 import { validateReviewMessage } from "@/lib/validation/expert";
-import { validateFullName } from "@/lib/validation/profile";
 import { HIDEABLE_FIELDS, parseExpertiseFields, parseIdentityFields, parseResponseTime } from "@/lib/expert/profileFields";
 import { syncExpertCategories } from "@/lib/expert/categorySync";
 import { notifyExpertOutcome } from "@/lib/notify/account";
@@ -564,10 +564,10 @@ export async function adminSaveExpertProfileAction(
   if (!data || data.length === 0) return { error: "Expert not found." };
 
   // The name lives on the expert's account profile (admin policy, 053).
-  if (formData.has("full_name")) {
-    const fullName = validateFullName(String(formData.get("full_name") ?? ""));
-    if (!fullName.valid) return { error: fullName.error };
-    const { error: nameError } = await supabase.from("profiles").update({ full_name: fullName.value }).eq("id", data[0].user_id);
+  if (formData.has("first_name")) {
+    const names = readNames(formData);
+    if ("error" in names) return { error: names.error.replace("your", "their") };
+    const { error: nameError } = await supabase.from("profiles").update(names).eq("id", data[0].user_id);
     if (nameError) return { error: GENERIC_ERROR };
   }
 

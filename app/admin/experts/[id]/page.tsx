@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { nameDefaults } from "@/lib/auth/names";
 import { createClient } from "@/lib/supabase/server";
 import {
   getActiveExpertCategories,
@@ -147,7 +148,7 @@ export default async function AdminExpertDetailPage({ params }: PageProps<"/admi
         </p>
         <AdminExpertProfileEditor
           profile={expertProfile}
-          fullName={identity?.full_name ?? ""}
+          names={nameDefaults(identity ?? {})}
           categories={allCategories}
           selectedCategoryIds={categoryIds}
         />

@@ -1,5 +1,6 @@
 "use server";
 
+import { readNames } from "@/lib/auth/names";
 import { revalidatePath } from "next/cache";
 import { invalidatePublicExperts } from "@/lib/public/cached";
 import { redirect } from "next/navigation";
@@ -9,7 +10,6 @@ import { getExpertApplicationData, getMissingRequiredFields } from "@/lib/expert
 import { parseIdentityFieldsChecked } from "@/lib/expert/identityFields";
 import { parseExpertiseFields, parseResponseTime } from "@/lib/expert/profileFields";
 import { syncExpertCategories } from "@/lib/expert/categorySync";
-import { validateFullName } from "@/lib/validation/profile";
 import {
   validateBasePrice,
   validateDurations,
@@ -117,10 +117,10 @@ export async function saveOnboardingIdentityAction(
   if (!parsed.ok) return { error: parsed.error };
 
   // The name lives on the shared account profile, not the expert row.
-  if (formData.has("full_name")) {
-    const fullName = validateFullName(String(formData.get("full_name") ?? ""));
-    if (!fullName.valid) return { error: fullName.error };
-    const { error: nameError } = await supabase.from("profiles").update({ full_name: fullName.value }).eq("id", user.id);
+  if (formData.has("first_name")) {
+    const names = readNames(formData);
+    if ("error" in names) return { error: names.error };
+    const { error: nameError } = await supabase.from("profiles").update(names).eq("id", user.id);
     if (nameError) return { error: GENERIC_ERROR };
   }
 
