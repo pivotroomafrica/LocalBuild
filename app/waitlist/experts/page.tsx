@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
+import { ThemeSwitch, ThemeToggle } from "@/components/theme/ThemeSwitch";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -217,8 +217,9 @@ export default async function WaitlistExpertsPage() {
           <BrandLogo size={28} label="" className="wl-logo" />
         </Link>
         <div className="wl-account">
+            <ThemeToggle className="wl-theme-toggle" />
           <Link href="/waitlist" className="wl-top-link">
-            For clients
+            <span className="wl-for">For </span>clients
           </Link>
           {user ? (
             <form action={signOutAction}>

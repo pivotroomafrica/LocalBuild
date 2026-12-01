@@ -1745,3 +1745,45 @@ html:has(.wl) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+/* Header on phones: room for the theme button next to the links. */
+@media (max-width: 640px) {
+  .pr .wl-top {
+    gap: 8px;
+  }
+  .pr .wl-account {
+    gap: 6px;
+  }
+  .pr .wl-top .theme-toggle {
+    width: 34px;
+    height: 34px;
+  }
+  .pr .wl-top .theme-toggle .ms {
+    font-size: 18px;
+  }
+  .pr .wl-top-btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .pr .wl-for {
+    display: none;
+  }
+  .pr .wl-top-link {
+    text-transform: capitalize;
+  }
+}
+@media (max-width: 340px) {
+  .pr .wl-top .wl-logo,
+  .pr svg.wl-logo {
+    height: 14px !important;
+    width: auto;
+  }
+  .pr .wl-top .theme-toggle {
+    width: 32px;
+    height: 32px;
+  }
+  .pr .wl-top-btn {
+    padding-inline: 10px;
+  }
+}

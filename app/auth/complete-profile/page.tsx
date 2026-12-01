@@ -31,12 +31,13 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
     redirect(next ?? (await homePathFor(supabase, user.id)));
   }
 
-  // Google gives one full name; offer it split as a starting point.
+  // Google gives one full name; offer it split as a starting point. The
+  // father's name is the second name ("Abebe Kebede Alemu" -> Kebede).
   const parts = (profile?.full_name ?? "").trim().split(/\s+/).filter(Boolean);
   const defaults = {
     first: profile?.first_name ?? parts[0] ?? "",
-    middle: profile?.middle_name ?? (parts.length > 2 ? parts.slice(1, -1).join(" ") : ""),
-    last: profile?.last_name ?? (parts.length > 1 ? parts[parts.length - 1] : ""),
+    middle: "",
+    last: profile?.last_name ?? parts[1] ?? "",
   };
 
   return (

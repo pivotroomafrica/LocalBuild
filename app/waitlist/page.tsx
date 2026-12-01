@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
+import { ThemeSwitch, ThemeToggle } from "@/components/theme/ThemeSwitch";
 import { CompareSequence } from "@/components/waitlist/CompareSequence";
 import { HowSequence, type HowStep } from "@/components/waitlist/HowSequence";
 import { PairSequence, type Pair } from "@/components/waitlist/PairSequence";
@@ -214,6 +214,7 @@ export default async function WaitlistPage() {
         <BrandLogo size={28} className="wl-logo" />
         {user ? (
           <form action={signOutAction} className="wl-account">
+            <ThemeToggle className="wl-theme-toggle" />
             <span className="wl-who">{user.email}</span>
             <button type="submit" className="btn btn-line wl-top-btn">
               Sign out
@@ -221,8 +222,9 @@ export default async function WaitlistPage() {
           </form>
         ) : (
           <div className="wl-account">
+            <ThemeToggle className="wl-theme-toggle" />
             <Link href="/waitlist/experts" className="wl-top-link">
-              For experts
+              <span className="wl-for">For </span>experts
             </Link>
             <Link href="/auth/login" className="btn btn-line wl-top-btn">
               Log in

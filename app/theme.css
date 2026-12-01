@@ -251,3 +251,30 @@
   background: #eceef1;
   color: #0d0f12;
 }
+
+/* One-tap light/dark button (waitlist headers). */
+.theme-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--pr-line, #e4e6e9);
+  border-radius: 999px;
+  background: var(--pr-surface, #ffffff);
+  color: var(--pr-ink, #0d0f12);
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+.theme-toggle:hover {
+  border-color: var(--pr-ink, #0d0f12);
+}
+.theme-toggle .ms {
+  font-size: 20px;
+}
+@media (max-width: 400px) {
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}

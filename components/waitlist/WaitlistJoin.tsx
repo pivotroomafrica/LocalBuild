@@ -139,7 +139,7 @@ export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
         ) : null}
       </div>
 
-      <NameFields fatherName={expert} />
+      <NameFields />
       <TextField label="Email" name="email" type="email" autoComplete="email" maxLength={254} required />
       <TextField
         label="Password"

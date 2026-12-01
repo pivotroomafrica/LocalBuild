@@ -121,8 +121,7 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
 
       <fieldset data-step="1" className="su-fieldset" hidden={step !== 1}>
         <legend className="sr-only">{STEPS[1]}</legend>
-        {/* Experts (heading to /expert/...) give first and father's name. */}
-        <NameFields fatherName={next.startsWith("/expert")} />
+        <NameFields />
         <PhoneField label="Phone number" required />
       </fieldset>
 

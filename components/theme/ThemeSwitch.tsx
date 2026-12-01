@@ -24,6 +24,38 @@ function apply(choice: Choice) {
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 }
 
+/** One button that flips between light and dark (tight headers). */
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const [dark, setDark] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => setDark(document.documentElement.getAttribute("data-theme") === "dark"));
+  }, []);
+
+  function flip() {
+    const next: Choice = dark ? "light" : "dark";
+    try {
+      localStorage.setItem("pr-theme", next);
+    } catch {}
+    apply(next);
+    setDark(!dark);
+  }
+
+  return (
+    <button
+      type="button"
+      className={`theme-toggle ${className}`}
+      onClick={flip}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Light mode" : "Dark mode"}
+    >
+      <span className="ms" aria-hidden="true">
+        {dark ? "light_mode" : "dark_mode"}
+      </span>
+    </button>
+  );
+}
+
 /**
  * Light / Dark / Auto (follows the device). Remembered on this device.
  * `compact` shows icons only (headers); otherwise icons with labels.
