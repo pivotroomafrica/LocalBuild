@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { SiteLogo } from "@/components/site/SiteChrome";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 
@@ -13,6 +14,7 @@ export function SiteFooter() {
             <SiteLogo tone="white" label="Pivotroom.Africa" />
             <span>One hour with someone whose time you couldn&apos;t otherwise get.</span>
             <InstallAppButton className="on-ink" />
+            <ThemeSwitch className="on-ink" />
           </div>
           <div className="cols">
             <div className="col">

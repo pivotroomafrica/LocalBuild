@@ -74,7 +74,7 @@ export default async function AboutPage() {
             </span>
             <h1 id="about-title" className="d ah-h">
               East Africa&apos;s best business advice was never written down.{" "}
-              <span style={{ color: "#2b4fe0" }}>Now you can book it.</span>
+              <span style={{ color: "var(--pr-blue)" }}>Now you can book it.</span>
             </h1>
             <p className="ah-p">
               It lives in the heads of people who have already done what you are about to try. Pivotroom finds them,
@@ -104,7 +104,7 @@ export default async function AboutPage() {
         </a>
       </section>
 
-      <section id="story" style={{ background: "#ffffff" }}>
+      <section id="story" style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section split">
           <h2 className="h2">Why we built Pivotroom</h2>
           <div className="stack" style={{ gap: 16, fontSize: 18, lineHeight: 1.65 }}>
@@ -128,7 +128,7 @@ export default async function AboutPage() {
       </section>
 
       {figures.length > 0 ? (
-        <section style={{ background: "#ffffff" }}>
+        <section style={{ background: "var(--pr-surface)" }}>
           <div className="wrap stack" style={{ paddingBlockEnd: "clamp(80px, 9vw, 128px)", gap: 40 }}>
             <h2 className="h2">Pivotroom today</h2>
             <div className="nums">
@@ -145,25 +145,25 @@ export default async function AboutPage() {
 
       <AboutRules />
 
-      <section className="ink" style={{ background: "#0d0f12", color: "#ffffff" }}>
+      <section className="ink" style={{ background: "var(--pr-ink)", color: "var(--pr-on-ink)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 16 }}>
             <h2 className="h2">How someone becomes a Pivotroom expert</h2>
-            <p style={{ margin: 0, color: "#9ba1aa", maxWidth: "44ch" }}>
+            <p style={{ margin: 0, color: "var(--pr-slate-light)", maxWidth: "44ch" }}>
               Not everyone who applies is listed. Every expert passes the same checks, however well known they are.
             </p>
           </div>
           <ol className="steplist">
             {VETTING.map((step) => (
               <li key={step.n} style={{ borderColor: "#262a31" }}>
-                <span className="num" style={{ fontSize: 14, fontWeight: 500, color: "#9ba1aa" }}>
+                <span className="num" style={{ fontSize: 14, fontWeight: 500, color: "var(--pr-slate-light)" }}>
                   {step.n}
                 </span>
                 <span className="stack" style={{ gap: 2 }}>
                   <span className="d" style={{ fontSize: 19 }}>
                     {step.title}
                   </span>
-                  <span style={{ fontSize: 15, color: "#9ba1aa" }}>{step.body}</span>
+                  <span style={{ fontSize: 15, color: "var(--pr-slate-light)" }}>{step.body}</span>
                 </span>
               </li>
             ))}
@@ -171,7 +171,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ gap: 40 }}>
           <div className="stack" style={{ gap: 12 }}>
             <h2 className="h2">The people behind it</h2>
@@ -210,7 +210,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap stack" style={{ paddingBlockEnd: "clamp(80px, 9vw, 128px)", gap: 32 }}>
           <h2 className="h2">Where to go from here</h2>
           <div className="ctas2">
@@ -221,7 +221,7 @@ export default async function AboutPage() {
               <span className="d" style={{ fontSize: 26, lineHeight: 1.2 }}>
                 Find the person who has already solved what you&apos;re facing.
               </span>
-              <span className="link-arrow" style={{ color: "#2b4fe0" }}>
+              <span className="link-arrow" style={{ color: "var(--pr-blue)" }}>
                 Find an expert{" "}
                 <span className="ms af" aria-hidden="true">
                   arrow_forward
@@ -229,11 +229,11 @@ export default async function AboutPage() {
               </span>
             </Link>
             <Link href="/become-an-expert" className="dark">
-              <span style={{ fontSize: 14, fontWeight: 500, color: "#9ba1aa" }}>For experts</span>
+              <span style={{ fontSize: 14, fontWeight: 500, color: "var(--pr-slate-light)" }}>For experts</span>
               <span className="d" style={{ fontSize: 26, lineHeight: 1.2 }}>
                 Somebody needs exactly what you know. Give them an hour, at your price.
               </span>
-              <span className="link-arrow" style={{ color: "#7a94f0" }}>
+              <span className="link-arrow" style={{ color: "var(--pr-blue-on-ink)" }}>
                 Become an expert{" "}
                 <span className="ms af" aria-hidden="true">
                   arrow_forward

@@ -1,5 +1,6 @@
 "use client";
 
+import { MultiHint } from "@/components/ui/MultiHint";
 import { useState } from "react";
 import { ExperienceEditor } from "@/components/expert/ExperienceEditor";
 import { COMMON_LANGUAGES } from "@/lib/expert/profileFields";
@@ -159,6 +160,7 @@ export function IdentityQuestions({
       </Question>
 
       <Question n={first + 4} label="Which languages can you hold a session in?">
+        <MultiHint />
         <div className="oq-ticks" role="group" aria-label="Session languages">
           {COMMON_LANGUAGES.map((language) => (
             <label key={language} className="oq-tick">
@@ -211,9 +213,10 @@ export function ExpertiseQuestions({
     <>
       <Question
         n={startAt}
-        label={`Which areas do you advise on? Pick up to ${MAX_EXPERT_CATEGORIES}.`}
+        label="Which areas do you advise on?"
         required
       >
+        <MultiHint max={MAX_EXPERT_CATEGORIES} />
         <div className="oq-ticks" role="group" aria-label="Areas">
           {categories.map((category) => {
             const on = picked.has(category.id);

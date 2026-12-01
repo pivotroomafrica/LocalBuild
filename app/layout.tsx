@@ -3,9 +3,11 @@ import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./site.css";
+import "./theme.css";
 import { isProductionSite, siteUrl } from "@/lib/site";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { StyleGuard } from "@/components/pwa/StyleGuard";
+import { ThemeScript } from "@/components/theme/ThemeScript";
 
 /** Inter carries all UI text (weights 400/500/600); Satoshi Bold is the
  * display face for headings and the wordmark (website design). */
@@ -66,8 +68,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // ThemeScript sets data-theme before React loads.
+      suppressHydrationWarning
       className={`${inter.variable} ${notoEthiopic.variable} ${satoshi.variable} ${materialSymbols.variable} h-full antialiased`}
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         {children}
         <PwaRegister />

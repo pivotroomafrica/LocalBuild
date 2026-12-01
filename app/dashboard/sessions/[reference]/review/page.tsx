@@ -27,7 +27,7 @@ export default async function LeaveReviewPage({ params }: { params: Promise<{ re
           <span
             className="initials"
             aria-hidden="true"
-            style={{ width: 56, height: 56, borderRadius: 999, background: "#d5d8dd", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flex: "none" }}
+            style={{ width: 56, height: 56, borderRadius: 999, background: "var(--pr-photo)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flex: "none" }}
           >
             {initialsOf(detail.expertName)}
           </span>

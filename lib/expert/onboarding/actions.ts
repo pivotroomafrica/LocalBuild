@@ -27,7 +27,7 @@ import {
   type OnboardingAnswers,
 } from "@/lib/expert/onboarding/answers";
 import type { Json } from "@/types/database";
-import type { ExpertProfile } from "@/types/expert";
+import { SESSION_DURATIONS, type ExpertProfile } from "@/types/expert";
 
 const GENERIC_ERROR = "We couldn't save that. Please try again.";
 
@@ -344,7 +344,9 @@ export async function saveOnboardingAction(
   if (part === "pricing") {
     const price = validateBasePrice(answers.price);
     if (!price.valid) return { error: price.error };
-    const durations = validateDurations(answers.durations);
+    // Every session length is offered from onboarding (15-90 minutes,
+    // priced from the hourly rate); experts can change them later.
+    const durations = validateDurations([...SESSION_DURATIONS]);
     if (!durations.valid) return { error: durations.error };
     const format = validateSessionFormat(answers.online, answers.inPerson);
     if (!format.valid) return { error: format.error };

@@ -24,7 +24,7 @@ const MAILBOXES = [
 export default function ContactPage() {
   return (
     <>
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap stack" style={{ maxWidth: 1280, paddingBlock: "clamp(48px, 7vw, 88px)", gap: 16 }}>
           <span className="eyebrow">Contact</span>
           <h1 className="h1">Write to the right desk and get a faster answer.</h1>
@@ -34,7 +34,7 @@ export default function ContactPage() {
           </p>
         </div>
       </section>
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap" style={{ maxWidth: 1280, paddingBlock: "48px 128px" }}>
           <div className="mails">
             {MAILBOXES.map((box) => (
@@ -45,7 +45,7 @@ export default function ContactPage() {
                   </span>
                 </span>
                 <span className="stack" style={{ gap: 6 }}>
-                  <span className="d" style={{ fontSize: 20, color: "#0d0f12" }}>
+                  <span className="d" style={{ fontSize: 20, color: "var(--pr-ink)" }}>
                     {box.label}
                   </span>
                   <span className="muted" style={{ fontSize: 15 }}>

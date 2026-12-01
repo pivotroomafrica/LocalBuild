@@ -31,7 +31,7 @@ export function LegalPage({ docKey }: { docKey: LegalDocKey }) {
 
   return (
     <>
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap stack" style={{ maxWidth: 1280, paddingBlock: "clamp(40px, 6vw, 72px)", gap: 20 }}>
           <nav className="doctabs" aria-label="Legal documents">
             {LEGAL_DOCS.map((item) => (
@@ -51,13 +51,13 @@ export function LegalPage({ docKey }: { docKey: LegalDocKey }) {
             Last updated {LEGAL_LAST_UPDATED} · Effective {LEGAL_EFFECTIVE}
           </span>
           {!LEGAL_REVIEWED ? (
-            <p role="note" className="notice" style={{ margin: 0, maxWidth: "72ch", background: "#fffbeb", color: "#92400e" }}>
+            <p role="note" className="notice" style={{ margin: 0, maxWidth: "72ch", background: "var(--pr-tint-gold, #fffbeb)", color: "#92400e" }}>
               Draft under legal review. This text is not final and may change before Pivotroom launches.
             </p>
           ) : null}
         </div>
       </section>
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap legal" style={{ maxWidth: 1280, paddingBlock: "clamp(40px, 6vw, 72px) 120px" }}>
           <aside className="toc-wrap">
             <div className="tocd">

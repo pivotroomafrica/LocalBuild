@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { createClient } from "@/lib/supabase/server";
 import { signOutAction } from "@/lib/auth/actions";
 import { SignOutIconButton } from "@/components/site/SignOutIconButton";
@@ -149,6 +150,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
           {/* Clients and experts get the same main menu as the public site. */}
           {area !== "admin" ? <MegaNav sections={sections} /> : null}
           <span className="ws-acts">
+            <ThemeSwitch compact />
             {publicProfileHref ? (
               <Link href={publicProfileHref} className="btn btn-line even">
                 Public profile{" "}

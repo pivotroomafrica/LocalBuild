@@ -39,7 +39,7 @@ export function AboutRules() {
         <h2 id="rules-title" className="h2">
           Four rules
           <br />
-          <span style={{ color: "#2b4fe0" }}>we don&apos;t bend</span>
+          <span style={{ color: "var(--pr-blue)" }}>we don&apos;t bend</span>
         </h2>
         <p className="muted" style={{ margin: 0, maxWidth: "52ch" }}>
           Every decision on Pivotroom, from the way a profile looks to the way money moves, is tested against these.

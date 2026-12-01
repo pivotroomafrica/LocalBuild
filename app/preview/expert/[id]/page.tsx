@@ -40,7 +40,7 @@ export default async function AdminExpertPreviewPage({ params }: PageProps<"/pre
         backHref={`/admin/experts/${id}`}
         backLabel="Back to the expert"
       />
-      <main className="flex-1" style={{ background: "#ffffff" }}>
+      <main className="flex-1" style={{ background: "var(--pr-surface)" }}>
         <ExpertDetailView profile={profile} />
       </main>
     </>

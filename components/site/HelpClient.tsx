@@ -50,10 +50,10 @@ export function HelpClient() {
       <div className="hcard">
         <div className="hhead">
           <span className="hpill">
-            <span className="num" style={{ color: "#9ba1aa" }}>
+            <span className="num" style={{ color: "var(--pr-slate-light)" }}>
               {FAQS.length}
             </span>
-            <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: "#0d0f12" }} />
+            <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: "var(--pr-ink)" }} />
             Help and FAQ
           </span>
           <h1 id="help-title" className="d" style={{ margin: 0, fontSize: "clamp(34px, 5vw, 60px)", lineHeight: 1.04, letterSpacing: "-0.03em", textWrap: "balance" }}>
@@ -63,7 +63,7 @@ export function HelpClient() {
             Booking, paying, meeting your expert and managing your account, in plain words.
           </p>
           <label className="hsearch">
-            <span className="ms" aria-hidden="true" style={{ fontSize: 22, color: "#5c616a" }}>
+            <span className="ms" aria-hidden="true" style={{ fontSize: 22, color: "var(--pr-slate)" }}>
               search
             </span>
             <span className="sr">Search the help pages</span>
@@ -169,7 +169,7 @@ export function HelpClient() {
               </span>
             </span>
           </a>
-          <span style={{ color: "#9ba1aa", fontSize: 13 }}>Include your booking reference if you have one. A person replies.</span>
+          <span style={{ color: "var(--pr-slate-light)", fontSize: 13 }}>Include your booking reference if you have one. A person replies.</span>
         </div>
       </div>
     </section>

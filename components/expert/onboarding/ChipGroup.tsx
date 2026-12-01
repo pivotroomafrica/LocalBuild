@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MultiHint } from "@/components/ui/MultiHint";
 
 /**
  * Tap-to-select answers, with an optional "Write my own" that adds the typed
@@ -66,6 +67,8 @@ export function ChipGroup({
 
   return (
     <div className="ob-chips-wrap">
+      {/* Multiple choice is said up front, so nobody takes it for one. */}
+      {max > 1 ? <MultiHint max={max} /> : null}
       <div
         className={tiles ? "ob-tiles" : "ob-chips"}
         role="group"
@@ -140,9 +143,9 @@ export function ChipGroup({
           </button>
         </div>
       ) : null}
-      {max > 1 ? (
+      {max > 1 && selected.length > 0 ? (
         <p className="ob-hint" aria-live="polite">
-          {selected.length === 0 ? `Pick up to ${max}` : `${selected.length} of ${max} picked`}
+          {selected.length} of {max} picked
         </p>
       ) : null}
     </div>

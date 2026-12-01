@@ -43,7 +43,7 @@ export default async function ManageBookingPage({ params }: { params: Promise<{ 
   return (
     <div className="pcard stack" style={{ maxWidth: 760, gap: 28 }}>
       <div style={{ display: "flex", gap: 14, alignItems: "center", paddingBlockEnd: 20, borderBottom: "1px solid #e4e6e9" }}>
-        <span className="ov-av" aria-hidden="true" style={{ width: 52, height: 52, background: "#e4e6e9", color: "#5c616a", fontSize: 16 }}>
+        <span className="ov-av" aria-hidden="true" style={{ width: 52, height: 52, background: "var(--pr-line)", color: "var(--pr-slate)", fontSize: 16 }}>
           {initialsOf(expertName)}
         </span>
         <span className="stack" style={{ lineHeight: 1.35, minWidth: 0 }}>

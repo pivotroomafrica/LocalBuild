@@ -120,7 +120,7 @@ export default async function BookingConfirmedPage({ params }: { params: Promise
         </span>
         <div className="conf-row">
           <div style={{ display: "flex", gap: 16, alignItems: "center", minWidth: 0 }}>
-            <span className="ov-av" aria-hidden="true" style={{ background: "#e4e6e9", color: "#5c616a" }}>
+            <span className="ov-av" aria-hidden="true" style={{ background: "var(--pr-line)", color: "var(--pr-slate)" }}>
               {initialsOf(expertName)}
             </span>
             <div className="stack" style={{ gap: 4, minWidth: 0 }}>
@@ -276,7 +276,7 @@ export default async function BookingConfirmedPage({ params }: { params: Promise
                 {canChange ? (
                   <>
                     Until{" "}
-                    <span className="num" style={{ color: "#0d0f12", fontWeight: 500 }}>
+                    <span className="num" style={{ color: "var(--pr-ink)", fontWeight: 500 }}>
                       {when(cutoff, tz, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </span>{" "}
                     you can move it for free, or cancel it. After that, the session can&apos;t be changed or refunded.

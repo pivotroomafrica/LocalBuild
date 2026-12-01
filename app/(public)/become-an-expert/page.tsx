@@ -109,7 +109,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
           <Link className="xh-pill" href={applyHref}>
             <span className="xh-dot" aria-hidden="true" />
             Applications open for our founding experts{" "}
-            <span className="ms" aria-hidden="true" style={{ fontSize: 16, color: "#5c616a" }}>
+            <span className="ms" aria-hidden="true" style={{ fontSize: 16, color: "var(--pr-slate)" }}>
               chevron_right
             </span>
           </Link>
@@ -134,7 +134,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
                 </span>
               </span>
             </Link>
-            <a href="#terms" className="link-arrow" style={{ minHeight: 44, color: "#0d0f12" }}>
+            <a href="#terms" className="link-arrow" style={{ minHeight: 44, color: "var(--pr-ink)" }}>
               How it works{" "}
               <span className="ms af" aria-hidden="true">
                 arrow_forward
@@ -144,7 +144,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section id="terms" style={{ background: "#ffffff" }}>
+      <section id="terms" style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ gap: 40 }}>
           <div className="stack" style={{ gap: 12 }}>
             <h2 className="h2">How the money and the hours work</h2>
@@ -176,7 +176,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 16 }}>
             <h2 className="h2">From application to first booking</h2>
@@ -204,7 +204,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 16 }}>
             <h2 className="h2">Who we are looking for</h2>
@@ -230,7 +230,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section giveback-band">
           <span className="ms gold-mark" aria-hidden="true">
             verified
@@ -247,7 +247,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section id="apply" className="ink" style={{ background: "#0d0f12", color: "#ffffff" }}>
+      <section id="apply" className="ink" style={{ background: "var(--pr-ink)", color: "var(--pr-on-ink)" }}>
         <div
           className="wrap stack"
           style={{ maxWidth: 820, paddingBlock: "clamp(96px, 10vw, 152px)", gap: 24, alignItems: "center", textAlign: "center" }}
@@ -258,7 +258,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
           <h2 className="h2" style={{ fontSize: "clamp(32px, 4.4vw, 60px)" }}>
             Ready when you are.
           </h2>
-          <p style={{ margin: 0, maxWidth: "52ch", color: "#9ba1aa", fontSize: 18 }}>
+          <p style={{ margin: 0, maxWidth: "52ch", color: "var(--pr-slate-light)", fontSize: 18 }}>
             Most experts finish their application in about ten minutes.
           </p>
           <Link href={applyHref} className="btn btn-white lg">
@@ -267,7 +267,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
               arrow_forward
             </span>
           </Link>
-          <span style={{ fontSize: 14, color: "#9ba1aa" }}>
+          <span style={{ fontSize: 14, color: "var(--pr-slate-light)" }}>
             Free to apply · By applying you agree to the{" "}
             <Link href="/expert-terms" className="lk">
               expert terms
@@ -285,7 +285,7 @@ export default async function BecomeAnExpertPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ maxWidth: 880, gap: 32 }}>
           <h2 className="h2">Questions experts ask us</h2>
           <div className="faqs">

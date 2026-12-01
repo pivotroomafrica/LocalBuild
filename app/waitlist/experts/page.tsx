@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -445,6 +446,7 @@ export default async function WaitlistExpertsPage() {
 
       <footer className="wl-foot">
         <InstallAppButton className="wl-install" />
+        <ThemeSwitch className="wl-theme" />
         <span>© {new Date().getFullYear()} Pivotroom</span>
         <Link href="/waitlist">For clients</Link>
         <Link href="/terms">Terms</Link>

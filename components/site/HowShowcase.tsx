@@ -247,7 +247,7 @@ export function HowShowcase({ topics }: { topics: string[] }) {
 
   return (
     <>
-      <section className="hws-sec" style={{ background: "#f6f6f4" }}>
+      <section className="hws-sec" style={{ background: "var(--pr-mist)" }}>
         <div className="wrap hws-grid">
           <div className="hws-text" data-reveal="">
             <h2 className="hws-h2">Expert calls &amp; meetings</h2>
@@ -289,7 +289,7 @@ export function HowShowcase({ topics }: { topics: string[] }) {
         </div>
       </section>
 
-      <section className="hws-sec" style={{ background: "#ffffff" }}>
+      <section className="hws-sec" style={{ background: "var(--pr-surface)" }}>
         <div className="wrap hws-grid hws-flip">
           <div className="hws-visual" aria-hidden="true" data-reveal="">
             <ContentArt />
@@ -311,7 +311,7 @@ export function HowShowcase({ topics }: { topics: string[] }) {
         </div>
       </section>
 
-      <section className="hws-sec" style={{ background: "#f6f6f4" }}>
+      <section className="hws-sec" style={{ background: "var(--pr-mist)" }}>
         <div className="wrap hws-grid">
           <div className="hws-text" data-reveal="">
             <h2 className="hws-h2">

@@ -47,7 +47,7 @@ export default async function MyProfilePreviewPage({ searchParams }: PageProps<"
         backHref={fromOnboarding ? "/expert/onboarding" : "/expert/application"}
         backLabel={fromOnboarding ? "Back to your profile setup" : "Back to your application"}
       />
-      <main className="flex-1" style={{ background: "#ffffff" }}>
+      <main className="flex-1" style={{ background: "var(--pr-surface)" }}>
         <ExpertDetailView profile={profile} />
       </main>
     </>

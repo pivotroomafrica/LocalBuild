@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -220,6 +221,7 @@ export function MobileMenu({
                 Find an expert
               </Link>
               <InstallAppButton className="in-menu" />
+              <ThemeSwitch className="in-menu" />
 
               {areaItems && areaItems.length > 0 ? (
                 <>

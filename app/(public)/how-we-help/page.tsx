@@ -46,7 +46,7 @@ export default async function HowWeHelpPage() {
 
       <HowShowcase topics={topics} />
 
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 12 }} data-reveal="">
             <h2 className="h2">How a session works</h2>

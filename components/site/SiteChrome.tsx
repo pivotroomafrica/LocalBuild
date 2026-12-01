@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,7 +34,7 @@ export function SiteLogo({
       size={26}
       label={label}
       className={compact ? "site-logo compact" : "site-logo"}
-      style={{ color: tone === "ink" ? "#0D0F12" : "#FFFFFF", alignSelf: "flex-start" }}
+      style={{ color: tone === "ink" ? "var(--pr-ink)" : "var(--pr-on-ink)", alignSelf: "flex-start" }}
     />
   );
 }
@@ -121,6 +122,7 @@ export function SiteChrome({ isLoggedIn, isApprovedExpert, isAdmin }: Props) {
           </Link>
           <MegaNav sections={sections} />
           <div className="acts acts-desk">
+            <ThemeSwitch compact />
             {isLoggedIn ? (
               <>
                 <AccountMenu isApprovedExpert={isApprovedExpert} isAdmin={isAdmin} />

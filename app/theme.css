@@ -1,0 +1,253 @@
+/*
+ * Light / dark theme. Light is the default; dark applies when the person
+ * picks it (or picks "Auto" on a device set to dark), via data-theme on
+ * <html> (components/theme/ThemeScript.tsx sets it before first paint).
+ *
+ * Dark follows the inverse-surface pattern: page and cards go dark, text
+ * goes light, and the black "feature" panels and primary buttons become
+ * light with dark text, so they keep standing out.
+ */
+:root {
+  --pr-surface: #ffffff;
+  --pr-on-ink: #ffffff;
+  --pr-on-ink-rgb: 255 255 255;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pr-surface: #15171b;
+  --pr-on-ink: #0d0f12;
+  --pr-on-ink-rgb: 13 15 18;
+  --pr-tint-red: #2b1715;
+  --pr-tint-green: #10251b;
+  --pr-tint-gold: #2a2210;
+
+  /* Tokens used by the Tailwind / component styles (globals.css). */
+  --color-white: #15171b;
+  --color-mist: #1c1f24;
+  --color-line: #2c3038;
+  --color-slate: #a5abb5;
+  --color-slate-dark: #7f8590;
+  --color-ink-soft: #d6d9de;
+  --color-ink: #eceef1;
+  --color-accent: #8aa2f3;
+  --color-accent-press: #a9bbf6;
+  --color-accent-tint: #1c2542;
+  --color-accent-on-ink: #2b4fe0;
+  --color-bg: #0e1013;
+  --color-surface: #15171b;
+  --color-border: #2c3038;
+  --color-border-hover: #5c616a;
+  --color-text: #eceef1;
+  --color-text-muted: #a5abb5;
+  --color-brand: #eceef1;
+  --color-brand-hover: #a9bbf6;
+  --color-on-brand: #0d0f12;
+  --color-success: #4ade80;
+  --color-success-bg: #10251b;
+  --color-danger: #f97066;
+  --color-danger-bg: #2b1715;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #2a2210;
+  --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .pr {
+  --pr-ink: #eceef1;
+  --pr-ink-hover: #ffffff;
+  --pr-ink-line: #c9cdd4;
+  --pr-blue: #8aa2f3;
+  --pr-blue-hover: #a9bbf6;
+  --pr-blue-tint: #1c2542;
+  --pr-blue-on-ink: #2b4fe0;
+  --pr-mist: #1c1f24;
+  --pr-mist-hover: #23272d;
+  --pr-line: #2c3038;
+  --pr-slate: #a5abb5;
+  --pr-slate-light: #7f8590;
+  --pr-photo: #2c3038;
+  --pr-photo-hover: #353a43;
+  --pr-gold: #e0b341;
+  --pr-gold-line: #5a4716;
+  background: #0e1013;
+}
+
+/* Admin keeps its own light-grey page in light mode; dark gets dark. */
+:root[data-theme="dark"] .pr.ws-dark,
+:root[data-theme="dark"] .pr.ws-dark .ws-main {
+  background: #0e1013;
+}
+
+/* Images and photos aren't dimmed or inverted; give white logos and
+ * cut-outs a frame so they don't vanish into dark cards. */
+:root[data-theme="dark"] .pr img {
+  color-scheme: light;
+}
+
+/* Form fields. */
+/* Zero specificity, so any component that styles its own field wins. */
+:where(:root[data-theme="dark"] .pr) :where(.input, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: #1c1f24;
+  color: var(--pr-ink);
+  border-color: #2c3038;
+}
+
+/* ---------- Theme switch ---------- */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--pr-line, #e4e6e9);
+  border-radius: 999px;
+  background: var(--pr-surface, #ffffff);
+}
+.theme-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pr-slate, #5c616a);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-switch button[aria-pressed="true"] {
+  background: var(--pr-ink, #0d0f12);
+  color: var(--pr-on-ink, #ffffff);
+}
+.theme-switch .ms {
+  font-size: 18px;
+}
+.theme-switch.compact button {
+  padding: 0;
+  width: 30px;
+}
+.theme-switch.compact .theme-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.theme-switch.in-menu {
+  display: flex;
+  margin-top: 12px;
+}
+.theme-switch.in-menu button {
+  flex: 1;
+}
+.theme-switch.on-ink {
+  margin-top: 12px;
+}
+.theme-switch.wl-theme {
+  margin-top: 12px;
+}
+
+/* ---------- Dark: light gradients that were written as fixed colours ---------- */
+:root[data-theme="dark"] .pr .hp {
+  background: var(--hp-bg);
+}
+:root[data-theme="dark"] .pr .hcard {
+  background: linear-gradient(180deg, #1c1f24 0%, #17191d 45%, #23262c 100%);
+}
+:root[data-theme="dark"] .pr .giving-box {
+  background: linear-gradient(135deg, #2a2210 0%, #221c0e 100%);
+}
+:root[data-theme="dark"] .pr .hw-hero {
+  background: linear-gradient(180deg, #161b2b 0%, #15171b 100%);
+}
+:root[data-theme="dark"] .pr .hws-art.warm {
+  background: linear-gradient(160deg, #2a2116, #221c15);
+}
+:root[data-theme="dark"] .pr .hws-tile {
+  background: linear-gradient(160deg, #1c2542, #18203a);
+}
+:root[data-theme="dark"] .pr .hws-tile.t2 {
+  background: linear-gradient(160deg, #241d3a, #1d1830);
+}
+
+/* ---------- Dark: admin header and sidebar stay dark (not inverted) ---------- */
+:root[data-theme="dark"] .pr.ws-dark .ws-head,
+:root[data-theme="dark"] .pr.ws-dark .ws-side,
+:root[data-theme="dark"] .pr .ws-dock {
+  --pr-ink: #15171b;
+  --pr-on-ink: #eceef1;
+  --pr-on-ink-rgb: 236 238 241;
+  --pr-ink-line: #2c3038;
+  --pr-blue-on-ink: #8aa2f3;
+  --pr-slate-light: #a5abb5;
+}
+:root[data-theme="dark"] .pr.ws-dark .ws-head {
+  border-bottom-color: #2c3038;
+}
+:root[data-theme="dark"] .pr.ws-dark .ws-side {
+  border: 1px solid #2c3038;
+}
+
+/* ---------- Dark: feature bands stay dark (not inverted) ---------- */
+:root[data-theme="dark"] .pr .wl-goal,
+:root[data-theme="dark"] .pr-foot,
+:root[data-theme="dark"] .pr .wl-goal-inner {
+  --pr-ink: #15171b;
+  --pr-on-ink: #eceef1;
+  --pr-on-ink-rgb: 236 238 241;
+  --pr-ink-line: #2c3038;
+  --pr-blue-on-ink: #8aa2f3;
+  --pr-slate-light: #a5abb5;
+}
+:root[data-theme="dark"] .pr-foot {
+  border-top: 1px solid #2c3038;
+}
+
+/* ---------- Dark: waitlist problem colours readable on dark ---------- */
+:root[data-theme="dark"] .pr .wl-tag-bad,
+:root[data-theme="dark"] .pr .wl-path-slow .wl-path-foot {
+  color: #f97066;
+}
+:root[data-theme="dark"] .pr .wl-tag-bad {
+  background: rgba(249, 112, 102, 0.14);
+}
+:root[data-theme="dark"] .pr .wl-pair-bad h3,
+:root[data-theme="dark"] .pr .wl-path-slow .wl-path-label {
+  color: #fda29b;
+}
+:root[data-theme="dark"] .pr .wl-path-slow {
+  border-color: #5a2a26;
+}
+:root[data-theme="dark"] .pr .wl-pair-good {
+  border-top-color: #5a2a26;
+}
+:root[data-theme="dark"] .pr .wl-path-fast .wl-tag-good {
+  background: #dbe3fb;
+  color: #1f3bae;
+}
+
+:root[data-theme="dark"] .pr .ob-money-you dd {
+  color: #4ade80;
+}
+
+/* Home banner: the silhouette discs take the banner's own colour. */
+:root[data-theme="dark"] .pr .hp {
+  --hp-bg: #17191d;
+}
+
+/* The selected theme button stays visible inside always-dark headers. */
+:root[data-theme="dark"] .theme-switch button[aria-pressed="true"] {
+  background: #eceef1;
+  color: #0d0f12;
+}

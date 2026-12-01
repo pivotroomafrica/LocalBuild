@@ -131,7 +131,7 @@ function QuoteAndWhy() {
           <div className="stack" style={{ gap: 14 }}>
             <span className="gaplbl">Our answer</span>
             <h3>
-              He is right. <span style={{ color: "#2b4fe0" }}>That is why Pivotroom exists.</span>
+              He is right. <span style={{ color: "var(--pr-blue)" }}>That is why Pivotroom exists.</span>
             </h3>
           </div>
           <div className="stack" style={{ gap: 24, minWidth: 0 }}>
@@ -251,7 +251,7 @@ export function HomeClient({ experts }: { experts: PublicDirectoryCard[] }) {
       </section>
 
       {experts.length > 0 ? (
-        <section style={{ background: "#ffffff" }}>
+        <section style={{ background: "var(--pr-surface)" }}>
           <div className="shelves">
             <Shelf
               id="shelf-top"
@@ -264,7 +264,7 @@ export function HomeClient({ experts }: { experts: PublicDirectoryCard[] }) {
           </div>
         </section>
       ) : (
-        <section style={{ background: "#ffffff" }}>
+        <section style={{ background: "var(--pr-surface)" }}>
           <div className="wrap section stack" style={{ gap: 12, alignItems: "flex-start" }}>
             <span className="eyebrow">Our experts</span>
             <h2 className="h2">We&apos;re adding people now.</h2>
@@ -273,7 +273,7 @@ export function HomeClient({ experts }: { experts: PublicDirectoryCard[] }) {
         </section>
       )}
 
-      <section id="how" style={{ background: "#f4f5f7" }}>
+      <section id="how" style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section stack" style={{ gap: "clamp(40px, 5vw, 64px)" }}>
           <h2 className="h2">How a session works</h2>
           <ol className="hw-grid">
@@ -292,7 +292,7 @@ export function HomeClient({ experts }: { experts: PublicDirectoryCard[] }) {
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="shelves tail">
           {founders.length > 0 ? (
             <div className="stack">

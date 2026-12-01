@@ -83,9 +83,10 @@ const ROLE_IDEAS: Record<WorkType, string[]> = {
 };
 
 export type OnboardingAnswers = {
-  /** 2: the shorter card list (role/company/years and problems/who on one
-   * card each, no experience card). Older answers have their card mapped. */
-  version: 2;
+  /** 3: the shorter card list (role/company/years and problems/who on one
+   * card each, no experience card) with "meeting" (formats and reply
+   * time) on its own card after the price. Older answers are mapped. */
+  version: 3;
   /** Furthest card reached, to resume there. */
   card: number;
   workTypes: WorkType[];
@@ -155,10 +156,14 @@ const text = (value: unknown, max = 200) => (typeof value === "string" ? value.s
  * giving, submit. */
 const V1_CARD_TO_V2 = [0, 1, 2, 3, 3, 3, 4, 4, 5, 6, 6, 7, 8, 9, 10, 11, 12];
 
+/** v3 added the "meeting" card after the price (index 9). */
+const v2ToV3 = (card: number) => (card >= 10 ? card + 1 : card);
+
 function resumeCard(raw: Record<string, unknown>): number {
   const card = typeof raw.card === "number" && raw.card >= 0 ? Math.floor(raw.card) : 0;
-  if (raw.version === 2) return card;
-  return V1_CARD_TO_V2[Math.min(card, V1_CARD_TO_V2.length - 1)];
+  if (raw.version === 3) return card;
+  if (raw.version === 2) return v2ToV3(card);
+  return v2ToV3(V1_CARD_TO_V2[Math.min(card, V1_CARD_TO_V2.length - 1)]);
 }
 
 /** A highlight still holding a template's [placeholder]. */
@@ -205,7 +210,7 @@ export function answersFrom(
   );
 
   return {
-    version: 2,
+    version: 3,
     card: resumeCard(raw),
     workTypes: strings(raw.workTypes, 2).filter((w): w is WorkType => WORK_TYPE_KEYS.includes(w)),
     categoryIds: strings(raw.categoryIds).length ? strings(raw.categoryIds, 3) : categoryIds,
@@ -222,7 +227,9 @@ export function answersFrom(
     drafts,
     approved: strings(raw.approved).filter((f): f is DraftField => (DRAFT_FIELDS as readonly string[]).includes(f)),
     price: text(raw.price, 12) || (profile.base_hourly_price != null ? String(profile.base_hourly_price) : ""),
-    durations: durationList.length ? durationList : [60],
+    // Onboarding no longer asks: every length is offered (they can be
+    // changed later from the dashboard).
+    durations: durationList.length ? durationList : [...SESSION_DURATIONS],
     online: typeof raw.online === "boolean" ? raw.online : profile.online_enabled || !profile.in_person_enabled,
     inPerson: typeof raw.inPerson === "boolean" ? raw.inPerson : profile.in_person_enabled,
     responseTime: text(raw.responseTime, 20) || (profile.response_time ?? ""),

@@ -5,6 +5,7 @@ import { requireApprovedExpertPage } from "@/lib/expert/auth";
 import { getExpertOverview, payoutOf, profileCompleteness } from "@/lib/expert/overview";
 import { formatEtb } from "@/components/site/format";
 import { greeting, relativeDays, shortDate } from "@/lib/utils/greeting";
+import { SESSION_DURATIONS } from "@/types/expert";
 
 /**
  * Expert overview (website design). Everything comes from this expert's
@@ -19,7 +20,7 @@ export default async function ExpertDashboardPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [overview, { data: profile }, { data: me }] = await Promise.all([
+  const [overview, { data: profile }, { data: me }, { data: lengths }] = await Promise.all([
     getExpertOverview(supabase, expertProfileId),
     supabase
       .from("expert_profiles")
@@ -29,7 +30,15 @@ export default async function ExpertDashboardPage() {
       .eq("id", expertProfileId)
       .maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", user?.id ?? "").maybeSingle(),
+    supabase
+      .from("expert_session_types")
+      .select("duration_minutes, base_price, is_active")
+      .eq("expert_profile_id", expertProfileId),
   ]);
+  // Every length clients can book, with this expert's price, or "Off".
+  const offered = new Map(
+    (lengths ?? []).filter((row) => row.is_active).map((row) => [row.duration_minutes, Number(row.base_price)]),
+  );
 
   const firstName = (me?.full_name ?? "").split(/\s+/)[0];
   const completeness = profile ? profileCompleteness(profile) : { pct: 0, next: null };
@@ -57,17 +66,17 @@ export default async function ExpertDashboardPage() {
       {next ? (
         <section className="ov-next ink" aria-label="Next session" style={{ alignItems: "flex-start" }}>
           <div className="stack" style={{ gap: 6, minWidth: 0, flex: 1 }}>
-            <span style={{ fontSize: 14, color: "#9ba1aa" }}>Next session · {relativeDays(next.start_at)}</span>
+            <span style={{ fontSize: 14, color: "var(--pr-slate-light)" }}>Next session · {relativeDays(next.start_at)}</span>
             <span className="d" style={{ fontSize: 24, lineHeight: 1.2 }}>
               {next.customerName}
               {next.customerRole ? ` · ${next.customerRole}` : ""}
             </span>
-            <span className="num" style={{ color: "#7a94f0", fontWeight: 500 }}>
+            <span className="num" style={{ color: "var(--pr-blue-on-ink)", fontWeight: 500 }}>
               {shortDate(next.start_at, next.expert_timezone)} · {next.duration_minutes} min ·{" "}
               {next.session_format === "online" ? "Google Meet" : "In person"}
             </span>
             {next.topic ? (
-              <p style={{ margin: "6px 0 0", maxWidth: "62ch", color: "#c4c8ce" }}>&ldquo;{next.topic}&rdquo;</p>
+              <p style={{ margin: "6px 0 0", maxWidth: "62ch", color: "rgb(var(--pr-on-ink-rgb) / 0.75)" }}>&ldquo;{next.topic}&rdquo;</p>
             ) : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBlockStart: 14 }}>
               {next.calendar_meeting_url ? (
@@ -185,6 +194,32 @@ export default async function ExpertDashboardPage() {
           </Link>
         </section>
       </div>
+
+      <section className="panel stack" style={{ gap: 14 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+          <h2 className="ws-h2">Session lengths</h2>
+          <Link href="/expert/application/sessions" className="link-arrow">
+            Change{" "}
+            <span className="ms af" aria-hidden="true">
+              arrow_forward
+            </span>
+          </Link>
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>
+          Your price for each length clients can book (VAT is added on top for the client). Every length is priced from your 60-minute price.
+        </p>
+        <ul className="len-grid">
+          {SESSION_DURATIONS.map((duration) => {
+            const price = offered.get(duration);
+            return (
+              <li key={duration} className={price != null ? "len on" : "len"}>
+                <span className="len-d num">{duration} min</span>
+                <span className="len-p num">{price != null ? formatEtb(price) : "Off"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

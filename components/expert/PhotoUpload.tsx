@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
 
 const initialState: ExpertActionState = {};
+const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+/** A pasted or dropped image as a named file the cropper can take. */
+function asPhoto(file: File | null): File | null {
+  if (!file || !IMAGE_TYPES.includes(file.type)) return null;
+  const ext = file.type.split("/")[1] === "jpeg" ? "jpg" : file.type.split("/")[1];
+  return file.name && file.name !== "image.png" ? file : new File([file], `pasted-photo.${ext}`, { type: file.type });
+}
 
 export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | null }) {
   const [state, formAction, isPending] = useActionState(uploadExpertPhotoAction, initialState);
@@ -15,6 +23,47 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
   const [preview, setPreview] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [pasteNote, setPasteNote] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  // Paste an image anywhere on the page (Ctrl+V / Cmd+V): a screenshot or
+  // a photo copied from another app or website.
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const items = Array.from(event.clipboardData?.items ?? []);
+      const image = items.find((item) => item.kind === "file" && item.type.startsWith("image/"));
+      if (!image) return;
+      event.preventDefault();
+      const file = asPhoto(image.getAsFile());
+      if (file) {
+        setPasteNote(null);
+        setPicked(file);
+      } else {
+        setPasteNote("That image type isn't supported. Copy a JPG, PNG or WebP image.");
+      }
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, []);
+
+  /** The "Paste" button: reads an image from the clipboard where allowed. */
+  async function pasteFromClipboard() {
+    setPasteNote(null);
+    try {
+      const entries = await navigator.clipboard.read();
+      for (const entry of entries) {
+        const type = entry.types.find((t) => IMAGE_TYPES.includes(t));
+        if (type) {
+          const blob = await entry.getType(type);
+          const file = asPhoto(new File([blob], "image", { type }));
+          if (file) return setPicked(file);
+        }
+      }
+      setPasteNote("No image found. Copy a photo first, then press Paste.");
+    } catch {
+      setPasteNote("Your browser blocked reading the clipboard. Press Ctrl+V (Cmd+V on a Mac) instead.");
+    }
+  }
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview);
@@ -47,7 +96,23 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
   const shown = preview ?? currentPhotoUrl;
 
   return (
-    <div className="flex items-center gap-4">
+    <div
+      className={dragging ? "photo-drop on flex items-center gap-4" : "photo-drop flex items-center gap-4"}
+      onDragOver={(event) => {
+        if (Array.from(event.dataTransfer.items).some((item) => item.kind === "file")) {
+          event.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        const file = asPhoto(event.dataTransfer.files?.[0] ?? null);
+        if (file) setPicked(file);
+        else setPasteNote("That file type isn't supported. Use a JPG, PNG or WebP image.");
+      }}
+    >
       <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)]">
         {shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private signed URL or local preview
@@ -69,9 +134,21 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
           onChange={handleChange}
           className="text-sm text-[var(--color-text-muted)] file:mr-3 file:rounded-full file:border file:border-[var(--color-border)] file:bg-[var(--color-surface)] file:px-3 file:py-1.5 file:text-sm file:font-medium"
         />
+        <div className="photo-paste">
+          <button type="button" className="photo-paste-btn" onClick={() => void pasteFromClipboard()}>
+            <span className="ms" aria-hidden="true">
+              content_paste
+            </span>
+            Paste
+          </button>
+          <span>
+            or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste a copied photo, or drag one here
+          </span>
+        </div>
         <p className="text-xs text-[var(--color-text-muted)]">
           JPG, PNG or WebP. After choosing, you can move, zoom and rotate it to frame your face.
         </p>
+        {pasteNote ? <FormMessage variant="error">{pasteNote}</FormMessage> : null}
         {state.error ? <FormMessage variant="error">{state.error}</FormMessage> : null}
         {state.success && !isPending ? <FormMessage variant="success">Photo updated.</FormMessage> : null}
         {isPending ? <p className="text-sm text-[var(--color-text-muted)]">Uploading…</p> : null}

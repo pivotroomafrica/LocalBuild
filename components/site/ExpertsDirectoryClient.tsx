@@ -121,7 +121,7 @@ export function ExpertsDirectoryClient({
 
   return (
     <>
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap stack" style={{ paddingBlock: "72px 56px", gap: 32 }}>
           <div className="stack" style={{ gap: 12 }}>
             <h1 className="h1">Find an expert</h1>
@@ -159,7 +159,7 @@ export function ExpertsDirectoryClient({
         </div>
       </section>
 
-      <section id="results" style={{ background: "#ffffff" }}>
+      <section id="results" style={{ background: "var(--pr-surface)" }}>
         <div className="wrap stack" style={{ paddingBlock: "40px 128px", gap: 32 }}>
           {categories.length > 0 ? (
             <div className="scroller" role="group" aria-label="Filter by topic">

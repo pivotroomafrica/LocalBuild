@@ -58,7 +58,7 @@ export default async function HowWeHelpDetailPage({ params }: PageProps<"/how-we
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ gap: 32 }}>
           <h2 className="h2">What you get</h2>
           <ul className="hw-points">
@@ -79,7 +79,7 @@ export default async function HowWeHelpDetailPage({ params }: PageProps<"/how-we
         </div>
       </section>
 
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section split">
           <h2 className="h2">How it works</h2>
           <ol className="steplist">
@@ -102,7 +102,7 @@ export default async function HowWeHelpDetailPage({ params }: PageProps<"/how-we
         </div>
       </section>
 
-      <section style={{ background: "#ffffff" }}>
+      <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ maxWidth: 880, gap: 24 }}>
           <h2 className="h2">Questions</h2>
           <div className="faqs" data-reveal="">
@@ -127,7 +127,7 @@ export default async function HowWeHelpDetailPage({ params }: PageProps<"/how-we
         </div>
       </section>
 
-      <section style={{ background: "#f4f5f7" }}>
+      <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section stack" style={{ gap: 24 }}>
           <h2 className="h2">More ways we help</h2>
           <div className="hw-more" data-reveal="">

@@ -429,12 +429,12 @@ function MoveTime({
       </div>
 
       {slot ? (
-        <div className="notice num" style={{ display: "flex", alignItems: "center", gap: 10, color: "#0d0f12" }}>
-          <span style={{ textDecoration: "line-through", color: "#5c616a" }}>{currentLabel}</span>
+        <div className="notice num" style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--pr-ink)" }}>
+          <span style={{ textDecoration: "line-through", color: "var(--pr-slate)" }}>{currentLabel}</span>
           <span className="ms" aria-hidden="true">
             arrow_forward
           </span>
-          <span style={{ fontWeight: 600, color: "#2b4fe0" }}>
+          <span style={{ fontWeight: 600, color: "var(--pr-blue)" }}>
             {new Date(slot.startAt).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: tz })}
           </span>
         </div>

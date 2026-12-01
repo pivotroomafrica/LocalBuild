@@ -1,5 +1,6 @@
 "use client";
 
+import { MultiHint } from "@/components/ui/MultiHint";
 import { useActionState, useState } from "react";
 import { saveSessionPricingAction, type ExpertActionState } from "@/lib/expert/actions";
 import { calculateAllDurationPrices } from "@/lib/expert/pricing";
@@ -89,6 +90,7 @@ export function SessionPricingForm({
           </span>
         </div>
         <p className="oq-hint">Other lengths are priced from your 60-minute rate automatically.</p>
+        <MultiHint />
         <div className="oq-ticks" role="group" aria-label="Session lengths">
           {SESSION_DURATIONS.map((duration) => (
             <label key={duration} className="oq-tick">
@@ -103,6 +105,7 @@ export function SessionPricingForm({
             </label>
           ))}
         </div>
+        <MultiHint text="You can choose both" />
         <div className="oq-ticks" role="group" aria-label="Session formats">
           <label className="oq-tick">
             <input type="checkbox" name="online_enabled" defaultChecked={initialOnlineEnabled} />

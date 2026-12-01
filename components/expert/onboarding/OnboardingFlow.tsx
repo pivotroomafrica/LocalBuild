@@ -8,7 +8,7 @@ import { MiniProfile } from "@/components/expert/onboarding/MiniProfile";
 import { Confetti } from "@/components/expert/onboarding/Confetti";
 import { PhotoUpload } from "@/components/expert/PhotoUpload";
 import { MonthlyPlanPicker } from "@/components/expert/MonthlyPlanPicker";
-import { planProblem } from "@/lib/availability/plan";
+import { describePlan, planProblem } from "@/lib/availability/plan";
 import { PHOTO_PREVIEW_EVENT } from "@/components/expert/LiveProfilePreview";
 import { CountryCityFields } from "@/components/ui/CountryCityFields";
 import {
@@ -31,13 +31,14 @@ import {
   type OnboardingAnswers,
 } from "@/lib/expert/onboarding/answers";
 import { RESPONSE_TIME_OPTIONS } from "@/lib/expert/profileDetails";
+import { calculateDurationPrice } from "@/lib/expert/pricing";
+import { MultiHint } from "@/components/ui/MultiHint";
 import { customerPrice, expertPayout, formatVatRate, type PlatformPricing } from "@/lib/pricing/platform";
 import {
   EXPERT_EXPERIENCE_RANGES,
   EXPERT_EXPERIENCE_RANGE_LABELS,
   MAX_EXPERT_CATEGORIES,
   SESSION_DURATIONS,
-  type SessionDuration,
 } from "@/types/expert";
 
 type CardId =
@@ -51,6 +52,7 @@ type CardId =
   | "drafts"
   | "photo"
   | "price"
+  | "meeting"
   | "availability"
   | "giving"
   | "submit";
@@ -60,7 +62,7 @@ type CardDef = { id: CardId; title: string; hint?: string; save?: OnboardingSave
 const CARDS: CardDef[] = [
   { id: "welcome", title: "Let's build your expert profile" },
   { id: "work", title: "Which best describes you?", hint: "Pick one, or two if you wear both hats." },
-  { id: "field", title: "Which areas do you advise on?", hint: "Pick up to 3. Clients browse by these.", save: "basics" },
+  { id: "field", title: "Which areas do you advise on?", hint: "Clients browse experts by these.", save: "basics" },
   {
     id: "role",
     title: "Your role and experience",
@@ -89,6 +91,12 @@ const CARDS: CardDef[] = [
     optional: true,
   },
   { id: "price", title: "Set your price", hint: "What you charge for a 60-minute session, in ETB.", save: "pricing" },
+  {
+    id: "meeting",
+    title: "How will you meet clients?",
+    hint: "And how quickly you usually reply to their messages.",
+    save: "pricing",
+  },
   {
     id: "availability",
     title: "When can clients book you?",
@@ -397,7 +405,9 @@ export function OnboardingFlow({
       case "drafts":
         return (!live || drafting === null) && REQUIRED_DRAFTS.every((field) => a.drafts[field].trim());
       case "price":
-        return Number(a.price) > 0 && a.durations.length > 0 && (a.online || a.inPerson);
+        return Number(a.price) > 0;
+      case "meeting":
+        return a.online || a.inPerson;
       case "availability":
         return planProblem(a.plan) === null;
       default:
@@ -576,7 +586,7 @@ export function OnboardingFlow({
             {def.id === "problems" ? (
               <>
                 <p className="label ob-label ob-label-first">
-                  Problems clients bring you <span className="muted">(up to 6)</span>
+                  Problems clients bring you
                 </p>
                 <ChipGroup
                   label="Problems clients bring you"
@@ -590,7 +600,7 @@ export function OnboardingFlow({
                 <MoreButton chip={chips.problems} onClick={() => loadChips("problems", true)} />
 
                 <p className="label ob-label">
-                  Who you help most <span className="muted">(up to 4)</span>
+                  Who you help most
                 </p>
                 <ChipGroup
                   label="Who you help most"
@@ -663,6 +673,8 @@ export function OnboardingFlow({
               </div>
             ) : null}
 
+            {def.id === "meeting" ? <Meeting answers={answers} onChange={set} /> : null}
+
             {def.id === "price" ? (
               <Price answers={answers} pricing={pricing} onChange={set} />
             ) : null}
@@ -679,6 +691,52 @@ export function OnboardingFlow({
               <Submit
                 termsAccepted={termsAccepted}
                 onFix={(id) => go(indexOf(id), "back")}
+                review={
+                  <AnswerReview
+                    rows={[
+                      { card: "work", label: "How you work", value: WORK_TYPES.filter((w) => answers.workTypes.includes(w.key)).map((w) => w.label).join(", ") },
+                      { card: "field", label: "Areas", value: categoryNames.join(", ") },
+                      {
+                        card: "role",
+                        label: "Role",
+                        value: [answers.role, answers.company, answers.years ? EXPERT_EXPERIENCE_RANGE_LABELS[answers.years] : ""]
+                          .filter(Boolean)
+                          .join(" · "),
+                      },
+                      { card: "problems", label: "Problems you solve", value: answers.problems.join(", ") },
+                      { card: "problems", label: "Who you help", value: answers.who.join(", ") },
+                      { card: "highlights", label: "Achievements", value: answers.highlights.filter((h) => h.trim()).join(" · ") },
+                      {
+                        card: "location",
+                        label: "Location and languages",
+                        value: [[answers.city, answers.country].filter(Boolean).join(", "), answers.languages.join(", ")]
+                          .filter(Boolean)
+                          .join(" · "),
+                      },
+                      { card: "photo", label: "Photo", value: photoUrl ? "Added" : "" },
+                      { card: "price", label: "Price", value: Number(answers.price) > 0 ? `${Number(answers.price).toLocaleString()} ETB for 60 minutes` : "" },
+                      {
+                        card: "meeting",
+                        label: "Meeting and replies",
+                        value: [
+                          [answers.online ? "Online" : "", answers.inPerson ? "In person" : ""].filter(Boolean).join(" and "),
+                          RESPONSE_TIME_OPTIONS.find((o) => o.value === answers.responseTime)?.label ?? "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · "),
+                      },
+                      { card: "availability", label: "Availability", value: describePlan(answers.plan) },
+                      {
+                        card: "giving",
+                        label: "Giving",
+                        value: answers.ngoId
+                          ? `${answers.percent}% to ${ngos.find((n) => n.id === answers.ngoId)?.name ?? "your chosen cause"}`
+                          : "",
+                      },
+                    ]}
+                    onEdit={(id) => go(indexOf(id), "back")}
+                  />
+                }
                 mini={
                   <MiniProfile
                     answers={answers}
@@ -1074,10 +1132,6 @@ function Price({
   const price = Number(answers.price);
   const fee = formatVatRate(pricing.commissionRate);
   const vat = formatVatRate(pricing.vatRate);
-  const toggleDuration = (d: SessionDuration) =>
-    onChange({
-      durations: answers.durations.includes(d) ? answers.durations.filter((x) => x !== d) : [...answers.durations, d].sort((a, b) => a - b),
-    });
 
   // No suggested amounts: experts took a suggestion as "the" price. They
   // write their own, and see what the client pays and what they receive.
@@ -1125,21 +1179,32 @@ function Price({
         </dl>
       ) : null}
 
-      <p className="label ob-label">
-        Session lengths you offer <span className="muted">(pick as many as you like)</span>
-      </p>
-      <div className="ob-chips" role="group" aria-label="Session lengths">
+      <p className="label ob-label">Session lengths clients can book</p>
+      <ul className="ob-lengths" aria-label="Session lengths and prices">
         {SESSION_DURATIONS.map((d) => (
-          <TickChip key={d} on={answers.durations.includes(d)} onClick={() => toggleDuration(d)}>
-            {d} min
-          </TickChip>
+          <li key={d}>
+            <span>{d} min</span>
+            <strong className="num">{price > 0 ? `${calculateDurationPrice(price, d).toLocaleString()} ETB` : "—"}</strong>
+          </li>
         ))}
-      </div>
-      <p className="ob-hint">Other lengths are priced from your 60-minute price automatically.</p>
+      </ul>
+      <p className="ob-hint">Every length is priced from your 60-minute price. You can turn lengths off later from your dashboard.</p>
+    </>
+  );
+}
 
-      <p className="label ob-label">
-        How you meet clients <span className="muted">(one or both)</span>
-      </p>
+/** Its own card: how they meet clients, and how fast they reply. */
+function Meeting({
+  answers,
+  onChange,
+}: {
+  answers: OnboardingAnswers;
+  onChange: (patch: Partial<OnboardingAnswers>) => void;
+}) {
+  return (
+    <>
+      <p className="label ob-label ob-label-first">How you meet clients</p>
+      <MultiHint text="You can choose both" />
       <div className="ob-chips" role="group" aria-label="Session formats">
         <TickChip on={answers.online} onClick={() => onChange({ online: !answers.online })} icon="videocam">
           Online
@@ -1152,7 +1217,7 @@ function Price({
       <p className="label ob-label">
         How fast do you reply? <span className="muted">(optional)</span>
       </p>
-      <div className="ob-chips" role="group" aria-label="Reply time">
+      <div className="ob-chips" role="radiogroup" aria-label="Reply time">
         {RESPONSE_TIME_OPTIONS.map((option) => (
           <TickChip
             key={option.value}
@@ -1242,14 +1307,44 @@ function Giving({
   );
 }
 
+/** Everything the expert chose, each with a way back to change it. */
+function AnswerReview({
+  rows,
+  onEdit,
+}: {
+  rows: { card: CardId; label: string; value: string }[];
+  onEdit: (id: CardId) => void;
+}) {
+  return (
+    <section className="ob-review" aria-labelledby="ob-review-title">
+      <h2 id="ob-review-title" className="ob-review-title">
+        Check your answers
+      </h2>
+      <dl>
+        {rows.map((row) => (
+          <div key={row.label} className="ob-review-row">
+            <dt>{row.label}</dt>
+            <dd>{row.value || <span className="muted">Not added</span>}</dd>
+            <button type="button" className="ob-more" onClick={() => onEdit(row.card)} aria-label={`Change ${row.label}`}>
+              Change
+            </button>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function Submit({
   termsAccepted,
   onFix,
   mini,
+  review,
 }: {
   termsAccepted: boolean;
   onFix: (id: CardId) => void;
   mini: React.ReactNode;
+  review: React.ReactNode;
 }) {
   const [state, formAction, isPending] = useActionState<ExpertActionState, FormData>(submitApplicationAction, {});
 
@@ -1277,9 +1372,13 @@ function Submit({
   return (
     <form action={formAction} className="ob-submit">
       {mini}
-      <p className="ob-sub">
-        Want to see the full page? <Link href="/preview/my-profile?from=onboarding">Preview your profile</Link>
-      </p>
+      <Link href="/preview/my-profile?from=onboarding" className="btn btn-line md ob-preview-btn">
+        <span className="ms" aria-hidden="true">
+          visibility
+        </span>
+        Preview your full profile page
+      </Link>
+      {review}
       {state.error ? (
         <div className="notice err" role="alert">
           {state.error}

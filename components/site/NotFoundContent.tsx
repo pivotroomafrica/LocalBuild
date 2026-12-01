@@ -3,11 +3,11 @@ import Link from "next/link";
 /** 404 (website design): rings, a plain message and the usual next steps. */
 export function NotFoundContent() {
   return (
-    <section className="offer" style={{ background: "#ffffff" }}>
+    <section className="offer" style={{ background: "var(--pr-surface)" }}>
       <div className="ring ring-l" aria-hidden="true" />
       <div className="ring ring-r" aria-hidden="true" />
       <div className="in" style={{ maxWidth: 960, paddingBlock: "clamp(72px, 10vw, 136px)" }}>
-        <span className="d" aria-hidden="true" style={{ fontSize: "clamp(72px, 12vw, 160px)", lineHeight: 0.9, letterSpacing: "-0.04em", color: "#e4e6e9" }}>
+        <span className="d" aria-hidden="true" style={{ fontSize: "clamp(72px, 12vw, 160px)", lineHeight: 0.9, letterSpacing: "-0.04em", color: "var(--pr-line)" }}>
           404
         </span>
         <h1 className="h1" style={{ fontSize: "clamp(32px, 4.4vw, 56px)" }}>

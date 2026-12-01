@@ -38,7 +38,7 @@
 .pr .mp-switch button {
   border: 1.5px solid var(--pr-line);
   border-bottom-width: 3px;
-  background: #ffffff;
+  background: var(--pr-surface, #ffffff);
   color: var(--pr-ink);
   font: inherit;
   cursor: pointer;
@@ -210,7 +210,7 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #f6fdf9;
+  background: var(--pr-tint-green, #f6fdf9);
   border: 1px solid #a7e3c9;
 }
 .pr .mp-summary > .ms {

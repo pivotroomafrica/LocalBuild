@@ -88,11 +88,11 @@ export default async function DashboardOverviewPage() {
             {initialsOf(next.expertName)}
           </span>
           <div className="stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
-            <span style={{ fontSize: 14, color: "#9ba1aa" }}>Next session · {relativeDays(next.startAt)}</span>
+            <span style={{ fontSize: 14, color: "var(--pr-slate-light)" }}>Next session · {relativeDays(next.startAt)}</span>
             <span className="d" style={{ fontSize: 24, lineHeight: 1.2 }}>
               {next.expertName}
             </span>
-            <span className="num" style={{ color: "#7a94f0", fontWeight: 500 }}>
+            <span className="num" style={{ color: "var(--pr-blue-on-ink)", fontWeight: 500 }}>
               {shortDate(next.startAt, next.customerTimezone)} · {next.durationMinutes} min ·{" "}
               {next.sessionFormat === "online" ? "Google Meet" : "In person"}
             </span>
@@ -118,7 +118,7 @@ export default async function DashboardOverviewPage() {
             <span className="d" style={{ fontSize: 24, lineHeight: 1.2 }}>
               Nothing booked yet
             </span>
-            <span style={{ color: "#9ba1aa" }}>Find the person who has already solved what you&apos;re facing.</span>
+            <span style={{ color: "var(--pr-slate-light)" }}>Find the person who has already solved what you&apos;re facing.</span>
           </div>
           <Link href="/experts" className="btn btn-white md">
             Find an expert{" "}
@@ -194,7 +194,7 @@ export default async function DashboardOverviewPage() {
                     {summaryLine(expert)}
                   </span>
                   {expert.startingPrice != null ? (
-                    <span className="num" style={{ fontSize: 14, fontWeight: 500, color: "#2b4fe0" }}>
+                    <span className="num" style={{ fontSize: 14, fontWeight: 500, color: "var(--pr-blue)" }}>
                       {formatEtb(expert.startingPrice)}
                       {expert.startingDurationMinutes ? ` · ${expert.startingDurationMinutes} min` : ""}
                     </span>

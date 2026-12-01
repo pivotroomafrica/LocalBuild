@@ -7,7 +7,7 @@
   position: relative;
   overflow: hidden;
   padding-block: 56px;
-  background: #ffffff;
+  background: var(--pr-surface, #ffffff);
 }
 /* Wider than the screen and centred on it (a plain grid would line up from
  * the left edge and push the cleared middle off-centre). */
@@ -28,7 +28,7 @@
   width: var(--fw-tile);
   height: var(--fw-tile);
   border-radius: 18px;
-  background: #f7f7f9;
+  background: var(--pr-mist, #f7f7f9);
   box-shadow: inset 0 0 0 1px rgba(13, 15, 18, 0.02);
 }
 /* The cleared middle behind the headline: kept in the grid for spacing,

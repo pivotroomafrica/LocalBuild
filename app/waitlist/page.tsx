@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { CompareSequence } from "@/components/waitlist/CompareSequence";
 import { HowSequence, type HowStep } from "@/components/waitlist/HowSequence";
 import { PairSequence, type Pair } from "@/components/waitlist/PairSequence";
@@ -525,6 +526,7 @@ export default async function WaitlistPage() {
 
       <footer className="wl-foot">
         <InstallAppButton className="wl-install" />
+        <ThemeSwitch className="wl-theme" />
         <span>© {new Date().getFullYear()} Pivotroom</span>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
