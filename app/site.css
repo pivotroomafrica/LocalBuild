@@ -7839,6 +7839,20 @@ a.hws-card:hover,
   overflow: hidden;
   background: var(--pr-mist);
 }
+/* Dark mode: near-black tile, light-grey figure (as in the reference). */
+:root[data-theme="dark"] .pr .pf:has(> .initials),
+:root[data-theme="dark"] .pr .pv-photo:has(> .initials),
+:root[data-theme="dark"] .pr .profile-photo:has(> .initials),
+:root[data-theme="dark"] .pr .photo-stand-in {
+  background: #0b0c0e;
+}
+:root[data-theme="dark"] .pr .pf:has(> .initials)::before,
+:root[data-theme="dark"] .pr .pv-photo:has(> .initials)::before,
+:root[data-theme="dark"] .pr .profile-photo:has(> .initials)::before,
+:root[data-theme="dark"] .pr .photo-stand-in::before {
+  background: #c9c9cc;
+  opacity: 0.9;
+}
 .pr .pf:has(> .initials)::before,
 .pr .pv-photo:has(> .initials)::before,
 .pr .profile-photo:has(> .initials)::before,
@@ -7846,14 +7860,14 @@ a.hws-card:hover,
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 62%;
+  top: 50%;
+  width: 44%;
   aspect-ratio: 1;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   background: var(--pr-slate-light);
-  opacity: 0.35;
-  -webkit-mask: url("/brand/silhouette.svg") center bottom / contain no-repeat;
-  mask: url("/brand/silhouette.svg") center bottom / contain no-repeat;
+  opacity: 0.55;
+  -webkit-mask: url("/brand/silhouette.svg") center / contain no-repeat;
+  mask: url("/brand/silhouette.svg") center / contain no-repeat;
   pointer-events: none;
 }
 .pr .pf > .initials,
@@ -7881,7 +7895,7 @@ a.hws-card:hover,
   border-radius: 999px;
 }
 .pr .pv-head.no-photo .pv-photo::before {
-  width: 78%;
+  width: 66%;
 }
 .pr .pv-head.no-photo .pv-id {
   flex: 1;
