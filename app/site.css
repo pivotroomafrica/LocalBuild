@@ -7824,11 +7824,12 @@ a.hws-card:hover,
   font-size: 12px;
 }
 
-/* ---------- No photo: an illustrated stand-in ----------
- * Experts may choose not to show a photo. Cards, profile pages and admin
- * then show a light brand portrait placeholder (soft halo, dotted grain,
- * white silhouette, like the home page hero). It stays light in dark
- * mode too. The initials stay in the page for no-image fallbacks only. */
+/* ---------- No photo: a quiet stand-in ----------
+ * Experts may choose not to show a photo. The stand-in is deliberately
+ * quiet (a faint silhouette on the normal card colour, following light
+ * or dark mode) so the name and what they wrote lead, not the picture.
+ * On the profile page there's no big photo panel at all: a small round
+ * avatar sits beside the name. */
 .pr .pf:has(> .initials),
 .pr .pv-photo:has(> .initials),
 .pr .profile-photo:has(> .initials),
@@ -7836,7 +7837,24 @@ a.hws-card:hover,
 .pr .xcard:hover .pf:has(> .initials) {
   position: relative;
   overflow: hidden;
-  background: #eef1fc url("/brand/no-photo.svg") center / cover no-repeat;
+  background: var(--pr-mist);
+}
+.pr .pf:has(> .initials)::before,
+.pr .pv-photo:has(> .initials)::before,
+.pr .profile-photo:has(> .initials)::before,
+.pr .photo-stand-in::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: var(--pr-slate-light);
+  opacity: 0.35;
+  -webkit-mask: url("/brand/silhouette.svg") center bottom / contain no-repeat;
+  mask: url("/brand/silhouette.svg") center bottom / contain no-repeat;
+  pointer-events: none;
 }
 .pr .pf > .initials,
 .pr .pv-photo > .initials,
@@ -7848,4 +7866,33 @@ a.hws-card:hover,
 .pr .photo-stand-in {
   display: inline-block;
   flex: none;
+}
+
+/* Profile page without a photo: avatar beside the name. */
+.pr .pv-head.no-photo {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pr .pv-head.no-photo .pv-photo {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 999px;
+}
+.pr .pv-head.no-photo .pv-photo::before {
+  width: 78%;
+}
+.pr .pv-head.no-photo .pv-id {
+  flex: 1;
+  min-width: 0;
+}
+.pr .pv-top-pill {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pr-blue-tint);
+  color: var(--pr-blue);
+  font-size: 13px;
+  font-weight: 600;
 }

@@ -120,7 +120,9 @@ export function ExpertDetailView({ profile, railAuth, railSnapshot }: Props) {
 
       <div className="profile-cols">
         <div className="profile-main">
-          <div className="pv-head">
+          {/* Without a photo there's no big photo panel: a small avatar sits
+              beside the name, so the name and their words lead. */}
+          <div className={profile.photoUrl ? "pv-head" : "pv-head no-photo"}>
             <div className="pv-photo">
               {profile.photoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- signed storage URL, expires hourly.
@@ -130,7 +132,7 @@ export function ExpertDetailView({ profile, railAuth, railSnapshot }: Props) {
                   {initialsOf(profile.fullName)}
                 </span>
               )}
-              {stats.isTopExpert ? <span className="pv-badge">Top expert</span> : null}
+              {stats.isTopExpert && profile.photoUrl ? <span className="pv-badge">Top expert</span> : null}
             </div>
 
             <div className="pv-id">
@@ -146,6 +148,7 @@ export function ExpertDetailView({ profile, railAuth, railSnapshot }: Props) {
                 </span>
               </h1>
               {role ? <p className="pv-role">{role}</p> : null}
+              {stats.isTopExpert && !profile.photoUrl ? <span className="pv-top-pill">Top expert</span> : null}
               {stats.ratingAvg != null && stats.reviewCount > 0 ? (
                 <div className="pv-rating">
                   <Stars rating={Math.round(stats.ratingAvg)} />
