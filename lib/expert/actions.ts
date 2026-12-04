@@ -210,6 +210,35 @@ export async function uploadExpertPhotoAction(
 }
 
 /**
+ * The expert removes their own photo: the file is deleted and the profile
+ * shows the branded initials tile instead (the photo is optional).
+ */
+export async function removeExpertPhotoAction(): Promise<ExpertActionState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You must be logged in to do that." };
+
+  const { data: profile } = await supabase
+    .from("expert_profiles")
+    .select("profile_image_path")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (profile?.profile_image_path) {
+    // Best effort: the profile no longer points at it either way.
+    await supabase.storage.from("expert-profile-images").remove([profile.profile_image_path]);
+  }
+  const { error } = await supabase.from("expert_profiles").update({ profile_image_path: null }).eq("user_id", user.id);
+  if (error) return { error: "We couldn't remove your photo. Please try again." };
+
+  revalidatePath("/expert/application");
+  revalidatePath("/expert/application/profile");
+  invalidatePublicExperts();
+  return { success: true };
+}
+
+/**
  * Replaces the old one-row-at-a-time Add/Edit/Remove session actions.
  * The applicant sets a single 60-minute base rate, which durations are
  * enabled, and which formats are supported; every enabled duration's

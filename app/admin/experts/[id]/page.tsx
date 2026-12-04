@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { initialsOf } from "@/components/site/format";
+import { RemoveExpertPhoto } from "@/components/admin/RemoveExpertPhoto";
 import { nameDefaults } from "@/lib/auth/names";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -69,8 +71,17 @@ export default async function AdminExpertDetailPage({ params }: PageProps<"/admi
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- private, signed, short-lived URL
             <img src={photoUrl} alt="" width={64} height={64} style={{ borderRadius: 12, objectFit: "cover" }} />
-          ) : null}
+          ) : (
+            <span className="photo-stand-in" style={{ width: 64, height: 64, borderRadius: 12, fontSize: 22 }} aria-hidden="true">
+              {initialsOf(identity?.full_name ?? "?")}
+            </span>
+          )}
           <h1 className="ws-h1">{identity?.full_name ?? "Unknown applicant"}</h1>
+          {photoUrl ? (
+            <div style={{ marginInlineStart: "auto" }}>
+              <RemoveExpertPhoto expertProfileId={expertProfile.id} name={identity?.full_name ?? ""} />
+            </div>
+          ) : null}
         </div>
         <p className="muted" style={{ margin: 0 }}>
           Application:{" "}

@@ -285,6 +285,11 @@ export function OnboardingFlow({
     let own: string | null = null;
     const onPhoto = (event: Event) => {
       const url = (event as CustomEvent<string>).detail;
+      // An empty URL means the photo was removed.
+      if (!url) {
+        setPhotoUrl(null);
+        return;
+      }
       setPhotoUrl(url);
       fetch(url)
         .then((response) => response.blob())

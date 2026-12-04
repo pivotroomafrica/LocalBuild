@@ -608,3 +608,41 @@ export async function adminSetExpertVisibilityAction(
   revalidatePath(`/experts/${data[0].slug}`);
   return { success: true };
 }
+
+/**
+ * Admin: remove an expert's photo (e.g. they'd rather not show one). The
+ * file is deleted and their profile shows the branded initials tile.
+ */
+export async function adminRemoveExpertPhotoAction(expertProfileId: string): Promise<AdminActionState> {
+  const supabase = await createClient();
+  const auth = await requireAdminForAction(supabase);
+  if (!auth.ok) return { error: auth.error };
+
+  const { data: expert } = await supabase
+    .from("expert_profiles")
+    .select("profile_image_path")
+    .eq("id", expertProfileId)
+    .maybeSingle();
+  if (!expert) return { error: "Expert not found." };
+
+  // The admin check above passed; the service client deletes the file
+  // (it sits in the expert's own storage folder) and clears the path.
+  let service;
+  try {
+    service = createServiceRoleClient();
+  } catch {
+    return { error: "Photo removal isn't configured on the server (service key missing)." };
+  }
+  if (expert.profile_image_path) {
+    await service.storage.from("expert-profile-images").remove([expert.profile_image_path]);
+  }
+  const { error } = await service
+    .from("expert_profiles")
+    .update({ profile_image_path: null })
+    .eq("id", expertProfileId);
+  if (error) return { error: "We couldn't remove the photo. Please try again." };
+
+  revalidateExpertPages(expertProfileId);
+  invalidatePublicExperts();
+  return { success: true };
+}

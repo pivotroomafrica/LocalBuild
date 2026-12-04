@@ -278,3 +278,14 @@
     height: 36px;
   }
 }
+
+/* Illustrations: the dark-mode version replaces the light one. */
+.themed-dark {
+  display: none !important;
+}
+:root[data-theme="dark"] .themed-light {
+  display: none !important;
+}
+:root[data-theme="dark"] .themed-dark {
+  display: revert !important;
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemedImg } from "@/components/ui/ThemedImg";
 import { getDirectoryForRequest } from "@/lib/public/cached";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { CountUp } from "@/components/site/CountUp";
@@ -83,8 +84,8 @@ export default async function AboutPage() {
             </p>
           </div>
           <div className="ah-map">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static map illustration. */}
-            <img
+            { }
+            <ThemedImg
               src="/images/about-map.svg"
               alt="Dotted map of East Africa with Ethiopia highlighted and Addis Ababa marked as headquarters"
               width={560}

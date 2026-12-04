@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemedImg } from "@/components/ui/ThemedImg";
 import { useRef } from "react";
 import Link from "next/link";
 import type { PublicDirectoryCard } from "@/lib/public/data";
@@ -281,8 +282,8 @@ export function HomeClient({ experts }: { experts: PublicDirectoryCard[] }) {
               <li key={step.n} className="hw-col">
                 <span className="hw-n num">{step.n}</span>
                 <div className="hw-ic">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static line illustration. */}
-                  <img src={step.img} alt="" width={120} height={96} />
+                  { }
+                  <ThemedImg src={step.img} width={120} height={96} />
                 </div>
                 <h3 className="d">{step.title}</h3>
                 <p>{step.body}</p>

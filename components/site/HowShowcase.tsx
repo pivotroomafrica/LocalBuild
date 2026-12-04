@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemedImg } from "@/components/ui/ThemedImg";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -126,8 +127,8 @@ function CallScene() {
 function InPersonScene() {
   return (
     <div className="hws-art tint">
-      {/* eslint-disable-next-line @next/next/no-img-element -- static illustration */}
-      <img src="/images/how-4.svg" alt="" className="hws-illo" />
+      { }
+      <ThemedImg src="/images/how-4.svg" className="hws-illo" />
       <div className="hws-float a">
         <span className="ms">location_on</span>
         At their office or yours
@@ -147,8 +148,8 @@ function MatchScene({ topics }: { topics: string[] }) {
         <span className="ms">search</span>
         What are you working on?
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element -- static illustration */}
-      <img src="/images/how-2.svg" alt="" className="hws-illo sm" />
+      { }
+      <ThemedImg src="/images/how-2.svg" className="hws-illo sm" />
       {topics.length > 0 ? (
         <div className="hws-chips">
           {topics.slice(0, 6).map((topic) => (

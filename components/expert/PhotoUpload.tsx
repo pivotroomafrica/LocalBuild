@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { PhotoCropper } from "@/components/expert/PhotoCropper";
 import { PHOTO_PREVIEW_EVENT } from "@/components/expert/LiveProfilePreview";
-import { uploadExpertPhotoAction, type ExpertActionState } from "@/lib/expert/actions";
+import { removeExpertPhotoAction, uploadExpertPhotoAction, type ExpertActionState } from "@/lib/expert/actions";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
 
@@ -25,6 +25,25 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
   const inputRef = useRef<HTMLInputElement>(null);
   const [pasteNote, setPasteNote] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [removed, setRemoved] = useState(false);
+  const [removing, startRemove] = useTransition();
+
+  /** Removes the saved photo; the profile shows initials instead. */
+  function removePhoto() {
+    if (!window.confirm("Remove your photo? Your profile will show your initials instead.")) return;
+    setPasteNote(null);
+    startRemove(async () => {
+      const result = await removeExpertPhotoAction();
+      if (result.error) {
+        setPasteNote(result.error);
+        return;
+      }
+      setPreview(null);
+      setRemoved(true);
+      if (inputRef.current) inputRef.current.value = "";
+      window.dispatchEvent(new CustomEvent(PHOTO_PREVIEW_EVENT, { detail: "" }));
+    });
+  }
 
   // Paste an image anywhere on the page (Ctrl+V / Cmd+V): a screenshot or
   // a photo copied from another app or website.
@@ -88,12 +107,13 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
     transfer.items.add(cropped);
     input.files = transfer.files;
     const url = URL.createObjectURL(cropped);
+    setRemoved(false);
     setPreview(url);
     window.dispatchEvent(new CustomEvent(PHOTO_PREVIEW_EVENT, { detail: url }));
     formRef.current?.requestSubmit();
   }
 
-  const shown = preview ?? currentPhotoUrl;
+  const shown = preview ?? (removed ? null : currentPhotoUrl);
 
   return (
     <div
@@ -153,9 +173,14 @@ export function PhotoUpload({ currentPhotoUrl }: { currentPhotoUrl: string | nul
         {state.success && !isPending ? <FormMessage variant="success">Photo updated.</FormMessage> : null}
         {isPending ? <p className="text-sm text-[var(--color-text-muted)]">Uploading…</p> : null}
         {shown && !isPending ? (
-          <Button type="button" variant="secondary" onClick={() => inputRef.current?.click()} className="sm:w-auto">
-            Choose a different photo
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => inputRef.current?.click()} className="sm:w-auto">
+              Choose a different photo
+            </Button>
+            <Button type="button" variant="secondary" onClick={removePhoto} disabled={removing} className="sm:w-auto">
+              {removing ? "Removing…" : "Remove photo"}
+            </Button>
+          </div>
         ) : null}
       </form>
 

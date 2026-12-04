@@ -104,7 +104,7 @@ export function LiveProfilePreview({
   }, [formId, saved]);
 
   useEffect(() => {
-    const onPhoto = (event: Event) => setPhoto((event as CustomEvent<string>).detail);
+    const onPhoto = (event: Event) => setPhoto((event as CustomEvent<string>).detail || null);
     window.addEventListener(PHOTO_PREVIEW_EVENT, onPhoto);
     return () => window.removeEventListener(PHOTO_PREVIEW_EVENT, onPhoto);
   }, []);
