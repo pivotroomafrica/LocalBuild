@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { vapidDetails } from "./config";
+import { deviceFamily } from "./platform";
 
 export type PushMessage = {
   title: string;
@@ -24,9 +25,13 @@ export async function sendPushToUser(userId: string, message: PushMessage): Prom
     const supabase = createServiceRoleClient();
     const { data: subs } = await supabase
       .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth")
+      .select("id, endpoint, p256dh, auth, user_agent, installed_app")
       .eq("user_id", userId);
     if (!subs || subs.length === 0) return 0;
+    // Where they have the installed app, the app alone is notified: a
+    // browser tab on the same kind of device would show it a second time.
+    const appFamilies = new Set(subs.filter((s) => s.installed_app).map((s) => deviceFamily(s.user_agent)));
+    const targets = subs.filter((s) => s.installed_app || !appFamilies.has(deviceFamily(s.user_agent)));
 
     const payload = JSON.stringify({
       title: message.title.slice(0, 120),
@@ -36,7 +41,7 @@ export async function sendPushToUser(userId: string, message: PushMessage): Prom
     });
     let sent = 0;
     await Promise.all(
-      subs.map(async (sub) => {
+      targets.map(async (sub) => {
         try {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

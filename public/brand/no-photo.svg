@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f8fd"/>
+      <stop offset="1" stop-color="#e6ebfb"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.4" r="0.55">
+      <stop offset="0" stop-color="#b9c7f7" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#d4ddfa" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#e6ebfb" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#4f69da"/>
+    </pattern>
+    <radialGradient id="fade" cx="0.5" cy="0.4" r="0.5">
+      <stop offset="0.45" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grain">
+      <rect width="400" height="500" fill="url(#fade)"/>
+      <circle cx="200" cy="188" r="86" fill="#000"/>
+    </mask>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#f3f5fd"/>
+      <stop offset="1" stop-color="#d9e1fa"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#2b4fe0" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)"/>
+  <rect width="400" height="500" fill="url(#halo)"/>
+  <rect width="400" height="500" fill="url(#dots)" mask="url(#grain)" opacity="0.32"/>
+  <g filter="url(#soft)">
+    <circle cx="200" cy="188" r="70" fill="#ffffff"/>
+    <path d="M52 500c0-112 66-196 148-196s148 84 148 196z" fill="url(#body)"/>
+  </g>
+</svg>

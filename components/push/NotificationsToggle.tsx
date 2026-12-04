@@ -71,7 +71,7 @@ export function NotificationsToggle({ publicKey }: { publicKey: string }) {
           userVisibleOnly: true,
           applicationServerKey: base64UrlToBytes(publicKey),
         }));
-      const result = await savePushSubscriptionAction(subscription.toJSON(), navigator.userAgent);
+      const result = await savePushSubscriptionAction(subscription.toJSON(), navigator.userAgent, isStandalone());
       if (result.error) {
         setNote({ kind: "err", text: result.error });
         return;

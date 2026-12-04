@@ -1301,6 +1301,7 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
+          installed_app: boolean
           last_used_at: string | null
           p256dh: string
           user_agent: string | null
@@ -1311,6 +1312,7 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
+          installed_app?: boolean
           last_used_at?: string | null
           p256dh: string
           user_agent?: string | null
@@ -1321,6 +1323,7 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
+          installed_app?: boolean
           last_used_at?: string | null
           p256dh?: string
           user_agent?: string | null

@@ -7824,53 +7824,28 @@ a.hws-card:hover,
   font-size: 12px;
 }
 
-/* ---------- No photo: a branded stand-in ----------
+/* ---------- No photo: an illustrated stand-in ----------
  * Experts may choose not to show a photo. Cards, profile pages and admin
- * then show their initials on a deep brand tile with a faint mark,
- * instead of an empty grey box. */
+ * then show a light brand portrait placeholder (soft halo, dotted grain,
+ * white silhouette, like the home page hero). It stays light in dark
+ * mode too. The initials stay in the page for no-image fallbacks only. */
 .pr .pf:has(> .initials),
 .pr .pv-photo:has(> .initials),
 .pr .profile-photo:has(> .initials),
-.pr .photo-stand-in {
+.pr .photo-stand-in,
+.pr .xcard:hover .pf:has(> .initials) {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 28% 22%, rgba(122, 148, 240, 0.5), rgba(122, 148, 240, 0) 58%),
-    linear-gradient(160deg, #1c2a5c 0%, #121a3a 45%, #0d0f12 100%);
-}
-.pr .pf:has(> .initials)::before,
-.pr .pv-photo:has(> .initials)::before,
-.pr .profile-photo:has(> .initials)::before {
-  content: "";
-  position: absolute;
-  right: -8%;
-  bottom: -10%;
-  width: 55%;
-  aspect-ratio: 1;
-  background: url("/brand/pivotroom-mark-white.svg") center / contain no-repeat;
-  opacity: 0.1;
-  pointer-events: none;
+  background: #eef1fc url("/brand/no-photo.svg") center / cover no-repeat;
 }
 .pr .pf > .initials,
 .pr .pv-photo > .initials,
-.pr .profile-photo > .initials {
-  position: relative;
-  z-index: 1;
-  color: #ffffff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
+.pr .profile-photo > .initials,
+.pr .photo-stand-in {
+  font-size: 0 !important;
+  color: transparent !important;
 }
 .pr .photo-stand-in {
-  display: inline-flex;
+  display: inline-block;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-family: var(--pr-display);
-  font-weight: 700;
-}
-.pr .xcard:hover .pf:has(> .initials) {
-  background:
-    radial-gradient(circle at 28% 22%, rgba(122, 148, 240, 0.6), rgba(122, 148, 240, 0) 60%),
-    linear-gradient(160deg, #22327055 0%, #121a3a 45%, #0d0f12 100%),
-    #1c2a5c;
 }
