@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service";
 import { isPushConfigured } from "./config";
 import { sendPushToUser } from "./send";
 import { deviceFamily } from "./platform";
@@ -31,9 +32,15 @@ export async function savePushSubscriptionAction(
     return { error: "That device couldn't be set up for notifications." };
   }
 
-  // The same device re-subscribing (or after signing in as someone else)
-  // replaces its old row.
-  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  // A device belongs to whoever is signed in on it now: the same device
+  // re-subscribing, or after someone else used it, replaces its old row
+  // whoever it belonged to (a person can't delete another's row, so this
+  // uses the service role).
+  try {
+    await createServiceRoleClient().from("push_subscriptions").delete().eq("endpoint", endpoint);
+  } catch {
+    await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  }
   const { error } = await supabase.from("push_subscriptions").insert({
     user_id: user.id,
     endpoint,
@@ -85,4 +92,31 @@ export async function sendTestPushAction(): Promise<Result> {
     tag: "test",
   });
   return sent > 0 ? { ok: true } : { error: "We couldn't reach this device. Try turning notifications off and on again." };
+}
+
+/**
+ * Run when the site opens on a device with notifications allowed: if this
+ * device's subscription belongs to a different account than the one
+ * signed in now, it is removed, so one person's notifications (an
+ * admin's above all) never reach a device someone else is using.
+ * Returns foreign: true so the browser also drops its subscription.
+ */
+export async function checkPushOwnerAction(endpoint: string): Promise<{ foreign?: boolean; mine?: boolean }> {
+  if (typeof endpoint !== "string" || !endpoint.startsWith("https://") || endpoint.length > 2000) return {};
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return {};
+  try {
+    const service = createServiceRoleClient();
+    const { data: row } = await service.from("push_subscriptions").select("id, user_id").eq("endpoint", endpoint).maybeSingle();
+    if (!row) return {};
+    if (row.user_id === user.id) return { mine: true };
+    await service.from("push_subscriptions").delete().eq("id", row.id);
+    return { foreign: true };
+  } catch (error) {
+    console.error("checkPushOwnerAction:", error instanceof Error ? error.message : error);
+    return {};
+  }
 }

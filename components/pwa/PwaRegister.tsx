@@ -3,11 +3,68 @@
 import { useEffect } from "react";
 // Loading this module starts listening for the browser's install signal.
 import "@/lib/pwa/install";
-import { savePushSubscriptionAction } from "@/lib/push/actions";
+import { checkPushOwnerAction, savePushSubscriptionAction } from "@/lib/push/actions";
+
+/** This device's push subscription, if notifications are on (never waits long). */
+async function deviceSubscription(): Promise<PushSubscription | null> {
+  if (!("serviceWorker" in navigator)) return null;
+  const registration = await Promise.race([
+    navigator.serviceWorker.getRegistration(),
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 1500)),
+  ]);
+  return registration ? registration.pushManager.getSubscription() : null;
+}
 
 /** Registers the service worker (public/sw.js) in production builds and
  * gives it this page's design files to keep (see sw.js). */
 export function PwaRegister() {
+  // Signing out also takes this device off the account's notifications:
+  // every sign-out form (data-signout) first sends the device's endpoint
+  // to the server and drops the browser's subscription.
+  useEffect(() => {
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target as HTMLFormElement | null;
+      if (!form?.hasAttribute?.("data-signout") || form.dataset.pushReady === "1") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const finish = () => {
+        form.dataset.pushReady = "1";
+        form.requestSubmit();
+      };
+      deviceSubscription()
+        .then(async (subscription) => {
+          if (subscription) {
+            let input = form.querySelector<HTMLInputElement>('input[name="push_endpoint"]');
+            if (!input) {
+              input = document.createElement("input");
+              input.type = "hidden";
+              input.name = "push_endpoint";
+              form.appendChild(input);
+            }
+            input.value = subscription.endpoint;
+            await subscription.unsubscribe().catch(() => false);
+          }
+        })
+        .catch(() => {})
+        .finally(finish);
+    };
+    document.addEventListener("submit", onSubmit, true);
+    return () => document.removeEventListener("submit", onSubmit, true);
+  }, []);
+
+  // A device whose notifications belong to another account (someone used
+  // it before and didn't sign out) is taken off that account.
+  useEffect(() => {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    deviceSubscription()
+      .then(async (subscription) => {
+        if (!subscription) return;
+        const result = await checkPushOwnerAction(subscription.endpoint);
+        if (result.foreign) await subscription.unsubscribe().catch(() => false);
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     const register = () => {
@@ -39,6 +96,9 @@ export function PwaRegister() {
           .then((registration) => registration.pushManager.getSubscription())
           .then(async (subscription) => {
             if (!subscription) return;
+            // Only the device's own account re-saves it (never someone
+            // who just signed in on a device another person set up).
+            if (!(await checkPushOwnerAction(subscription.endpoint)).mine) return;
             const result = await savePushSubscriptionAction(subscription.toJSON(), navigator.userAgent, true);
             if (result.ok) {
               try {

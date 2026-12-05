@@ -256,7 +256,7 @@ export function MobileMenu({
                       </li>
                     ))}
                   </ul>
-                  <form action={signOutAction} className="mm-signout">
+                  <form data-signout action={signOutAction} className="mm-signout">
                     <button type="submit">
                       <span className="ms" aria-hidden="true">
                         logout

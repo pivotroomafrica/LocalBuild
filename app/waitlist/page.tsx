@@ -213,7 +213,7 @@ export default async function WaitlistPage() {
       <header className="wl-top">
         <BrandLogo size={28} className="wl-logo" />
         {user ? (
-          <form action={signOutAction} className="wl-account">
+          <form data-signout action={signOutAction} className="wl-account">
             <ThemeToggle className="wl-theme-toggle" />
             <span className="wl-who">{user.email}</span>
             <button type="submit" className="btn btn-line wl-top-btn">

@@ -1334,6 +1334,36 @@ export type Database = {
         }
         Relationships: []
       }
+      page_views: {
+        Row: {
+          created_at: string
+          device: string
+          id: number
+          path: string
+          referrer_host: string | null
+          signed_in: boolean
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          device?: string
+          id?: never
+          path: string
+          referrer_host?: string | null
+          signed_in?: boolean
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: never
+          path?: string
+          referrer_host?: string | null
+          signed_in?: boolean
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -1503,6 +1533,7 @@ export type Database = {
         Args: { p_booking_reference: string; p_reason: string }
         Returns: undefined
       }
+      admin_analytics: { Args: { p_days?: number }; Returns: Json }
       admin_people: {
         Args: { p_kind?: string }
         Returns: {

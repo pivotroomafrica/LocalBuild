@@ -253,9 +253,21 @@ export async function completeProfileAction(
   redirect(safeNext(formData.get("next")) ?? (await homePathFor(supabase, user.id)));
 }
 
-/** Signs out and goes to the home page. */
-export async function signOutAction() {
+async function forgetThisDevice(supabase: Awaited<ReturnType<typeof createClient>>, formData?: FormData) {
+  const endpoint = formData?.get("push_endpoint");
+  if (typeof endpoint !== "string" || !endpoint.startsWith("https://")) return;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", user.id);
+}
+
+/** Signs out and goes to the home page. The sign-out forms (data-signout,
+ * see PwaRegister) send this device's push endpoint, so its notifications
+ * stop with the account rather than reaching whoever uses it next. */
+export async function signOutAction(formData?: FormData) {
   const supabase = await createClient();
+  await forgetThisDevice(supabase, formData);
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");
@@ -265,6 +277,7 @@ export async function signOutAction() {
  * from an email that belongs to a different account). */
 export async function switchAccountAction(formData: FormData) {
   const supabase = await createClient();
+  await forgetThisDevice(supabase, formData);
   await supabase.auth.signOut();
   const next = safeNext(formData.get("next"));
   redirect(next ? `/auth/login?next=${encodeURIComponent(next)}` : "/auth/login");

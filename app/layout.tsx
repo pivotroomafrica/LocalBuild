@@ -6,6 +6,7 @@ import "./site.css";
 import "./theme.css";
 import { isProductionSite, siteUrl } from "@/lib/site";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import { StyleGuard } from "@/components/pwa/StyleGuard";
 import { ThemeScript } from "@/components/theme/ThemeScript";
 
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         {children}
         <PwaRegister />
+        <VisitTracker />
         <StyleGuard />
       </body>
     </html>

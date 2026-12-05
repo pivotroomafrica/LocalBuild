@@ -8055,3 +8055,157 @@ a.hws-card:hover,
   font-size: 12px;
   font-weight: 700;
 }
+
+/* ---------- Admin analytics ---------- */
+.pr .vchart {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+  height: 220px;
+  padding-top: 8px;
+  border-bottom: 1px solid var(--pr-line);
+}
+.pr .vcol {
+  display: grid;
+  grid-template-rows: 1fr 22px;
+  min-width: 0;
+}
+.pr .vbar-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  cursor: default;
+}
+.pr .vbar {
+  display: block;
+  width: min(100%, 22px);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--pr-blue);
+  opacity: 0.85;
+  transition: opacity 120ms ease;
+}
+.pr .vcol.today .vbar {
+  opacity: 1;
+}
+.pr .vbar-wrap:hover .vbar {
+  opacity: 1;
+}
+.pr .vtip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  display: none;
+  min-width: 128px;
+  padding: 8px 10px;
+  border: 1px solid var(--pr-line);
+  border-radius: 10px;
+  background: var(--pr-surface, #ffffff);
+  color: var(--pr-ink);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.pr .vtip strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.pr .vcol:first-child .vtip,
+.pr .vcol:nth-child(2) .vtip {
+  left: 0;
+  transform: none;
+}
+.pr .vcol:last-child .vtip,
+.pr .vcol:nth-last-child(2) .vtip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.pr .vbar-wrap:hover .vtip {
+  display: block;
+}
+.pr .vbar-wrap:hover {
+  background: var(--pr-mist);
+  border-radius: 6px 6px 0 0;
+}
+.pr .vlabel {
+  position: relative;
+  min-width: 0;
+  padding-top: 6px;
+  color: var(--pr-slate);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.pr .vcol.today .vlabel {
+  color: var(--pr-ink);
+  font-weight: 600;
+}
+.pr .vtable summary {
+  color: var(--pr-slate);
+  font-size: 14px;
+  cursor: pointer;
+}
+.pr .vtable table {
+  margin-top: 10px;
+}
+.pr .hbars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr .hbars li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pr .hbar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 8px;
+  background: var(--pr-blue-tint);
+}
+.pr .hbar-label,
+.pr .hbar-value {
+  position: relative;
+  font-size: 14px;
+}
+.pr .hbar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr .hbar-value {
+  flex: none;
+  font-weight: 600;
+}
+.pr .vlabel > span {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.pr .vcol:last-child .vlabel > span {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.pr .vcol:first-child .vlabel > span {
+  left: 0;
+  transform: none;
+}

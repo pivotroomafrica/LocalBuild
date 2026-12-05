@@ -222,7 +222,7 @@ export default async function WaitlistExpertsPage() {
             <span className="wl-for">For </span>clients
           </Link>
           {user ? (
-            <form action={signOutAction}>
+            <form data-signout action={signOutAction}>
               <button type="submit" className="btn btn-line wl-top-btn">
                 Sign out
               </button>

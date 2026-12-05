@@ -10,7 +10,7 @@ export function NotYourSession({ email, returnTo }: { email: string | null; retu
         You&apos;re signed in{email ? ` as ${email}` : ""}. Session links in our emails open for the account the email
         was sent to. Sign in with that account and we&apos;ll bring you straight back here.
       </p>
-      <form action={switchAccountAction}>
+      <form data-signout action={switchAccountAction}>
         <input type="hidden" name="next" value={returnTo} />
         <button type="submit" className="btn btn-ink md">
           Sign in with another account

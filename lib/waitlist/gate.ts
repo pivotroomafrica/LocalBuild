@@ -26,6 +26,8 @@ const OPEN_PREFIXES = [
   "/api/payments",
   // Email delivery reports from Resend (bounces).
   "/api/webhooks",
+  // Visitor counting for the admin Analytics page.
+  "/api/analytics",
   // Legal pages and static data the open pages use.
   "/terms",
   "/privacy",

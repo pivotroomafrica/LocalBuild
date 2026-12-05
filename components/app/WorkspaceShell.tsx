@@ -87,6 +87,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
       { href: "/admin/people", label: "Clients & experts", icon: "group" },
       { href: "/admin/ngos", label: "NGOs", icon: "volunteer_activism" },
       { href: "/admin/waitlist", label: "Waitlist", icon: "hourglass_top" },
+      { href: "/admin/analytics", label: "Analytics", icon: "monitoring" },
     ];
     subtitle = "Admin";
   } else if (area === "expert" && isApprovedExpert) {
@@ -181,7 +182,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
             </span>
           </div>
           <WorkspaceSidebarNav items={items} switchTo={switchTo} picker={docked} dockCenter={dockCenter} />
-          <form action={signOutAction} className="ws-signout">
+          <form data-signout action={signOutAction} className="ws-signout">
             <button type="submit" className="ws-link">
               <span className="ms" aria-hidden="true">
                 logout

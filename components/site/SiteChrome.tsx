@@ -91,7 +91,7 @@ export function AccountMenu({ isApprovedExpert, isAdmin }: { isApprovedExpert: b
           <Link href="/dashboard/profile" onClick={() => setOpen(false)}>
             Profile and name
           </Link>
-          <form action={signOutAction}>
+          <form data-signout action={signOutAction}>
             <button type="submit">Sign out</button>
           </form>
         </div>
