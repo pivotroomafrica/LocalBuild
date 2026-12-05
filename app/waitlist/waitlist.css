@@ -1799,6 +1799,13 @@ html:has(.wl) {
   overflow: hidden;
   position: relative;
 }
+.pr .wl-steps-top .wl-track {
+  flex: 1 1 auto;
+}
+.pr .wl-steps-top .wl-close {
+  width: 34px;
+  height: 34px;
+}
 .pr .wl-steps::before {
   /* A thin accent line along the top edge. */
   content: "";
@@ -1999,15 +2006,10 @@ html:has(.wl) {
   flex: none;
 }
 .pr .wl-steps-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--pr-line);
+  margin: 0;
   color: var(--pr-slate);
   font-size: 13px;
+  text-align: center;
 }
 .pr .wl-saved {
   display: inline-flex;
@@ -2146,4 +2148,24 @@ html:has(.wl) {
 }
 .pr .wl-review-typo strong {
   overflow-wrap: anywhere;
+}
+/* Minimal track: small dots, no labels. */
+.pr .wl-track-dot {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+.pr .wl-track-dot .ms {
+  font-size: 15px;
+}
+.pr .wl-track li + li::before {
+  top: 12px;
+  right: calc(50% + 16px);
+  left: calc(-50% + 16px);
+}
+.pr .wl-track {
+  padding-bottom: 0;
+}
+.pr .wl-steps {
+  gap: 18px;
 }

@@ -71,7 +71,7 @@ export function TextField({ label, name, error, hint, className = "", type, onBl
             spellcheck
           </span>
           <span>
-            Check the spelling. Did you mean <strong>{suggestion}</strong>?{" "}
+            Did you mean <strong>{suggestion}</strong>?{" "}
             <button
               type="button"
               onClick={() => {
@@ -84,7 +84,7 @@ export function TextField({ label, name, error, hint, className = "", type, onBl
                 setSuggestion(null);
               }}
             >
-              Yes, fix it
+              Fix it
             </button>
           </span>
         </p>

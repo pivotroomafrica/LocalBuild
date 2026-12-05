@@ -7917,8 +7917,8 @@ a.hws-card:hover,
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--pr-gold-line, #ead9a8);
+  padding: 8px 12px;
+  border: 0;
   border-radius: 12px;
   background: var(--pr-tint-gold, #fdf6e3);
   color: var(--pr-ink, #0d0f12);
@@ -7944,78 +7944,58 @@ a.hws-card:hover,
 }
 .pr .ce-help {
   display: grid;
-  gap: 14px;
+  justify-items: center;
+  gap: 10px;
   margin-top: 4px;
-  text-align: left;
-}
-.pr .ce-sent {
-  margin: 0;
-  display: grid;
-  gap: 4px;
-  color: var(--pr-slate, #5c616a);
-  font-size: 14px;
+  text-align: center;
 }
 .pr .ce-addr {
-  display: block;
-  padding: 10px 14px;
-  border-radius: 12px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
   background: var(--pr-mist, #f3f4f6);
   color: var(--pr-ink, #0d0f12);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   word-break: break-all;
 }
 .pr .ce-typo {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--pr-gold-line, #ead9a8);
+  padding: 8px 12px;
   border-radius: 12px;
   background: var(--pr-tint-gold, #fdf6e3);
   font-size: 14px;
-  line-height: 1.45;
 }
 .pr .ce-typo .ms {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--pr-gold, #b8860b);
 }
-.pr .ce-box {
-  padding: 16px 18px;
-  border: 1px solid var(--pr-line, #e4e6e9);
-  border-radius: 16px;
-  background: var(--pr-surface, #ffffff);
-}
-.pr .ce-box-title {
-  margin: 0 0 8px;
-  font-weight: 700;
-  font-size: 15px;
-}
-.pr .ce-list {
+.pr .ce-tip {
   margin: 0;
-  padding-left: 20px;
-  list-style: decimal;
-  display: grid;
-  gap: 6px;
   color: var(--pr-slate, #5c616a);
   font-size: 14px;
-  line-height: 1.5;
-}
-.pr .ce-list strong {
-  color: var(--pr-ink, #0d0f12);
 }
 .pr .ce-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 18px;
+  justify-content: center;
 }
-.pr .ce-actions .btn {
-  gap: 6px;
+.pr .ce-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--pr-blue, #2b4fe0);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.pr .ce-actions .ms {
-  font-size: 18px;
+.pr .ce-link:disabled {
+  color: var(--pr-slate, #5c616a);
+  cursor: default;
 }
 .pr .ce-err {
   margin: 10px 0 0;

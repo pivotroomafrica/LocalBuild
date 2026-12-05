@@ -26,12 +26,7 @@ export function CheckEmailHelp({
 
   return (
     <div className="ce-help">
-      {email ? (
-        <p className="ce-sent">
-          We sent it to
-          <strong className="ce-addr">{email}</strong>
-        </p>
-      ) : null}
+      {email ? <p className="ce-addr">{email}</p> : null}
 
       {typo ? (
         <p className="ce-typo" role="alert">
@@ -39,12 +34,12 @@ export function CheckEmailHelp({
             warning
           </span>
           <span>
-            This address may have a typo. Did you mean <strong>{typo}</strong>? If so, the email can&apos;t reach you.
+            Did you mean <strong>{typo}</strong>?
             {onChangeEmail ? (
               <>
                 {" "}
                 <button type="button" onClick={onChangeEmail}>
-                  Fix my email
+                  Fix it
                 </button>
               </>
             ) : null}
@@ -52,46 +47,29 @@ export function CheckEmailHelp({
         </p>
       ) : null}
 
-      <div className="ce-box">
-        <p className="ce-box-title">No email after 5 minutes?</p>
-        <ol className="ce-list">
-          <li>
-            <strong>Check the spelling of your email, letter by letter.</strong> Most missing emails are a small typo,
-            like <em>gmial.com</em> instead of <em>gmail.com</em>, a missing letter, or an extra dot.
-          </li>
-          <li>
-            Look in your <strong>Spam</strong>, <strong>Junk</strong> or <strong>Promotions</strong> folder.
-          </li>
-          <li>Wait a minute, then send it again below.</li>
-        </ol>
-        <div className="ce-actions">
-          {canResend && email ? (
-            <form action={resend}>
-              <input type="hidden" name="email" value={email} />
-              {next ? <input type="hidden" name="next" value={next} /> : null}
-              <button type="submit" className="btn btn-line md" disabled={pending || state.sent}>
-                <span className="ms" aria-hidden="true">
-                  {state.sent ? "check" : "send"}
-                </span>
-                {pending ? "Sending…" : state.sent ? "Sent again" : "Send it again"}
-              </button>
-            </form>
-          ) : null}
-          {onChangeEmail ? (
-            <button type="button" className="btn btn-line md" onClick={onChangeEmail}>
-              <span className="ms" aria-hidden="true">
-                edit
-              </span>
-              Use a different email
+      <p className="ce-tip">Not there? Check the spelling, then your spam folder.</p>
+
+      <div className="ce-actions">
+        {canResend && email ? (
+          <form action={resend}>
+            <input type="hidden" name="email" value={email} />
+            {next ? <input type="hidden" name="next" value={next} /> : null}
+            <button type="submit" className="ce-link" disabled={pending || state.sent}>
+              {pending ? "Sending…" : state.sent ? "Sent again" : "Resend"}
             </button>
-          ) : null}
-        </div>
-        {state.error ? (
-          <p className="ce-err" role="alert">
-            {state.error}
-          </p>
+          </form>
+        ) : null}
+        {onChangeEmail ? (
+          <button type="button" className="ce-link" onClick={onChangeEmail}>
+            Change email
+          </button>
         ) : null}
       </div>
+      {state.error ? (
+        <p className="ce-err" role="alert">
+          {state.error}
+        </p>
+      ) : null}
     </div>
   );
 }

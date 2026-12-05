@@ -161,22 +161,21 @@ function writeStored(key: string, value: unknown) {
 
 const noSubscribe = () => () => {};
 
-type Step = { key: string; label: string; title: string; sub: string };
+type Step = { key: string; label: string; title: string; sub?: string };
 
 function stepsFor(who: Who): Step[] {
   const steps: Step[] = [
-    { key: "name", label: "Name", title: "What's your name?", sub: "Your first name and your father's name." },
+    { key: "name", label: "Name", title: "What's your name?" },
     {
       key: "account",
       label: "Account",
       title: "Your email and a password",
-      sub: "We send your confirmation link to this email, so check every letter.",
+      sub: "Check the spelling carefully.",
     },
     {
       key: "contact",
       label: "Contact",
       title: "How can we reach you?",
-      sub: "Your phone number and where you're based.",
     },
   ];
   if (who === "client")
@@ -184,13 +183,12 @@ function stepsFor(who: Who): Step[] {
       key: "help",
       label: "Your goal",
       title: "What would you like help with?",
-      sub: "Optional. It helps us bring the right experts first.",
+      sub: "Optional",
     });
   steps.push({
     key: "review",
     label: "Review",
     title: "Check your details",
-    sub: "Make sure your email is spelt right. That's where your link goes.",
   });
   return steps;
 }
@@ -224,13 +222,10 @@ export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
         <p className="wl-done-text">
           {shownDone.status === "check-email" ? (
             <>
-              We&apos;ve sent you an email. <strong>Open it and confirm your address.</strong>{" "}
-              {expert
-                ? "The link takes you straight to building your expert profile with our AI."
-                : "Your account is then ready: we'll email you the moment Pivotroom opens, and you just log in."}
+              Open the email we sent and confirm your address{expert ? " to start your profile." : "."}
             </>
           ) : (
-            "Your account is ready. We'll email you the moment Pivotroom opens, and you just log in."
+            "We'll email you when Pivotroom opens."
           )}
         </p>
         {shownDone.status === "check-email" ? (
@@ -412,21 +407,6 @@ function StepForm({
       <input type="hidden" name="as" value={who} />
 
       <div className="wl-steps-top">
-        <div className="wl-steps-count">
-          <span className="wl-steps-kicker">{expert ? "Expert account" : "Client waitlist"}</span>
-          <span className="num">
-            Step {step + 1} of {steps.length}
-          </span>
-        </div>
-        {onClose ? (
-          <button type="button" className="wl-close" onClick={onClose} aria-label="Close (your answers are kept)">
-            <span className="ms" aria-hidden="true">
-              close
-            </span>
-          </button>
-        ) : null}
-      </div>
-
       <ol className="wl-track" aria-label={`Step ${step + 1} of ${steps.length}: ${current.label}`}>
         {steps.map((item, index) => (
           <li key={item.key} className={index < step ? "done" : index === step ? "on" : undefined}>
@@ -439,15 +419,22 @@ function StepForm({
               <span className="wl-track-dot" aria-hidden="true">
                 {index < step ? <span className="ms">check</span> : index + 1}
               </span>
-              <span className="wl-track-label">{item.label}</span>
             </button>
           </li>
         ))}
       </ol>
+        {onClose ? (
+          <button type="button" className="wl-close" onClick={onClose} aria-label="Close (your answers are kept)">
+            <span className="ms" aria-hidden="true">
+              close
+            </span>
+          </button>
+        ) : null}
+      </div>
 
       <div className="wl-step-head" key={`head-${step}`}>
         <h3 className="wl-step-title">{current.title}</h3>
-        <p className="wl-step-sub">{current.sub}</p>
+        {current.sub ? <p className="wl-step-sub">{current.sub}</p> : null}
       </div>
 
       {state.error ? (
@@ -468,7 +455,7 @@ function StepForm({
             <span className="ms" aria-hidden="true">
               history
             </span>
-            Welcome back! Your answers are saved. For your security, type your password again, then continue.
+            Welcome back. Re-enter your password to continue.
           </p>
         ) : null}
         <TextField
@@ -486,7 +473,7 @@ function StepForm({
           type="password"
           autoComplete="new-password"
           minLength={8}
-          hint="At least 8 characters. You'll use it to log in when we open."
+          hint="At least 8 characters"
           required
         />
       </fieldset>
@@ -502,7 +489,7 @@ function StepForm({
           <legend className="sr-only">{steps[3].title}</legend>
           <div className="field">
             <label className="label" htmlFor="wl-interest">
-              Tell us in a sentence <span className="wl-optional">(optional)</span>
+              In a sentence
             </label>
             <textarea
               id="wl-interest"
@@ -537,12 +524,10 @@ function StepForm({
                     warning
                   </span>
                   <span>
-                    Did you mean <strong>{typo}</strong>? Check each letter before you continue.
+                    Did you mean <strong>{typo}</strong>?
                   </span>
                 </span>
-              ) : (
-                <span className="wl-review-note">Read it letter by letter. A small typo means the email never arrives.</span>
-              )}
+              ) : null}
             </dd>
             <button type="button" onClick={() => show(1, true)}>
               Edit
@@ -599,22 +584,14 @@ function StepForm({
           </button>
         ) : (
           <button type="submit" className="btn btn-ink lg wl-step-next" disabled={pending}>
-            {pending ? "Creating your account…" : expert ? "Create my expert account" : "Join the waitlist"}
+            {pending ? "Creating…" : expert ? "Create account" : "Join the waitlist"}
           </button>
         )}
       </div>
 
-      <div className="wl-steps-foot">
-        <span className="wl-saved">
-          <span className="ms" aria-hidden="true">
-            cloud_done
-          </span>
-          Your answers are saved on this device
-        </span>
-        <span>
-          Have an account? <a href={expert ? "/auth/login?next=/expert/onboarding" : "/auth/login"}>Log in</a>
-        </span>
-      </div>
+      <p className="wl-steps-foot">
+        Have an account? <a href={expert ? "/auth/login?next=/expert/onboarding" : "/auth/login"}>Log in</a>
+      </p>
     </form>
   );
 }
