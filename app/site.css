@@ -8020,3 +8020,38 @@ a.hws-card:hover,
   background: none;
   font-size: 16px;
 }
+
+.pr .ce-bounce {
+  display: inline-flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-danger, #d92d20);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+.pr .ce-bounce .ms {
+  font-size: 18px;
+}
+.pr .ce-bounce button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--pr-blue, #2b4fe0);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pr .wlt-bounced {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-danger-bg, #fef3f2);
+  color: var(--color-danger, #d92d20);
+  font-size: 12px;
+  font-weight: 700;
+}

@@ -13,6 +13,10 @@ import {
 } from "@/lib/validation/profile";
 import { homePathFor, safeNext } from "@/lib/auth/home";
 import { siteUrl } from "@/lib/site";
+import { findRecentBounce } from "@/lib/email/bounces";
+
+const BOUNCED_SIGN_IN =
+  "We couldn't deliver your confirmation email to this address, so it may be misspelt. Check it letter by letter, and if it's wrong, sign up again with the correct email.";
 
 export type AuthActionState = {
   error?: string;
@@ -112,10 +116,15 @@ export async function signInAction(
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) return { error: friendlyAuthError(error.message) };
+  if (error) {
+    // Unconfirmed because the confirmation email bounced: say so.
+    if (/not confirmed/i.test(error.message) && (await findRecentBounce(email))) return { error: BOUNCED_SIGN_IN };
+    return { error: friendlyAuthError(error.message) };
+  }
 
   if (!data.user.email_confirmed_at) {
     await supabase.auth.signOut();
+    if (await findRecentBounce(email)) return { error: BOUNCED_SIGN_IN };
     return { error: "Please confirm your email first. Open the link we sent you, then sign in." };
   }
 
@@ -379,6 +388,9 @@ export type ResendState = { sent?: boolean; error?: string };
 export async function resendConfirmationAction(_prev: ResendState, formData: FormData): Promise<ResendState> {
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "Email is required." };
+  if (await findRecentBounce(email)) {
+    return { error: "Emails to this address bounce back, so it's probably misspelt. Use Change email to fix it." };
+  }
   const next = safeNext(formData.get("next")) ?? "/dashboard";
   const supabase = await createClient();
   const origin = await siteOrigin();
@@ -389,4 +401,15 @@ export async function resendConfirmationAction(_prev: ResendState, formData: For
   });
   if (error) return { error: friendlyAuthError(error.message) };
   return { sent: true };
+}
+
+export type DeliveryState = { bounced: boolean };
+
+/**
+ * Polled by the check-your-email screen: has the email to this address
+ * bounced? Only says yes or no about a recent delivery failure.
+ */
+export async function checkDeliveryAction(email: string): Promise<DeliveryState> {
+  if (typeof email !== "string" || email.length > 254) return { bounced: false };
+  return { bounced: Boolean(await findRecentBounce(email)) };
 }

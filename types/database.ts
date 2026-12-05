@@ -1295,6 +1295,45 @@ export type Database = {
         }
         Relationships: []
       }
+      email_bounces: {
+        Row: {
+          bounce_subtype: string | null
+          bounce_type: string | null
+          created_at: string
+          email: string
+          event: string
+          id: number
+          reason: string | null
+          resend_email_id: string | null
+          resolved_at: string | null
+          subject: string | null
+        }
+        Insert: {
+          bounce_subtype?: string | null
+          bounce_type?: string | null
+          created_at?: string
+          email: string
+          event: string
+          id?: never
+          reason?: string | null
+          resend_email_id?: string | null
+          resolved_at?: string | null
+          subject?: string | null
+        }
+        Update: {
+          bounce_subtype?: string | null
+          bounce_type?: string | null
+          created_at?: string
+          email?: string
+          event?: string
+          id?: never
+          reason?: string | null
+          resend_email_id?: string | null
+          resolved_at?: string | null
+          subject?: string | null
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
           auth: string

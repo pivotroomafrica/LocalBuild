@@ -24,6 +24,8 @@ const OPEN_PREFIXES = [
   // Background services: payment confirmations, email/calendar jobs.
   "/api/jobs",
   "/api/payments",
+  // Email delivery reports from Resend (bounces).
+  "/api/webhooks",
   // Legal pages and static data the open pages use.
   "/terms",
   "/privacy",

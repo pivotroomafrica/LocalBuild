@@ -1,6 +1,21 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { WaitlistSwitch } from "@/components/admin/WaitlistSwitch";
+import { createServiceRoleClient } from "@/lib/supabase/service";
+
+/** Recent emails Resend couldn't deliver (073); empty if not set up. */
+async function recentBounces() {
+  try {
+    const { data } = await createServiceRoleClient()
+      .from("email_bounces")
+      .select("id, email, event, bounce_type, reason, subject, created_at, resolved_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    return data ?? [];
+  } catch {
+    return [];
+  }
+}
 
 export const metadata = { title: "Waitlist" };
 
@@ -20,11 +35,13 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
     list = list.or(`full_name.ilike.${like},email.ilike.${like},city.ilike.${like},interest.ilike.${like}`);
   }
 
-  const [{ data: on }, { data: rows, count }, { count: total }] = await Promise.all([
+  const [{ data: on }, { data: rows, count }, { count: total }, bounces] = await Promise.all([
     supabase.rpc("waitlist_mode"),
     list,
     supabase.from("waitlist_signups").select("id", { count: "exact", head: true }),
+    recentBounces(),
   ]);
+  const bouncedEmails = new Set(bounces.filter((b) => !b.resolved_at).map((b) => b.email.toLowerCase()));
 
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -87,6 +104,11 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
                     <td style={{ fontWeight: 600 }}>{row.full_name}</td>
                     <td>
                       <a href={`mailto:${row.email}`}>{row.email}</a>
+                      {bouncedEmails.has(row.email.toLowerCase()) ? (
+                        <span className="wlt-bounced" title="Emails to this address bounced">
+                          Bounced
+                        </span>
+                      ) : null}
                       {row.phone ? <div className="muted">{row.phone}</div> : null}
                     </td>
                     <td>{[row.city, row.country].filter(Boolean).join(", ") || "—"}</td>
@@ -103,6 +125,60 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
               </tbody>
             </table>
             {query && count != null ? <p className="muted">{count} found.</p> : null}
+          </div>
+        )}
+      </section>
+
+      <section className="stack" style={{ gap: 12 }}>
+        <h2 className="ws-h2" style={{ margin: 0 }}>
+          Emails that bounced <span className="muted">({bounces.length})</span>
+        </h2>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+          Addresses our emails couldn&apos;t reach, usually a typo. The person is told on screen to fix it.
+        </p>
+        {bounces.length === 0 ? (
+          <p className="notice" style={{ margin: 0 }}>
+            None so far.
+          </p>
+        ) : (
+          <div className="wlt-wrap">
+            <table className="wlt">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>What happened</th>
+                  <th>Email sent</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bounces.map((b) => (
+                  <tr key={b.id} style={b.resolved_at ? { opacity: 0.55 } : undefined}>
+                    <td style={{ fontWeight: 600 }}>{b.email}</td>
+                    <td>
+                      {b.event === "bounced"
+                        ? `Bounced${b.bounce_type ? ` (${b.bounce_type})` : ""}`
+                        : b.event === "complained"
+                          ? "Marked as spam"
+                          : b.event === "suppressed"
+                            ? "Blocked (bounced before)"
+                            : "Failed"}
+                      {b.resolved_at ? " · later delivered" : ""}
+                      {b.reason ? <div className="muted wlt-interest">{b.reason}</div> : null}
+                    </td>
+                    <td className="muted">{b.subject || "—"}</td>
+                    <td className="muted" style={{ whiteSpace: "nowrap" }}>
+                      {new Date(b.created_at).toLocaleString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
