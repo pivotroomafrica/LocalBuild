@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { SelectField } from "@/components/ui/SelectField";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { CheckEmailHelp } from "@/components/auth/CheckEmailHelp";
 import {
   fetchBookableSlotsAction,
   createBookingHoldAction,
@@ -970,10 +971,13 @@ export function RailSelect({
             >
               {signUpState.error ? <FormMessage variant="error">{signUpState.error}</FormMessage> : null}
               {signUpState.status === "check-email" ? (
-                <FormMessage variant="success">
-                  Check your email to confirm your account, then come back to this page to continue
-                  booking.
-                </FormMessage>
+                <>
+                  <FormMessage variant="success">
+                    Check your email to confirm your account, then come back to this page to continue
+                    booking.
+                  </FormMessage>
+                  <CheckEmailHelp email={signUpState.email} />
+                </>
               ) : (
                 <>
                   <p className="muted" style={{ margin: 0, fontSize: 13 }}>

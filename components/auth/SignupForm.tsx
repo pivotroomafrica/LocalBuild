@@ -11,6 +11,7 @@ import { CountryCityFields } from "@/components/ui/CountryCityFields";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { NameFields } from "@/components/auth/NameFields";
 import { TermsField } from "@/components/auth/TermsField";
+import { CheckEmailHelp } from "@/components/auth/CheckEmailHelp";
 import { AuthDivider, GoogleButton, GoogleTermsNote } from "@/components/auth/GoogleButton";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 
@@ -34,19 +35,16 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
   const [state, formAction, isPending] = useActionState(signUpAction, initialState);
 
   // A server error about the email or password belongs on step 1.
+  // "Use a different email" on the check-your-email screen brings the
+  // (still filled-in) form back on the email step.
+  const [editing, setEditing] = useState(false);
   const [handled, setHandled] = useState(state);
   if (state !== handled) {
     setHandled(state);
+    setEditing(false);
     if (state.error && /email|password/i.test(state.error)) setStep(0);
   }
-
-  if (state.status === "check-email") {
-    return (
-      <FormMessage variant="success">
-        Check your email to verify your account, then log in.
-      </FormMessage>
-    );
-  }
+  const sent = state.status === "check-email" && !editing;
 
   const loginHref = next ? `/auth/login?next=${encodeURIComponent(next)}` : "/auth/login";
   const last = STEPS.length - 1;
@@ -66,7 +64,23 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
   }
 
   return (
+    <>
+    {sent ? (
+      <div className="flex flex-col gap-4">
+        <FormMessage variant="success">Check your email to verify your account, then log in.</FormMessage>
+        <CheckEmailHelp
+          email={state.email}
+          next={next || undefined}
+          onChangeEmail={() => {
+            setEditing(true);
+            setStep(0);
+            requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus());
+          }}
+        />
+      </div>
+    ) : null}
     <form
+      hidden={sent}
       ref={formRef}
       action={formAction}
       className="flex flex-col gap-5"
@@ -156,5 +170,6 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
         </Link>
       </p>
     </form>
+    </>
   );
 }

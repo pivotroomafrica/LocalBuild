@@ -17,6 +17,8 @@ import { siteUrl } from "@/lib/site";
 export type AuthActionState = {
   error?: string;
   status?: "check-email" | "reset-email-sent";
+  /** The address the email went to, shown back so typos are easy to spot. */
+  email?: string;
 };
 
 /** The address email links point back to: the deployment's own URL
@@ -89,7 +91,7 @@ export async function signUpAction(
   // before sign-in. With confirmation disabled, signUp returns a session
   // immediately and the customer is already logged in.
   if (!data.session) {
-    return { status: "check-email" };
+    return { status: "check-email", email };
   }
 
   redirect(next);
@@ -136,6 +138,7 @@ export async function signInAction(
 export type RailAuthActionState = {
   error?: string;
   status?: "check-email";
+  email?: string;
   success?: boolean;
 };
 
@@ -201,7 +204,7 @@ export async function signUpForRailAction(
 
   if (error) return { error: friendlyAuthError(error.message) };
 
-  if (!data.session) return { status: "check-email" };
+  if (!data.session) return { status: "check-email", email };
   return { success: true };
 }
 
@@ -274,7 +277,7 @@ export async function requestPasswordResetAction(
     redirectTo: `${origin}/auth/callback?next=/auth/reset-password`,
   });
 
-  return { status: "reset-email-sent" };
+  return { status: "reset-email-sent", email };
 }
 
 export async function updatePasswordAction(
@@ -305,6 +308,7 @@ export type WaitlistAccountState = {
   status?: "check-email" | "signed-in";
   as?: "client" | "expert";
   name?: string;
+  email?: string;
 };
 
 export async function signUpForWaitlistAction(
@@ -313,7 +317,7 @@ export async function signUpForWaitlistAction(
 ): Promise<WaitlistAccountState> {
   const as = formData.get("as") === "expert" ? "expert" : "client";
   // Bots fill every field, including this hidden one.
-  if (String(formData.get("website") ?? "").trim()) return { status: "check-email", as };
+  if (String(formData.get("website") ?? "").trim()) return { status: "check-email", as, email: String(formData.get("email") ?? "").trim() };
 
   const names = readNames(formData);
   if ("error" in names) return { error: names.error };
@@ -360,7 +364,29 @@ export async function signUpForWaitlistAction(
     if (listError) console.error("signUpForWaitlistAction: join_waitlist", listError.message);
   }
 
-  if (!data.session) return { status: "check-email", as, name: names.first_name };
+  if (!data.session) return { status: "check-email", as, name: names.first_name, email };
   if (as === "expert") redirect(next);
   return { status: "signed-in", as, name: names.first_name };
+}
+
+export type ResendState = { sent?: boolean; error?: string };
+
+/**
+ * "Send it again" on the check-your-email screens. Supabase only resends
+ * to an account that is waiting for confirmation, and never says whether
+ * an address has an account, so the reply is the same either way.
+ */
+export async function resendConfirmationAction(_prev: ResendState, formData: FormData): Promise<ResendState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Email is required." };
+  const next = safeNext(formData.get("next")) ?? "/dashboard";
+  const supabase = await createClient();
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error) return { error: friendlyAuthError(error.message) };
+  return { sent: true };
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type InputHTMLAttributes } from "react";
+import { useRef, useState, type InputHTMLAttributes } from "react";
+import { suggestEmail } from "@/lib/auth/emailTypos";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -9,8 +10,15 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   hint?: string;
 };
 
-/** Labelled text input. Password fields get an eye button to show or hide what's typed. */
-export function TextField({ label, name, error, hint, className = "", type, ...rest }: Props) {
+/** Labelled text input. Password fields get an eye button to show or hide
+ * what's typed; email fields spot common typos ("Did you mean gmail.com?"). */
+export function TextField({ label, name, error, hint, className = "", type, onBlur, onChange, ...rest }: Props) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isEmail = type === "email";
+  // A saved address with a typo is pointed out straight away.
+  const [suggestion, setSuggestion] = useState<string | null>(() =>
+    isEmail && typeof rest.defaultValue === "string" ? suggestEmail(rest.defaultValue) : null,
+  );
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
   const isPassword = type === "password";
@@ -27,7 +35,16 @@ export function TextField({ label, name, error, hint, className = "", type, ...r
           name={name}
           type={isPassword && shown ? "text" : type}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : hint ? hintId : undefined}
+          ref={inputRef}
+          aria-describedby={error ? errorId : suggestion ? `${name}-typo` : hint ? hintId : undefined}
+          onBlur={(event) => {
+            if (isEmail) setSuggestion(suggestEmail(event.currentTarget.value));
+            onBlur?.(event);
+          }}
+          onChange={(event) => {
+            if (isEmail && suggestion) setSuggestion(null);
+            onChange?.(event);
+          }}
           className={`w-full rounded-[var(--radius-input)] border border-[var(--color-mist)] bg-[var(--color-mist)] px-4 py-3 text-base text-[var(--color-text)] transition-colors focus-visible:bg-[var(--color-surface)] focus-visible:outline-none placeholder:text-[var(--color-text-muted)] focus-visible:border-[var(--color-accent)] ${
             error ? "border-[var(--color-danger)]" : ""
           } ${isPassword ? "pr-12" : ""} ${className}`}
@@ -48,6 +65,30 @@ export function TextField({ label, name, error, hint, className = "", type, ...r
           </button>
         ) : null}
       </div>
+      {isEmail && suggestion && !error ? (
+        <p id={`${name}-typo`} className="email-typo" role="status">
+          <span className="ms" aria-hidden="true">
+            spellcheck
+          </span>
+          <span>
+            Check the spelling. Did you mean <strong>{suggestion}</strong>?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                const input = inputRef.current;
+                if (input) {
+                  // Set through the native setter so React and drafts see the change.
+                  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, suggestion);
+                  input.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+                setSuggestion(null);
+              }}
+            >
+              Yes, fix it
+            </button>
+          </span>
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} className="text-sm text-[var(--color-danger)]">
           {error}

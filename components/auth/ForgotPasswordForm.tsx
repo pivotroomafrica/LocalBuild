@@ -6,6 +6,7 @@ import { requestPasswordResetAction, type AuthActionState } from "@/lib/auth/act
 import { TextField } from "@/components/ui/TextField";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { CheckEmailHelp } from "@/components/auth/CheckEmailHelp";
 
 const initialState: AuthActionState = {};
 
@@ -17,9 +18,12 @@ export function ForgotPasswordForm() {
 
   if (state.status === "reset-email-sent") {
     return (
-      <FormMessage variant="success">
-        If an account exists for that email, a password reset link is on its way.
-      </FormMessage>
+      <div className="flex flex-col gap-4">
+        <FormMessage variant="success">
+          If an account exists for that email, a password reset link is on its way.
+        </FormMessage>
+        <CheckEmailHelp email={state.email} canResend={false} onChangeEmail={() => window.location.reload()} />
+      </div>
     );
   }
 
