@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { verifyStandardWebhook, type WebhookHeaders } from "@/lib/webhooks/standard";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 
 /**
@@ -7,38 +7,13 @@ import { createServiceRoleClient } from "@/lib/supabase/service";
  * often before the @, which nothing can spot in advance.
  */
 
-const TOLERANCE_SECONDS = 5 * 60;
-
-/**
- * Resend signs webhooks the Standard Webhooks / Svix way: HMAC-SHA256 of
- * "<id>.<timestamp>.<raw body>" keyed with the base64 secret after
- * "whsec_", sent as one or more space-separated "v1,<base64>" values.
- */
+/** Resend's signature check (Standard Webhooks; see lib/webhooks/standard.ts). */
 export function verifyResendSignature(
   rawBody: string,
-  headers: { id: string | null; timestamp: string | null; signature: string | null },
+  headers: WebhookHeaders,
   secret: string | undefined,
 ): boolean {
-  if (!secret || !headers.id || !headers.timestamp || !headers.signature) return false;
-  const timestamp = Number(headers.timestamp);
-  if (!Number.isFinite(timestamp)) return false;
-  const now = Math.floor(Date.now() / 1000);
-  if (Math.abs(now - timestamp) > TOLERANCE_SECONDS) return false;
-
-  let key: Buffer;
-  try {
-    key = Buffer.from(secret.startsWith("whsec_") ? secret.slice(6) : secret, "base64");
-  } catch {
-    return false;
-  }
-  const expected = createHmac("sha256", key).update(`${headers.id}.${timestamp}.${rawBody}`).digest("base64");
-  const expectedBytes = Buffer.from(expected);
-  return headers.signature.split(" ").some((part) => {
-    const [version, value] = part.split(",", 2);
-    if (version !== "v1" || !value) return false;
-    const given = Buffer.from(value);
-    return given.length === expectedBytes.length && timingSafeEqual(given, expectedBytes);
-  });
+  return verifyStandardWebhook(rawBody, headers, secret);
 }
 
 export type Bounce = { email: string; reason: string | null; at: string };

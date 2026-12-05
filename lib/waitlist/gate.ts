@@ -28,6 +28,8 @@ const OPEN_PREFIXES = [
   "/api/webhooks",
   // Visitor counting for the admin Analytics page.
   "/api/analytics",
+  // Supabase Auth hooks (sign-in codes by SMS).
+  "/api/hooks",
   // Legal pages and static data the open pages use.
   "/terms",
   "/privacy",

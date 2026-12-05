@@ -14,6 +14,7 @@ import {
 import { homePathFor, safeNext } from "@/lib/auth/home";
 import { siteUrl } from "@/lib/site";
 import { findRecentBounce } from "@/lib/email/bounces";
+import { toEthiopianLocal } from "@/lib/sms/smsEthiopia";
 
 const BOUNCED_SIGN_IN =
   "We couldn't deliver your confirmation email to this address, so it may be misspelt. Check it letter by letter, and if it's wrong, sign up again with the correct email.";
@@ -447,7 +448,7 @@ function friendlyPhoneError(message: string, mode: "login" | "signup"): string {
   if (m.includes("expired") || m.includes("invalid") || m.includes("token")) {
     return "That code isn't right or has expired. Check it, or send a new one.";
   }
-  if (m.includes("provider") || m.includes("sms") || m.includes("twilio") || m.includes("unsupported phone")) {
+  if (m.includes("hook") || m.includes("provider") || m.includes("sms") || m.includes("unsupported phone")) {
     return "We couldn't send a text to this number. Check it, or continue with email.";
   }
   return friendlyAuthError(message);
@@ -461,6 +462,10 @@ export async function sendPhoneCodeAction(_prev: PhoneAuthState, formData: FormD
   const mode = formData.get("mode") === "signup" ? "signup" : "login";
   const phoneResult = validatePhone(String(formData.get("phone") ?? ""));
   if (!phoneResult.valid || !phoneResult.value) return { error: phoneResult.valid ? "Enter your phone number." : phoneResult.error };
+  // Codes go out through SMS Ethiopia, which texts Ethiopian numbers only.
+  if (!toEthiopianLocal(phoneResult.value)) {
+    return { error: "Phone sign-in works with Ethiopian numbers (+251 9… or +251 7…). Otherwise, please use email." };
+  }
 
   let data: Record<string, unknown> | undefined;
   if (mode === "signup") {

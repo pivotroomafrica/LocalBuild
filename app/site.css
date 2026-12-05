@@ -8269,3 +8269,8 @@ a.hws-card:hover,
   color: var(--pr-slate);
   cursor: default;
 }
+.pr .notice.ok {
+  border-color: var(--color-success, #12b76a);
+  background: var(--color-success-bg, #ecfdf3);
+  color: var(--pr-ink);
+}
