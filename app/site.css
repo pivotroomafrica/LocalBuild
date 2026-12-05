@@ -8002,3 +8002,21 @@ a.hws-card:hover,
   color: var(--color-danger, #d92d20);
   font-size: 14px;
 }
+
+/* Minimal: typo hints are plain text, not boxes. */
+.email-typo,
+.pr .ce-typo {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+}
+.email-typo .ms,
+.pr .ce-typo .ms {
+  font-size: 16px;
+}
+.pr .ce-addr {
+  padding: 0;
+  background: none;
+  font-size: 16px;
+}

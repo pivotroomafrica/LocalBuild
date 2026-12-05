@@ -170,7 +170,6 @@ function stepsFor(who: Who): Step[] {
       key: "account",
       label: "Account",
       title: "Your email and a password",
-      sub: "Check the spelling carefully.",
     },
     {
       key: "contact",
@@ -183,7 +182,6 @@ function stepsFor(who: Who): Step[] {
       key: "help",
       label: "Your goal",
       title: "What would you like help with?",
-      sub: "Optional",
     });
   steps.push({
     key: "review",
@@ -217,12 +215,14 @@ export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
           {shownDone.status === "check-email" ? "mark_email_unread" : "celebration"}
         </span>
         <h3 className="wl-done-title">
-          {expert ? "Your account is created" : `You're on the list${shownDone.name ? `, ${shownDone.name}` : ""}!`}
+          {shownDone.status === "check-email"
+            ? "Check your email"
+            : `You're on the list${shownDone.name ? `, ${shownDone.name}` : ""}!`}
         </h3>
         <p className="wl-done-text">
           {shownDone.status === "check-email" ? (
             <>
-              Open the email we sent and confirm your address{expert ? " to start your profile." : "."}
+              Tap the link we sent to confirm.
             </>
           ) : (
             "We'll email you when Pivotroom opens."
@@ -407,6 +407,18 @@ function StepForm({
       <input type="hidden" name="as" value={who} />
 
       <div className="wl-steps-top">
+        <button
+          type="button"
+          className="wl-icon-btn"
+          onClick={goBack}
+          aria-label="Back"
+          style={{ visibility: step > 0 ? "visible" : "hidden" }}
+          tabIndex={step > 0 ? 0 : -1}
+        >
+          <span className="ms" aria-hidden="true">
+            arrow_back
+          </span>
+        </button>
       <ol className="wl-track" aria-label={`Step ${step + 1} of ${steps.length}: ${current.label}`}>
         {steps.map((item, index) => (
           <li key={item.key} className={index < step ? "done" : index === step ? "on" : undefined}>
@@ -416,15 +428,13 @@ function StepForm({
               onClick={() => show(index, true)}
               aria-label={index < step ? `Go back to ${item.label}` : item.label}
             >
-              <span className="wl-track-dot" aria-hidden="true">
-                {index < step ? <span className="ms">check</span> : index + 1}
-              </span>
+              <span className="wl-seg" aria-hidden="true" />
             </button>
           </li>
         ))}
       </ol>
         {onClose ? (
-          <button type="button" className="wl-close" onClick={onClose} aria-label="Close (your answers are kept)">
+          <button type="button" className="wl-icon-btn" onClick={onClose} aria-label="Close (your answers are kept)">
             <span className="ms" aria-hidden="true">
               close
             </span>
@@ -450,14 +460,6 @@ function StepForm({
 
       <fieldset data-step={1} className="wl-step" hidden={step !== 1}>
         <legend className="sr-only">{steps[1].title}</legend>
-        {resumed ? (
-          <p className="wl-resume">
-            <span className="ms" aria-hidden="true">
-              history
-            </span>
-            Welcome back. Re-enter your password to continue.
-          </p>
-        ) : null}
         <TextField
           label="Email"
           name="email"
@@ -489,7 +491,7 @@ function StepForm({
           <legend className="sr-only">{steps[3].title}</legend>
           <div className="field">
             <label className="label" htmlFor="wl-interest">
-              In a sentence
+              In a sentence <span className="wl-optional">(optional)</span>
             </label>
             <textarea
               id="wl-interest"
@@ -567,20 +569,9 @@ function StepForm({
       </div>
 
       <div className="wl-step-actions">
-        {step > 0 ? (
-          <button type="button" className="btn btn-line lg wl-step-back" onClick={goBack}>
-            <span className="ms" aria-hidden="true">
-              arrow_back
-            </span>
-            Back
-          </button>
-        ) : null}
         {step < last ? (
           <button type="submit" className="btn btn-ink lg wl-step-next">
-            {steps[step].key === "help" ? "Continue" : "Next"}
-            <span className="ms" aria-hidden="true">
-              arrow_forward
-            </span>
+            Continue
           </button>
         ) : (
           <button type="submit" className="btn btn-ink lg wl-step-next" disabled={pending}>

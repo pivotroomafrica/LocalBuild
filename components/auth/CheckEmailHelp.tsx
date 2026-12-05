@@ -47,7 +47,7 @@ export function CheckEmailHelp({
         </p>
       ) : null}
 
-      <p className="ce-tip">Not there? Check the spelling, then your spam folder.</p>
+      <p className="ce-tip">Not there? Check the spelling or spam.</p>
 
       <div className="ce-actions">
         {canResend && email ? (

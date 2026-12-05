@@ -2169,3 +2169,100 @@ html:has(.wl) {
 .pr .wl-steps {
   gap: 18px;
 }
+
+/* ---------- Minimal pass ---------- */
+.pr .wl-steps::before {
+  display: none;
+}
+.pr .wl-steps {
+  gap: 22px;
+  padding: 22px 24px 20px;
+  box-shadow: none;
+}
+.pr .wl-steps-top {
+  gap: 10px;
+}
+.pr .wl-icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pr-slate);
+  cursor: pointer;
+}
+.pr .wl-icon-btn:hover {
+  background: var(--pr-mist);
+  color: var(--pr-ink);
+}
+.pr .wl-icon-btn .ms {
+  font-size: 20px;
+}
+/* Progress: thin segments instead of numbered dots. */
+.pr .wl-track {
+  gap: 6px;
+}
+.pr .wl-track li + li::before {
+  display: none;
+}
+.pr .wl-track button {
+  padding: 10px 0;
+}
+.pr .wl-seg {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--pr-line);
+  transition: background-color 300ms var(--pr-ease);
+}
+.pr .wl-track li.done .wl-seg,
+.pr .wl-track li.on .wl-seg {
+  background: var(--pr-ink);
+}
+.pr .wl-step-title {
+  font-size: clamp(21px, 4.4vw, 25px);
+}
+.pr .wl-step-next {
+  width: 100%;
+}
+/* Review: a plain list. */
+.pr .wl-review {
+  border: 0;
+  border-radius: 0;
+}
+.pr .wl-review-row {
+  padding: 12px 0;
+}
+.pr .wl-review-row.email {
+  background: none;
+}
+.pr .wl-review-row.email.warn {
+  background: none;
+}
+.pr .wl-review-email {
+  font-size: 16px;
+}
+.pr .wl-review-row > button {
+  color: var(--pr-slate);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pr .wl-review-typo {
+  color: var(--pr-gold, #b7860b);
+}
+.pr .wl-steps-foot {
+  margin-top: -6px;
+}
+/* Done screen: smaller icon. */
+.pr .wl-done-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+}
