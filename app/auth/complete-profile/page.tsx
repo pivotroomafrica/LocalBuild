@@ -43,7 +43,7 @@ export default async function CompleteProfilePage({ searchParams }: Props) {
   return (
     <AuthShell
       title="Finish your profile"
-      subtitle="A few details Google doesn't share with us, so experts and our team can reach you."
+      subtitle="A few more details, so experts and our team can reach you."
     >
       <CompleteProfileForm
         next={next ?? ""}

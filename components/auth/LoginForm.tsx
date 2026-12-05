@@ -1,34 +1,66 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signInAction, type AuthActionState } from "@/lib/auth/actions";
 import { TextField } from "@/components/ui/TextField";
 import { Button } from "@/components/ui/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
-import { AuthDivider, GoogleButton } from "@/components/auth/GoogleButton";
-import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { AuthMethods, BackToMethods, type AuthMethod } from "@/components/auth/AuthMethods";
+import { PhoneAuth } from "@/components/auth/PhoneAuth";
 
 const initialState: AuthActionState = {};
 
-/** `linkedin`: show "Continue with LinkedIn" (when switched on in Supabase). */
-export function LoginForm({ linkedin = false }: { linkedin?: boolean }) {
+/** Sign in: first the ways to continue (Google, LinkedIn and phone when
+ * switched on in Supabase, then email); the email form opens only when
+ * "Continue with email" is chosen. */
+export function LoginForm({ linkedin = false, phone = false }: { linkedin?: boolean; phone?: boolean }) {
   const searchParams = useSearchParams();
   // Empty = go to the person's own dashboard after signing in.
   const next = searchParams.get("next") ?? "";
   const justReset = searchParams.get("reset") === "success";
 
   const [state, formAction, isPending] = useActionState(signInAction, initialState);
+  // Straight to the email form after a password reset or ?method=email.
+  const [method, setMethod] = useState<AuthMethod | null>(
+    justReset || searchParams.get("method") === "email" ? "email" : null,
+  );
 
   const signupHref =
     next ? `/auth/signup?next=${encodeURIComponent(next)}` : "/auth/signup";
 
+  const signupLine = (
+    <p className="text-center text-sm text-[var(--color-text-muted)]">
+      Don&apos;t have an account?{" "}
+      <Link href={signupHref} className="font-medium text-[var(--color-accent)] hover:underline">
+        Sign up
+      </Link>
+    </p>
+  );
+
+  if (method === null) {
+    return (
+      <div className="flex flex-col gap-5">
+        <AuthMethods next={next || undefined} linkedin={linkedin} phone={phone} verb="Continue" onPick={setMethod} />
+        {signupLine}
+      </div>
+    );
+  }
+
+  if (method === "phone") {
+    return (
+      <div className="flex flex-col gap-4">
+        <BackToMethods onBack={() => setMethod(null)} />
+        <PhoneAuth mode="login" next={next || undefined} />
+        {signupLine}
+      </div>
+    );
+  }
+
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <GoogleButton next={next || undefined} />
-      {linkedin ? <LinkedInButton next={next || undefined} /> : null}
-      <AuthDivider />
+      <BackToMethods onBack={() => setMethod(null)} />
 
       {justReset ? (
         <FormMessage variant="success">Your password has been updated. Log in below.</FormMessage>
@@ -37,7 +69,7 @@ export function LoginForm({ linkedin = false }: { linkedin?: boolean }) {
 
       <input type="hidden" name="next" value={next} />
 
-      <TextField label="Email" name="email" type="email" autoComplete="email" required />
+      <TextField label="Email" name="email" type="email" autoComplete="email" autoFocus required />
       <TextField
         label="Password"
         name="password"
@@ -59,12 +91,7 @@ export function LoginForm({ linkedin = false }: { linkedin?: boolean }) {
         Sign in
       </Button>
 
-      <p className="text-center text-sm text-[var(--color-text-muted)]">
-        Don&apos;t have an account?{" "}
-        <Link href={signupHref} className="font-medium text-[var(--color-accent)] hover:underline">
-          Sign up
-        </Link>
-      </p>
+      {signupLine}
     </form>
   );
 }

@@ -12,8 +12,9 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { NameFields } from "@/components/auth/NameFields";
 import { TermsField } from "@/components/auth/TermsField";
 import { CheckEmailHelp } from "@/components/auth/CheckEmailHelp";
-import { AuthDivider, GoogleButton, GoogleTermsNote } from "@/components/auth/GoogleButton";
-import { LinkedInButton } from "@/components/auth/LinkedInButton";
+import { GoogleTermsNote } from "@/components/auth/GoogleButton";
+import { AuthMethods, BackToMethods, type AuthMethod } from "@/components/auth/AuthMethods";
+import { PhoneAuth } from "@/components/auth/PhoneAuth";
 
 const initialState: AuthActionState = {};
 
@@ -25,12 +26,14 @@ const STEPS = ["Your account", "About you", "Where you're based"] as const;
  * on; Enter moves forward instead of submitting early.
  * `linkedin`: show "Sign up with LinkedIn" (when switched on in Supabase).
  */
-export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
+export function SignupForm({ linkedin = false, phone = false }: { linkedin?: boolean; phone?: boolean }) {
   const searchParams = useSearchParams();
   // Empty = go to the person's own dashboard after signing up.
   const next = searchParams.get("next") ?? "";
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(0);
+  // First the ways to sign up; the email form opens only when chosen.
+  const [method, setMethod] = useState<AuthMethod | null>(searchParams.get("method") === "email" ? "email" : null);
 
   const [state, formAction, isPending] = useActionState(signUpAction, initialState);
 
@@ -48,6 +51,35 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
 
   const loginHref = next ? `/auth/login?next=${encodeURIComponent(next)}` : "/auth/login";
   const last = STEPS.length - 1;
+
+  const loginLine = (
+    <p className="text-center text-sm text-[var(--color-text-muted)]">
+      Already have an account?{" "}
+      <Link href={loginHref} className="font-medium text-[var(--color-accent)] hover:underline">
+        Log in
+      </Link>
+    </p>
+  );
+
+  if (method === null) {
+    return (
+      <div className="flex flex-col gap-5">
+        <AuthMethods next={next || undefined} linkedin={linkedin} phone={phone} verb="Sign up" onPick={setMethod} />
+        <GoogleTermsNote />
+        {loginLine}
+      </div>
+    );
+  }
+
+  if (method === "phone") {
+    return (
+      <div className="flex flex-col gap-4">
+        <BackToMethods onBack={() => setMethod(null)} />
+        <PhoneAuth mode="signup" next={next || undefined} />
+        {loginLine}
+      </div>
+    );
+  }
 
   /** Checks the visible step's fields, showing the browser's message on the first problem. */
   function stepIsValid(index: number) {
@@ -98,6 +130,7 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
       }}
     >
       <input type="hidden" name="next" value={next} />
+      {step === 0 ? <BackToMethods onBack={() => setMethod(null)} /> : null}
 
       <div className="su-progress" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>
         <div className="su-bars" aria-hidden="true">
@@ -117,11 +150,7 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
 
       <fieldset data-step="0" className="su-fieldset" hidden={step !== 0}>
         <legend className="sr-only">{STEPS[0]}</legend>
-        <GoogleButton next={next || undefined} label="Sign up with Google" />
-        {linkedin ? <LinkedInButton next={next || undefined} label="Sign up with LinkedIn" /> : null}
-        <GoogleTermsNote />
-        <AuthDivider />
-        <TextField label="Email" name="email" type="email" autoComplete="email" required />
+        <TextField label="Email" name="email" type="email" autoComplete="email" autoFocus required />
         <TextField
           label="Password"
           name="password"
@@ -163,12 +192,7 @@ export function SignupForm({ linkedin = false }: { linkedin?: boolean }) {
         )}
       </div>
 
-      <p className="text-center text-sm text-[var(--color-text-muted)]">
-        Already have an account?{" "}
-        <Link href={loginHref} className="font-medium text-[var(--color-accent)] hover:underline">
-          Log in
-        </Link>
-      </p>
+      {loginLine}
     </form>
     </>
   );

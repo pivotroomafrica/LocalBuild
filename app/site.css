@@ -8209,3 +8209,63 @@ a.hws-card:hover,
   left: 0;
   transform: none;
 }
+
+/* ---------- Sign-in: ways to continue, phone code ---------- */
+.pr .auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pr-slate);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pr .auth-back:hover {
+  color: var(--pr-ink);
+}
+.pr .auth-back .ms {
+  font-size: 18px;
+}
+.pr .otp-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-input, 12px);
+  background: var(--color-mist);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+.pr .otp-input:focus-visible {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  outline: none;
+}
+.pr .otp-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pr .otp-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pr .otp-links button:disabled {
+  color: var(--pr-slate);
+  cursor: default;
+}

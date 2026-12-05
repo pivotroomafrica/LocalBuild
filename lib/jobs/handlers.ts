@@ -1,5 +1,5 @@
-import { getEmailProvider } from "@/lib/email/factory";
-import type { EmailAttachment } from "@/lib/email/provider";
+import { getEmailProvider as baseEmailProvider } from "@/lib/email/factory";
+import type { EmailAttachment, EmailProvider } from "@/lib/email/provider";
 import { sendPushToUser } from "@/lib/push/send";
 import { formatSessionDateTime } from "@/lib/dashboard/presentation";
 import { getCalendarProvider } from "@/lib/calendar/factory";
@@ -21,6 +21,18 @@ import {
 } from "./data";
 import { sessionInvite, withCalendarBlock, type SessionInviteKind } from "./calendarInvite";
 import type { EmailContent } from "./emailTemplates";
+
+/** The email provider, except that a person with no email address (an
+ * account made with a phone number) is skipped as done instead of
+ * failing the job: they still get push notifications and their dashboard,
+ * and the rest of the job (like the team's new-order email) still runs. */
+function getEmailProvider(): EmailProvider {
+  const provider = baseEmailProvider();
+  return {
+    send: (params) =>
+      params.to ? provider.send(params) : Promise.resolve({ ok: true as const, providerId: "skipped-no-email" }),
+  };
+}
 import {
   bookingConfirmationCustomerEmail,
   bookingConfirmationExpertEmail,
@@ -274,7 +286,7 @@ async function handleCalendarCreate(job: IntegrationJobRow): Promise<JobHandlerR
     endAt: ctx.end_at,
     summary,
     description,
-    attendeeEmails: [ctx.customer_email, ctx.expert_email],
+    attendeeEmails: [ctx.customer_email, ctx.expert_email].filter((email): email is string => Boolean(email)),
     wantsMeet,
   });
 

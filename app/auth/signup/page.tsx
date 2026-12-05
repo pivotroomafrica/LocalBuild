@@ -14,7 +14,7 @@ export default async function SignupPage({ searchParams }: Props) {
   return (
     <AuthShell title="Create your account" subtitle="Book an hour with someone who has done it." tab="signup" query={query}>
       <Suspense fallback={null}>
-        <SignupForm linkedin={providers.linkedin} />
+        <SignupForm linkedin={providers.linkedin} phone={providers.phone} />
       </Suspense>
     </AuthShell>
   );

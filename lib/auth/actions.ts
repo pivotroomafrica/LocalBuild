@@ -426,3 +426,80 @@ export async function checkDeliveryAction(email: string): Promise<DeliveryState>
   if (typeof email !== "string" || email.length > 254) return { bounced: false };
   return { bounced: Boolean(await findRecentBounce(email)) };
 }
+
+export type PhoneAuthState = {
+  error?: string;
+  /** The code was sent to this number; the form now asks for it. */
+  sentTo?: string;
+};
+
+/** Plain-language versions of Supabase's phone sign-in errors. */
+function friendlyPhoneError(message: string, mode: "login" | "signup"): string {
+  const m = message.toLowerCase();
+  if (m.includes("signups not allowed") || m.includes("user not found")) {
+    return mode === "login"
+      ? "No account uses this number yet. Create an account instead."
+      : "This number can't be used to sign up right now.";
+  }
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) {
+    return "Too many codes were sent. Please wait a minute and try again.";
+  }
+  if (m.includes("expired") || m.includes("invalid") || m.includes("token")) {
+    return "That code isn't right or has expired. Check it, or send a new one.";
+  }
+  if (m.includes("provider") || m.includes("sms") || m.includes("twilio") || m.includes("unsupported phone")) {
+    return "We couldn't send a text to this number. Check it, or continue with email.";
+  }
+  return friendlyAuthError(message);
+}
+
+/**
+ * Phone sign-in, step 1: texts a 6-digit code (Supabase phone auth). For
+ * sign-up, the name and the Terms are saved with the new account.
+ */
+export async function sendPhoneCodeAction(_prev: PhoneAuthState, formData: FormData): Promise<PhoneAuthState> {
+  const mode = formData.get("mode") === "signup" ? "signup" : "login";
+  const phoneResult = validatePhone(String(formData.get("phone") ?? ""));
+  if (!phoneResult.valid || !phoneResult.value) return { error: phoneResult.valid ? "Enter your phone number." : phoneResult.error };
+
+  let data: Record<string, unknown> | undefined;
+  if (mode === "signup") {
+    const names = readNames(formData);
+    if ("error" in names) return { error: names.error };
+    if (!acceptedTerms(formData)) return { error: "Please agree to the Terms and Privacy Policy to create your account." };
+    data = { ...names, phone: phoneResult.value, terms_accepted: true };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    phone: phoneResult.value,
+    options: { shouldCreateUser: mode === "signup", data, channel: "sms" },
+  });
+  if (error) return { error: friendlyPhoneError(error.message, mode) };
+  return { sentTo: phoneResult.value };
+}
+
+/** Phone sign-in, step 2: checks the code, then goes on like any sign-in
+ * (asking first-time accounts for their country and city). */
+export async function verifyPhoneCodeAction(_prev: PhoneAuthState, formData: FormData): Promise<PhoneAuthState> {
+  const phone = String(formData.get("phone") ?? "");
+  const token = String(formData.get("code") ?? "").replace(/\D/g, "");
+  if (!phone) return { error: "Please send a code first." };
+  if (token.length < 6) return { error: "Enter the 6-digit code from the text message.", sentTo: phone };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
+  if (error || !data.user) return { error: friendlyPhoneError(error?.message ?? "invalid", "login"), sentTo: phone };
+
+  const next = safeNext(formData.get("next"));
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("phone, country, city, terms_accepted_at")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  revalidatePath("/", "layout");
+  if (profile && (!profile.phone || !profile.country || !profile.city || !profile.terms_accepted_at)) {
+    redirect(next ? `/auth/complete-profile?next=${encodeURIComponent(next)}` : "/auth/complete-profile");
+  }
+  redirect(next ?? (await homePathFor(supabase, data.user.id)));
+}
