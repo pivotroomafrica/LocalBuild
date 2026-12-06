@@ -32,7 +32,6 @@ import {
 } from "@/lib/expert/onboarding/answers";
 import { RESPONSE_TIME_OPTIONS } from "@/lib/expert/profileDetails";
 import { calculateDurationPrice } from "@/lib/expert/pricing";
-import { MultiHint } from "@/components/ui/MultiHint";
 import { customerPrice, expertPayout, formatVatRate, type PlatformPricing } from "@/lib/pricing/platform";
 import {
   EXPERT_EXPERIENCE_RANGES,
@@ -52,6 +51,7 @@ type CardId =
   | "drafts"
   | "photo"
   | "price"
+  | "online"
   | "meeting"
   | "availability"
   | "giving"
@@ -92,9 +92,13 @@ const CARDS: CardDef[] = [
   },
   { id: "price", title: "Set your price", hint: "What you charge for a 60-minute session, in ETB.", save: "pricing" },
   {
+    id: "online",
+    title: "Are you okay meeting clients online?",
+    hint: "A video call at a time you both agree.",
+  },
+  {
     id: "meeting",
-    title: "How will you meet clients?",
-    hint: "And how quickly you usually reply to their messages.",
+    title: "Meet clients in person?",
     save: "pricing",
   },
   {
@@ -193,7 +197,11 @@ export function OnboardingFlow({
 }) {
   const [answers, setAnswers] = useState(initial);
   const answersRef = useRef(initial);
-  const [card, setCard] = useState(Math.min(initial.card, CARDS.length - 1));
+  const [card, setCard] = useState(() => {
+    const start = Math.min(initial.card, CARDS.length - 1);
+    // Managed experts (075) never see the online question.
+    return inPersonOnly && CARDS[start].id === "online" ? start + 1 : start;
+  });
   const [direction, setDirection] = useState<"fwd" | "back">("fwd");
   const [chips, setChips] = useState<Partial<Record<ChipStep, ChipState>>>({});
   const chipsRef = useRef(chips);
@@ -382,10 +390,18 @@ export function OnboardingFlow({
     go(nextIndex, "fwd");
   }
 
+  /** Managed experts (075) meet in person only: no online question. */
+  const skipped = (id: CardId) => inPersonOnly && id === "online";
+
   function nextOpenCard(from: number): number {
     const furthest = Math.min(answersRef.current.card, CARDS.length - 1);
     let index = from + 1;
-    while (index < furthest && cardDone(CARDS[index].id, answersRef.current)) index += 1;
+    while (
+      index < CARDS.length - 1 &&
+      (skipped(CARDS[index].id) || (index < furthest && cardDone(CARDS[index].id, answersRef.current)))
+    ) {
+      index += 1;
+    }
     return Math.min(index, CARDS.length - 1);
   }
 
@@ -414,8 +430,10 @@ export function OnboardingFlow({
         return (!live || drafting === null) && REQUIRED_DRAFTS.every((field) => a.drafts[field].trim());
       case "price":
         return Number(a.price) > 0;
+      case "online":
+        return inPersonOnly || a.onlineChosen;
       case "meeting":
-        return a.online || a.inPerson;
+        return (inPersonOnly || a.inPersonChosen) && (a.online || a.inPerson);
       case "availability":
         return planProblem(a.plan) === null;
       default:
@@ -452,7 +470,9 @@ export function OnboardingFlow({
             // Keep what was changed on this card (say, an option unticked),
             // so a later visit resumes from the real gaps.
             if (card > 0) queueSave(answersRef.current, "progress");
-            go(card - 1, "back");
+            let previous = card - 1;
+            while (previous > 0 && skipped(CARDS[previous].id)) previous -= 1;
+            go(previous, "back");
           }}
           disabled={card === 0 || saving}
           aria-label="Back"
@@ -681,6 +701,7 @@ export function OnboardingFlow({
               </div>
             ) : null}
 
+            {def.id === "online" ? <OnlineChoice answers={answers} onChange={set} /> : null}
             {def.id === "meeting" ? <Meeting answers={answers} onChange={set} inPersonOnly={inPersonOnly} /> : null}
 
             {def.id === "price" ? (
@@ -723,11 +744,14 @@ export function OnboardingFlow({
                       },
                       { card: "photo", label: "Photo", value: photoUrl ? "Added" : "" },
                       { card: "price", label: "Price", value: Number(answers.price) > 0 ? `${Number(answers.price).toLocaleString()} ETB for 60 minutes` : "" },
+                      ...(inPersonOnly
+                        ? []
+                        : [{ card: "online" as CardId, label: "Online", value: answers.online ? "Yes" : "No" }]),
                       {
                         card: "meeting",
-                        label: "Meeting and replies",
+                        label: "In person and replies",
                         value: [
-                          [answers.online ? "Online" : "", answers.inPerson ? "In person" : ""].filter(Boolean).join(" and "),
+                          answers.inPerson ? "In person at partner hotels" : "No in-person meetings",
                           RESPONSE_TIME_OPTIONS.find((o) => o.value === answers.responseTime)?.label ?? "",
                         ]
                           .filter(Boolean)
@@ -1169,7 +1193,39 @@ function Price({
   );
 }
 
-/** Its own card: how they meet clients, and how fast they reply. */
+/** Its own card: online, yes or no (self-registered experts only). */
+function OnlineChoice({
+  answers,
+  onChange,
+}: {
+  answers: OnboardingAnswers;
+  onChange: (patch: Partial<OnboardingAnswers>) => void;
+}) {
+  return (
+    <div className="ob-chips" role="radiogroup" aria-label="Online sessions">
+      <TickChip
+        round
+        on={answers.onlineChosen && answers.online}
+        onClick={() => onChange({ online: true, onlineChosen: true })}
+        icon="videocam"
+      >
+        Yes, online is fine
+      </TickChip>
+      <TickChip
+        round
+        on={answers.onlineChosen && !answers.online}
+        onClick={() => onChange({ online: false, onlineChosen: true })}
+        icon="block"
+      >
+        No
+      </TickChip>
+    </div>
+  );
+}
+
+/** In person, only at partner hotels; and how fast they reply. For an
+ * expert enrolled by an account manager, the note is addressed to the
+ * manager, who explains it to them. */
 function Meeting({
   answers,
   onChange,
@@ -1181,22 +1237,41 @@ function Meeting({
 }) {
   return (
     <>
-      <p className="label ob-label ob-label-first">How you meet clients</p>
-      {inPersonOnly ? (
-        <p className="ob-hint" style={{ marginTop: 0 }}>
-          In person. Pivotroom reserves a table at a venue and calls you to agree the time; your number is never shared.
+      <div className="ob-venue">
+        <span className="ms" aria-hidden="true">
+          hotel
+        </span>
+        <p>
+          {inPersonOnly ? <strong>Please tell the expert: </strong> : null}
+          In-person sessions happen only at <strong>Pivotroom&apos;s partner hotels</strong>. We reserve the table directly,
+          so it&apos;s secure and nobody has to share a phone number.
         </p>
-      ) : (
-        <>
-      <MultiHint text="You can choose both" />
-      <div className="ob-chips" role="group" aria-label="Session formats">
-        <TickChip on={answers.online} onClick={() => onChange({ online: !answers.online })} icon="videocam">
-          Online
-        </TickChip>
-        <TickChip on={answers.inPerson} onClick={() => onChange({ inPerson: !answers.inPerson })} icon="handshake">
-          In person
-        </TickChip>
       </div>
+      {inPersonOnly ? null : (
+        <>
+          <div className="ob-chips" role="radiogroup" aria-label="In-person sessions">
+            <TickChip
+              round
+              on={answers.inPersonChosen && answers.inPerson}
+              onClick={() => onChange({ inPerson: true, inPersonChosen: true })}
+              icon="handshake"
+            >
+              Yes, in person is fine
+            </TickChip>
+            <TickChip
+              round
+              on={answers.inPersonChosen && !answers.inPerson}
+              onClick={() => onChange({ inPerson: false, inPersonChosen: true })}
+              icon="block"
+            >
+              No
+            </TickChip>
+          </div>
+          {answers.inPersonChosen && !answers.online && !answers.inPerson ? (
+            <p className="ob-warn" role="alert">
+              Choose online or in person (or both) so clients can book you.
+            </p>
+          ) : null}
         </>
       )}
 
