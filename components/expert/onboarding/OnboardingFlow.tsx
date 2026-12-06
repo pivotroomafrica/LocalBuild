@@ -177,6 +177,7 @@ export function OnboardingFlow({
   pricing,
   termsAccepted,
   aiEnabled,
+  inPersonOnly = false,
 }: {
   initial: OnboardingAnswers;
   fullName: string;
@@ -187,6 +188,8 @@ export function OnboardingFlow({
   termsAccepted: boolean;
   /** OPENAI_API_KEY is set; without it every card uses the built-in text. */
   aiEnabled: boolean;
+  /** Enrolled by an account manager (075): in-person meetings only. */
+  inPersonOnly?: boolean;
 }) {
   const [answers, setAnswers] = useState(initial);
   const answersRef = useRef(initial);
@@ -678,7 +681,7 @@ export function OnboardingFlow({
               </div>
             ) : null}
 
-            {def.id === "meeting" ? <Meeting answers={answers} onChange={set} /> : null}
+            {def.id === "meeting" ? <Meeting answers={answers} onChange={set} inPersonOnly={inPersonOnly} /> : null}
 
             {def.id === "price" ? (
               <Price answers={answers} pricing={pricing} onChange={set} />
@@ -1202,13 +1205,21 @@ function Price({
 function Meeting({
   answers,
   onChange,
+  inPersonOnly = false,
 }: {
   answers: OnboardingAnswers;
   onChange: (patch: Partial<OnboardingAnswers>) => void;
+  inPersonOnly?: boolean;
 }) {
   return (
     <>
       <p className="label ob-label ob-label-first">How you meet clients</p>
+      {inPersonOnly ? (
+        <p className="ob-hint" style={{ marginTop: 0 }}>
+          In person. Pivotroom reserves a table at a venue and calls you to agree the time; your number is never shared.
+        </p>
+      ) : (
+        <>
       <MultiHint text="You can choose both" />
       <div className="ob-chips" role="group" aria-label="Session formats">
         <TickChip on={answers.online} onClick={() => onChange({ online: !answers.online })} icon="videocam">
@@ -1218,6 +1229,8 @@ function Meeting({
           In person
         </TickChip>
       </div>
+        </>
+      )}
 
       <p className="label ob-label">
         How fast do you reply? <span className="muted">(optional)</span>

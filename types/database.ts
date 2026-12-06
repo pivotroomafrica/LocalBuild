@@ -1334,6 +1334,12 @@ export type Database = {
         }
         Relationships: []
       }
+      managed_experts: {
+        Row: { created_at: string; expert_user_id: string; manager_id: string }
+        Insert: { created_at?: string; expert_user_id: string; manager_id: string }
+        Update: { created_at?: string; expert_user_id?: string; manager_id?: string }
+        Relationships: []
+      }
       page_views: {
         Row: {
           created_at: string
@@ -1534,6 +1540,31 @@ export type Database = {
         Returns: undefined
       }
       admin_analytics: { Args: { p_days?: number }; Returns: Json }
+      admin_managers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          full_name: string
+          email: string
+          phone: string | null
+          account_status: string
+          experts: number
+          approved: number
+          created_at: string
+        }[]
+      }
+      manager_experts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expert_user_id: string
+          full_name: string
+          phone: string | null
+          application_status: string
+          is_published: boolean
+          enrolled_at: string
+        }[]
+      }
+      is_managed_expert: { Args: { p_user_id: string }; Returns: boolean }
       admin_people: {
         Args: { p_kind?: string }
         Returns: {

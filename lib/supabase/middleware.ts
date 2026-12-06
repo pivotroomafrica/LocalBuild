@@ -11,6 +11,8 @@ const PROTECTED_PREFIXES = [
   "/dev",
   "/expert",
   "/admin",
+  "/manager",
+  "/auth/new-password",
   "/preview",
 ];
 const AUTH_PREFIXES = ["/auth/login", "/auth/signup"];
@@ -98,6 +100,25 @@ export async function updateSession(request: NextRequest) {
     const redirectUrl = new URL("/auth/login", origin);
     redirectUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(redirectUrl);
+  }
+
+  // Signed in with a temporary password (account managers, 075): choose
+  // their own before anything else. Only the server can set this flag.
+  if (
+    user &&
+    user.app_metadata?.must_change_password === true &&
+    !pathname.startsWith("/auth/new-password") &&
+    !pathname.startsWith("/api/")
+  ) {
+    return NextResponse.redirect(new URL("/auth/new-password", origin));
+  }
+
+  // Account managers' area: managers (and admins) only.
+  if (user && matchesPrefix(pathname, "/manager")) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    if (!profile || (profile.role !== "manager" && profile.role !== "admin")) {
+      return NextResponse.redirect(new URL("/", origin));
+    }
   }
 
   // Layer 1 of 3 for /admin (spec: "hiding a link is NOT security" — the

@@ -16,6 +16,8 @@ const OPEN_PREFIXES = [
   "/waitlist",
   // Sign in / sign up, so experts and admins can get in.
   "/auth",
+  // Account managers enroll experts during the waitlist too.
+  "/manager",
   // Expert AI onboarding, application and (once approved) dashboard.
   "/expert",
   "/api/expert",

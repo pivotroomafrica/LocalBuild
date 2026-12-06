@@ -45,6 +45,14 @@ export default async function ExpertOnboardingPage() {
   if ((weekly ?? []).length > 0 || (monthly ?? []).length > 0) {
     initial.plan = planFromRules(expertProfile.monthly_hours, weekly ?? [], monthly ?? []);
   }
+  // Enrolled by an account manager (075): in person only (the database
+  // enforces it too).
+  const { data: managed } = await supabase.rpc("is_managed_expert", { p_user_id: expertProfile.user_id });
+  const inPersonOnly = managed === true;
+  if (inPersonOnly) {
+    initial.online = false;
+    initial.inPerson = true;
+  }
   // Where they live was asked at signup (054); don't ask twice.
   initial.country ||= account?.country ?? "";
   initial.city ||= account?.city ?? "";
@@ -59,6 +67,7 @@ export default async function ExpertOnboardingPage() {
       pricing={pricing}
       termsAccepted={expertProfile.terms_accepted_at != null}
       aiEnabled={Boolean(process.env.OPENAI_API_KEY?.trim())}
+      inPersonOnly={inPersonOnly}
     />
   );
 }

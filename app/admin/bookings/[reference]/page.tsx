@@ -37,6 +37,12 @@ export default async function AdminBookingDetailPage({
     getAdminPerson(supabase, booking.customer_id),
     expertOwner ? getAdminPerson(supabase, expertOwner.user_id) : Promise.resolve(null),
   ]);
+  // An expert enrolled by an account manager (075): no online sessions,
+  // and our team phones them to arrange the venue and time.
+  const { data: managedLink } = expertOwner
+    ? await supabase.from("managed_experts").select("manager_id").eq("expert_user_id", expertOwner.user_id).maybeSingle()
+    : { data: null };
+  const manager = managedLink ? await getAdminPerson(supabase, managedLink.manager_id) : null;
   const formatMoney = (value: number | string) => `${Number(value).toLocaleString()} ${booking.currency}`;
   const calendarStatusLabel: Record<string, string> = {
     not_synced: "Not synced",
@@ -77,6 +83,20 @@ export default async function AdminBookingDetailPage({
         <section className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
           <h2 className="text-[15px] font-extrabold tracking-[-0.01em] text-[var(--color-text)]">Pending Expert Reschedule Request</h2>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">{pendingChangeRequest.reason}</p>
+        </section>
+      ) : null}
+
+      {managedLink ? (
+        <section className="managed-note" role="note">
+          <span className="ms" aria-hidden="true">
+            call
+          </span>
+          <div>
+            <strong>Call the expert to arrange this session.</strong> They were enrolled by an account manager
+            {manager?.full_name ? ` (${manager.full_name}${manager.phone ? `, ${manager.phone}` : ""})` : ""} and meet in
+            person only. Reserve a table at a venue, agree the time with them by phone, and don&apos;t share their number with
+            the client.
+          </div>
         </section>
       ) : null}
 

@@ -9,8 +9,11 @@ import { siteNav } from "@/lib/site/nav";
 import { MobileMenu, MobileTabBar } from "@/components/site/MobileNav";
 import { initialsOf } from "@/components/site/format";
 import { WorkspaceSidebarNav, type SidebarItem } from "@/components/app/WorkspaceSidebarNav";
+import { cookies } from "next/headers";
+import { ACTING_COOKIE } from "@/lib/managers/cookies";
+import { returnToManagerAction } from "@/lib/managers/enroll";
 
-export type WorkspaceArea = "client" | "expert" | "admin";
+export type WorkspaceArea = "client" | "expert" | "admin" | "manager";
 
 function sinceLabel(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -88,8 +91,15 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
       { href: "/admin/ngos", label: "NGOs", icon: "volunteer_activism" },
       { href: "/admin/waitlist", label: "Waitlist", icon: "hourglass_top" },
       { href: "/admin/analytics", label: "Analytics", icon: "monitoring" },
+      { href: "/admin/managers", label: "Account managers", icon: "supervisor_account" },
     ];
     subtitle = "Admin";
+  } else if (area === "manager") {
+    items = [
+      { href: "/manager", label: "My experts", icon: "groups", exact: true, dock: true },
+      { href: "/manager/add", label: "Add expert", icon: "person_add", dock: true },
+    ];
+    subtitle = "Account manager";
   } else if (area === "expert" && isApprovedExpert) {
     items = [
       { href: "/expert/dashboard", label: "Overview", icon: "space_dashboard", dock: true },
@@ -129,9 +139,11 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
   ];
 
   const dark = area === "admin";
+  // An account manager filling in an expert's profile (075).
+  const actingFor = (await cookies()).get(ACTING_COOKIE)?.value ?? null;
   // Phones: a floating bar at the bottom with this area's sections (an
   // applicant, with one page, keeps the site's own bottom bar).
-  const docked = items.length >= 3;
+  const docked = items.length >= 3 || area === "manager";
   // Clients also get "Find an expert" in the middle of their bar.
   const dockCenter: SidebarItem | undefined =
     area === "client" ? { href: "/experts", label: "Find", icon: "search", dock: true } : undefined;
@@ -146,7 +158,9 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
             <Link href="/" className="logo" aria-label="Pivotroom home">
               <SiteLogo tone={dark ? "white" : "ink"} />
             </Link>
-            {area !== "client" ? <span className="ws-badge">{area === "admin" ? "Admin" : "Expert"}</span> : null}
+            {area !== "client" ? (
+              <span className="ws-badge">{area === "admin" ? "Admin" : area === "manager" ? "Manager" : "Expert"}</span>
+            ) : null}
           </span>
           {/* Clients and experts get the same main menu as the public site. */}
           {area !== "admin" ? <MegaNav sections={sections} /> : null}
@@ -191,7 +205,26 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
             </button>
           </form>
         </aside>
-        <main className="ws-main">{children}</main>
+        <main className="ws-main">
+          {actingFor ? (
+            <div className="acting-bar" role="status">
+              <span>
+                <span className="ms" aria-hidden="true">
+                  support_agent
+                </span>
+                <span>
+                  You&apos;re filling in <strong>{actingFor}</strong>&apos;s profile for them.
+                </span>
+              </span>
+              <form action={returnToManagerAction}>
+                <button type="submit" className="btn btn-ink md">
+                  Back to my account
+                </button>
+              </form>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
       {!docked ? <MobileTabBar isLoggedIn isApprovedExpert={isApprovedExpert} isAdmin={isAdmin} /> : null}
     </div>
