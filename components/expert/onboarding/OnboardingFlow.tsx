@@ -803,14 +803,13 @@ export function OnboardingFlow({
 }
 
 /**
- * The first screen is about them, not the form: a specific person who needs
- * what they know (the reason to bother), then the three quiet worries --
- * effort, words, risk -- answered one line each.
+ * The first screen: short on purpose. Experts tend to put off anything that
+ * looks long, so it only says how quick it is (about 3 minutes, mostly
+ * tapping).
  */
 function Welcome({
   resuming,
   firstName,
-  city,
   percentDone,
   onRestart,
 }: {
@@ -820,7 +819,6 @@ function Welcome({
   percentDone: number;
   onRestart: () => void;
 }) {
-  const name = firstName ? `${firstName}, ` : "";
   if (resuming) {
     return (
       <header className="ob-head ob-welcome">
@@ -847,43 +845,13 @@ function Welcome({
         <span className="ms">auto_awesome</span>
       </span>
       <h1 id="ob-title" className="ob-title">
-        {name ? name.charAt(0).toUpperCase() + name.slice(1) : ""}
-        {name ? "someone" : "Someone"} {city ? `in ${city}` : "near you"} is stuck on a problem you&apos;ve already
-        solved.
+        Let&apos;s build your profile{firstName ? `, ${firstName}` : ""}
       </h1>
-      <p className="ob-lede">
-        Your experience is worth paying for. Let&apos;s put it where the right people can find it, and book you.
-      </p>
-      <ul className="ob-points">
-        <li>
-          <span className="ms" aria-hidden="true">
-            touch_app
-          </span>
-          <span>
-            <strong>You won&apos;t face a blank page.</strong> We suggest the answers; you tap the ones that are true.
-          </span>
-        </li>
-        <li>
-          <span className="ms" aria-hidden="true">
-            draw
-          </span>
-          <span>
-            <strong>We write it, you sign it.</strong> Your profile is drafted from your answers, in your voice.
-            Nothing goes out until you approve every line.
-          </span>
-        </li>
-        <li>
-          <span className="ms" aria-hidden="true">
-            verified_user
-          </span>
-          <span>
-            <strong>Five minutes, no risk.</strong> Saved after every tap, and our team reviews it before anyone
-            sees it.
-          </span>
-        </li>
-      </ul>
-      <p className="ob-sub">
-        Rather write every word yourself? <Link href="/expert/application/profile">Use the full form</Link>
+      <p className="ob-quick">
+        <span className="ms" aria-hidden="true">
+          timer
+        </span>
+        About 3 minutes · Mostly tapping, no writing
       </p>
     </header>
   );

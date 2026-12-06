@@ -1058,3 +1058,22 @@
     grid-row: 1;
   }
 }
+
+/* Welcome: one small line instead of a list (how quick it is). */
+.pr .ob-quick {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pr-blue-tint);
+  color: var(--pr-blue);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pr .ob-quick .ms {
+  font-size: 18px;
+}
