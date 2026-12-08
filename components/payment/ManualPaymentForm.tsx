@@ -46,7 +46,16 @@ export function ManualPaymentForm({ bookingReference }: { bookingReference: stri
 
       <TextField label="Bank used" name="bank_used" maxLength={150} required />
       <TextField label="Transaction / reference ID" name="transaction_reference" maxLength={200} required />
-      <TextField label="Amount paid" name="amount_paid" type="number" step="0.01" min="0.01" required />
+      <TextField
+        label="Amount paid"
+        name="amount_paid"
+        type="number"
+        step="0.01"
+        min="0.01"
+        required
+        // Scrolling the page over a focused number box would change it.
+        onWheel={(event) => event.currentTarget.blur()}
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="receipt" className="text-sm font-medium text-[var(--color-text)]">

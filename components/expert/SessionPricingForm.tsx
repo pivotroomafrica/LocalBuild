@@ -73,6 +73,8 @@ export function SessionPricingForm({
             placeholder="2500"
             value={basePriceInput}
             onChange={(event) => setBasePriceInput(event.target.value)}
+            // Scrolling the page over a focused number box would change it.
+            onWheel={(event) => event.currentTarget.blur()}
             required
             className="input num"
           />

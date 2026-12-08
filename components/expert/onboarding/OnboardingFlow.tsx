@@ -45,14 +45,19 @@ type CardId =
   | "work"
   | "field"
   | "role"
+  | "company"
+  | "years"
   | "problems"
+  | "who"
   | "highlights"
   | "location"
+  | "languages"
   | "drafts"
   | "photo"
   | "price"
   | "online"
   | "meeting"
+  | "reply"
   | "availability"
   | "giving"
   | "submit";
@@ -63,26 +68,32 @@ const CARDS: CardDef[] = [
   { id: "welcome", title: "Let's build your expert profile" },
   { id: "work", title: "Which best describes you?", hint: "Pick one, or two if you wear both hats." },
   { id: "field", title: "Which areas do you advise on?", hint: "Clients browse experts by these.", save: "basics" },
+  // One question per card: short cards feel quicker than one long form.
   {
     id: "role",
-    title: "Your role and experience",
-    hint: "Pick one role, or two if you hold both (like Founder & CEO).",
+    title: "What's your role?",
+    hint: "Pick one, or two if you hold both (like Founder & CEO).",
     save: "basics",
     chips: "role",
   },
+  { id: "company", title: "What's your business called?", save: "basics" },
+  { id: "years", title: "How many years of experience do you have?", save: "basics" },
   {
     id: "problems",
-    title: "What do clients bring you, and who are they?",
+    title: "What do clients bring to you?",
     hint: "Tap the ones that are true for you.",
     chips: "problems",
   },
+  { id: "who", title: "Who do you help most?", hint: "Tap the ones that are true for you.", chips: "who" },
   {
     id: "highlights",
     title: "Anything you're proud of?",
-    hint: "Optional. A result or two, in your own words. Clients trust specifics.",
+    hint: "Optional. Tap the ones that are true for you, or write your own.",
+    chips: "highlights",
     optional: true,
   },
-  { id: "location", title: "Where are you, and which languages do you speak?", save: "basics" },
+  { id: "location", title: "Where are you based?", save: "basics" },
+  { id: "languages", title: "Which languages can you hold a session in?", save: "basics" },
   { id: "drafts", title: "Here's your profile, written from your answers", save: "drafts" },
   {
     id: "photo",
@@ -101,6 +112,7 @@ const CARDS: CardDef[] = [
     title: "Meet clients in person?",
     save: "pricing",
   },
+  { id: "reply", title: "How fast do you usually reply?", hint: "Optional. Clients see this on your profile.", save: "pricing", optional: true },
   {
     id: "availability",
     title: "When can clients book you?",
@@ -123,7 +135,7 @@ const indexOf = (id: CardId) => CARDS.findIndex((card) => card.id === id);
 const FIX_CARD: Record<string, CardId> = {
   "Professional headline": "drafts",
   "Current position": "role",
-  "Years of experience": "role",
+  "Years of experience": "years",
   "Short bio": "drafts",
   "Expertise summary": "drafts",
   "Problems you help with": "drafts",
@@ -419,13 +431,21 @@ export function OnboardingFlow({
       case "field":
         return a.categoryIds.length > 0;
       case "role":
-        return Boolean(a.role.trim() && a.company.trim() && a.years);
+        return Boolean(a.role.trim());
+      case "company":
+        return Boolean(a.company.trim());
+      case "years":
+        return Boolean(a.years);
       case "problems":
-        return a.problems.length > 0 && a.who.length > 0;
+        return a.problems.length > 0;
+      case "who":
+        return a.who.length > 0;
       case "highlights":
         return !a.highlights.some(hasPlaceholder);
       case "location":
         return live ? cityFilled : Boolean(a.city.trim() && a.country.trim());
+      case "languages":
+        return a.languages.length > 0;
       case "drafts":
         return (!live || drafting === null) && REQUIRED_DRAFTS.every((field) => a.drafts[field].trim());
       case "price":
@@ -456,6 +476,7 @@ export function OnboardingFlow({
     def.optional &&
     ((def.id === "highlights" && !answers.highlights.some((h) => h.trim())) ||
       (def.id === "giving" && !answers.ngoId) ||
+      (def.id === "reply" && !answers.responseTime) ||
       (def.id === "photo" && !photoUrl));
 
   const chipState = def.chips ? chips[def.chips] : undefined;
@@ -508,19 +529,20 @@ export function OnboardingFlow({
             />
           ) : (
             <header className="ob-head">
-              <p className="ob-step num">
-                {card} / {CARDS.length - 1}
-                {chipState?.source === "ai" && !chipState.loading ? (
+              {/* No "3 / 19" counter: a count makes it feel long. */}
+              {chipState?.source === "ai" && !chipState.loading ? (
+                <p className="ob-step">
                   <span className="ob-ai">
                     <span className="ms" aria-hidden="true">
                       auto_awesome
                     </span>
                     Suggested for you
                   </span>
-                ) : null}
-              </p>
+                </p>
+              ) : null}
               <h1 id="ob-title" className="ob-title">
-                {def.title}
+                {/* Asked in their own terms: a business, an employer, a university... */}
+                {def.id === "company" ? companyLabel(answers.workTypes).label : def.title}
               </h1>
               {def.hint ? <p className="ob-sub">{def.hint}</p> : null}
             </header>
@@ -575,8 +597,12 @@ export function OnboardingFlow({
                   </p>
                 ) : null}
                 <MoreButton chip={chips.role} onClick={() => loadChips("role", true)} />
+              </>
+            ) : null}
 
-                <label className="label ob-label" htmlFor="ob-company">
+            {def.id === "company" ? (
+              <>
+                <label className="sr-only" htmlFor="ob-company">
                   {companyLabel(answers.workTypes).label}
                 </label>
                 <div className="field ob-field">
@@ -595,10 +621,14 @@ export function OnboardingFlow({
                       }
                     }}
                     placeholder={companyLabel(answers.workTypes).placeholder}
+                    autoFocus
                   />
                 </div>
+              </>
+            ) : null}
 
-                <p className="label ob-label">How many years of experience do you have?</p>
+            {def.id === "years" ? (
+              <>
                 <ChipGroup
                   label="Years of experience"
                   options={EXPERT_EXPERIENCE_RANGES.map((r) => EXPERT_EXPERIENCE_RANGE_LABELS[r])}
@@ -613,9 +643,6 @@ export function OnboardingFlow({
 
             {def.id === "problems" ? (
               <>
-                <p className="label ob-label ob-label-first">
-                  Problems clients bring you
-                </p>
                 <ChipGroup
                   label="Problems clients bring you"
                   options={chips.problems?.options ?? []}
@@ -626,10 +653,11 @@ export function OnboardingFlow({
                   onChange={(problems) => set({ problems })}
                 />
                 <MoreButton chip={chips.problems} onClick={() => loadChips("problems", true)} />
+              </>
+            ) : null}
 
-                <p className="label ob-label">
-                  Who you help most
-                </p>
+            {def.id === "who" ? (
+              <>
                 <ChipGroup
                   label="Who you help most"
                   options={chips.who?.options ?? []}
@@ -644,7 +672,24 @@ export function OnboardingFlow({
             ) : null}
 
             {def.id === "highlights" ? (
-              <Highlights list={answers.highlights} onChange={(highlights) => set({ highlights })} />
+              <>
+                <ChipGroup
+                  label="Things you're proud of"
+                  options={chips.highlights?.options ?? []}
+                  loading={chips.highlights?.loading}
+                  selected={answers.highlights}
+                  max={3}
+                  customPlaceholder="e.g. Opened 4 branches in Addis Ababa"
+                  customMaxLength={160}
+                  onChange={(highlights) => set({ highlights })}
+                />
+                <MoreButton chip={chips.highlights} onClick={() => loadChips("highlights", true)} />
+                {answers.highlights.some(hasPlaceholder) ? (
+                  <p className="ob-hint">
+                    A line still has [brackets] from before. Tap it to remove it, or write your own.
+                  </p>
+                ) : null}
+              </>
             ) : null}
 
             {def.id === "location" ? (
@@ -657,7 +702,11 @@ export function OnboardingFlow({
                     onCityChange={(city, valid) => setCityFilled(valid && Boolean(city))}
                   />
                 </div>
-                <p className="label ob-label">Languages you can hold a session in</p>
+              </>
+            ) : null}
+
+            {def.id === "languages" ? (
+              <>
                 <ChipGroup
                   label="Languages"
                   layout="pills"
@@ -703,6 +752,7 @@ export function OnboardingFlow({
 
             {def.id === "online" ? <OnlineChoice answers={answers} onChange={set} /> : null}
             {def.id === "meeting" ? <Meeting answers={answers} onChange={set} inPersonOnly={inPersonOnly} /> : null}
+            {def.id === "reply" ? <ReplyTime answers={answers} onChange={set} /> : null}
 
             {def.id === "price" ? (
               <Price answers={answers} pricing={pricing} onChange={set} />
@@ -725,23 +775,18 @@ export function OnboardingFlow({
                     rows={[
                       { card: "work", label: "How you work", value: WORK_TYPES.filter((w) => answers.workTypes.includes(w.key)).map((w) => w.label).join(", ") },
                       { card: "field", label: "Areas", value: categoryNames.join(", ") },
+                      { card: "role", label: "Role", value: answers.role },
+                      { card: "company", label: "Business", value: answers.company },
                       {
-                        card: "role",
-                        label: "Role",
-                        value: [answers.role, answers.company, answers.years ? EXPERT_EXPERIENCE_RANGE_LABELS[answers.years] : ""]
-                          .filter(Boolean)
-                          .join(" · "),
+                        card: "years",
+                        label: "Experience",
+                        value: answers.years ? EXPERT_EXPERIENCE_RANGE_LABELS[answers.years] : "",
                       },
                       { card: "problems", label: "Problems you solve", value: answers.problems.join(", ") },
-                      { card: "problems", label: "Who you help", value: answers.who.join(", ") },
+                      { card: "who", label: "Who you help", value: answers.who.join(", ") },
                       { card: "highlights", label: "Achievements", value: answers.highlights.filter((h) => h.trim()).join(" · ") },
-                      {
-                        card: "location",
-                        label: "Location and languages",
-                        value: [[answers.city, answers.country].filter(Boolean).join(", "), answers.languages.join(", ")]
-                          .filter(Boolean)
-                          .join(" · "),
-                      },
+                      { card: "location", label: "Location", value: [answers.city, answers.country].filter(Boolean).join(", ") },
+                      { card: "languages", label: "Languages", value: answers.languages.join(", ") },
                       { card: "photo", label: "Photo", value: photoUrl ? "Added" : "" },
                       { card: "price", label: "Price", value: Number(answers.price) > 0 ? `${Number(answers.price).toLocaleString()} ETB for 60 minutes` : "" },
                       ...(inPersonOnly
@@ -749,13 +794,13 @@ export function OnboardingFlow({
                         : [{ card: "online" as CardId, label: "Online", value: answers.online ? "Yes" : "No" }]),
                       {
                         card: "meeting",
-                        label: "In person and replies",
-                        value: [
-                          answers.inPerson ? "In person at partner hotels" : "No in-person meetings",
-                          RESPONSE_TIME_OPTIONS.find((o) => o.value === answers.responseTime)?.label ?? "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · "),
+                        label: "In person",
+                        value: answers.inPerson ? "In person at partner hotels" : "No in-person meetings",
+                      },
+                      {
+                        card: "reply",
+                        label: "Replies",
+                        value: RESPONSE_TIME_OPTIONS.find((o) => o.value === answers.responseTime)?.label ?? "",
                       },
                       { card: "availability", label: "Availability", value: describePlan(answers.plan) },
                       {
@@ -892,64 +937,6 @@ function MoreButton({ chip, onClick }: { chip?: ChipState; onClick: () => void }
       </span>
       {loading ? "Thinking…" : "Show me other ideas"}
     </button>
-  );
-}
-
-const HIGHLIGHT_EXAMPLES = [
-  "e.g. Grew yearly sales from 2M to 9M ETB in two years",
-  "e.g. Opened 4 branches across Addis Ababa and Hawassa",
-  "e.g. Trained 120 loan officers for a national bank",
-];
-
-/** Up to 3 achievements, written freely: no templates to fill in. */
-function Highlights({ list, onChange }: { list: string[]; onChange: (next: string[]) => void }) {
-  const rows = Array.from({ length: 3 }, (_, i) => list[i] ?? "");
-  const update = (i: number, value: string) => {
-    const next = rows.map((v, j) => (j === i ? value : v));
-    // Keep the order typed, dropping empty boxes at the end only.
-    while (next.length && !next[next.length - 1]) next.pop();
-    onChange(next);
-  };
-  return (
-    <>
-      <ul className="ob-tips" aria-label="Ideas">
-        <li>
-          <span className="ms" aria-hidden="true">
-            trending_up
-          </span>
-          A result with a number: how much, how many, how fast
-        </li>
-        <li>
-          <span className="ms" aria-hidden="true">
-            construction
-          </span>
-          Something you built, launched or turned around
-        </li>
-        <li>
-          <span className="ms" aria-hidden="true">
-            workspace_premium
-          </span>
-          An award, a big client, or a team you led
-        </li>
-      </ul>
-      <ol className="ob-list ob-highlights">
-        {rows.map((value, i) => (
-          <li key={i}>
-            <input
-              className="input"
-              value={value}
-              maxLength={160}
-              aria-label={`Achievement ${i + 1}`}
-              placeholder={HIGHLIGHT_EXAMPLES[i]}
-              onChange={(e) => update(i, e.target.value)}
-            />
-          </li>
-        ))}
-      </ol>
-      {list.some(hasPlaceholder) ? (
-        <p className="ob-hint">Some lines still have [brackets] from before. Write the real detail in their place.</p>
-      ) : null}
-    </>
   );
 }
 
@@ -1139,16 +1126,18 @@ function Price({
     <>
       <label className="ob-price-field">
         <span className="sr-only">Your price for 60 minutes, in ETB</span>
+        {/* A text box, not type="number": a number box changes its value
+            when the page is scrolled with a mouse wheel or touchpad. */}
         <input
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={1}
-          step={50}
+          pattern="[0-9]*"
+          autoComplete="off"
           className="num"
           autoFocus
           value={answers.price}
           placeholder="Your price"
-          onChange={(e) => onChange({ price: e.target.value })}
+          onChange={(e) => onChange({ price: e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7) })}
         />
         <span className="ob-price-unit">ETB / 60 min</span>
       </label>
@@ -1274,10 +1263,20 @@ function Meeting({
           ) : null}
         </>
       )}
+    </>
+  );
+}
 
-      <p className="label ob-label">
-        How fast do you reply? <span className="muted">(optional)</span>
-      </p>
+/** Its own card: how fast they usually reply (optional). */
+function ReplyTime({
+  answers,
+  onChange,
+}: {
+  answers: OnboardingAnswers;
+  onChange: (patch: Partial<OnboardingAnswers>) => void;
+}) {
+  return (
+    <>
       <div className="ob-chips" role="radiogroup" aria-label="Reply time">
         {RESPONSE_TIME_OPTIONS.map((option) => (
           <TickChip

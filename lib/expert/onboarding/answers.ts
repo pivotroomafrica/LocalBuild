@@ -66,11 +66,11 @@ const WORK_TYPE_KEYS = WORK_TYPES.map((w) => w.key) as readonly string[];
 export function companyLabel(workTypes: WorkType[]): { label: string; placeholder: string } {
   if (workTypes.includes("owner")) return { label: "What's your business called?", placeholder: "e.g. Awash Logistics" };
   if (workTypes.includes("employed")) return { label: "Where do you work?", placeholder: "e.g. Ethio Telecom" };
-  if (workTypes.includes("independent")) return { label: "Your business or brand name", placeholder: "e.g. Hana Advisory, or your own name" };
+  if (workTypes.includes("independent")) return { label: "What's your business or brand called?", placeholder: "e.g. Hana Advisory, or your own name" };
   if (workTypes.includes("public")) return { label: "Which organisation?", placeholder: "e.g. Ministry of Health, or Save the Children" };
   if (workTypes.includes("academic")) return { label: "Which university or institute?", placeholder: "e.g. Addis Ababa University" };
   if (workTypes.includes("retired")) return { label: "Where did you work last?", placeholder: "e.g. Commercial Bank of Ethiopia" };
-  return { label: "Company or organisation", placeholder: "e.g. Ethio Telecom, or your own business" };
+  return { label: "Where do you work?", placeholder: "e.g. Ethio Telecom, or your own business" };
 }
 
 const ROLE_IDEAS: Record<WorkType, string[]> = {
@@ -83,10 +83,11 @@ const ROLE_IDEAS: Record<WorkType, string[]> = {
 };
 
 export type OnboardingAnswers = {
-  /** 4: "online" (yes/no) has its own card before "meeting" (in person
-   * at partner hotels, and reply time). 3 had both formats on one card;
-   * older answers are mapped. */
-  version: 4;
+  /** 5: one question per card (role, business, years, problems, who,
+   * location, languages, in person, reply time each on their own). 4 had
+   * "online" on its own card; 3 had both formats on one card. Older
+   * answers are mapped. */
+  version: 5;
   /** Furthest card reached, to resume there. */
   card: number;
   workTypes: WorkType[];
@@ -165,12 +166,21 @@ const v2ToV3 = (card: number) => (card >= 10 ? card + 1 : card);
 /** v4 added the "online" card before "meeting" (index 10). */
 const v3ToV4 = (card: number) => (card >= 10 ? card + 1 : card);
 
+/** v5 split cards so each asks one thing. v4 positions: welcome, work,
+ * field, role, problems, highlights, location, drafts, photo, price,
+ * online, meeting, availability, giving, submit. In v5 role is followed by
+ * company and years, problems by who, location by languages, and meeting
+ * by reply. */
+const V4_CARD_TO_V5 = [0, 1, 2, 3, 6, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19];
+const v4ToV5 = (card: number) => V4_CARD_TO_V5[Math.min(card, V4_CARD_TO_V5.length - 1)];
+
 function resumeCard(raw: Record<string, unknown>): number {
   const card = typeof raw.card === "number" && raw.card >= 0 ? Math.floor(raw.card) : 0;
-  if (raw.version === 4) return card;
-  if (raw.version === 3) return v3ToV4(card);
-  if (raw.version === 2) return v3ToV4(v2ToV3(card));
-  return v3ToV4(v2ToV3(V1_CARD_TO_V2[Math.min(card, V1_CARD_TO_V2.length - 1)]));
+  if (raw.version === 5) return card;
+  if (raw.version === 4) return v4ToV5(card);
+  if (raw.version === 3) return v4ToV5(v3ToV4(card));
+  if (raw.version === 2) return v4ToV5(v3ToV4(v2ToV3(card)));
+  return v4ToV5(v3ToV4(v2ToV3(V1_CARD_TO_V2[Math.min(card, V1_CARD_TO_V2.length - 1)])));
 }
 
 /** A highlight still holding a template's [placeholder]. */
@@ -212,7 +222,7 @@ export function answersFrom(
   const years = text(raw.years) || profile.years_experience_range || "";
 
   return {
-    version: 4,
+    version: 5,
     card: resumeCard(raw),
     workTypes: strings(raw.workTypes, 2).filter((w): w is WorkType => WORK_TYPE_KEYS.includes(w)),
     categoryIds: strings(raw.categoryIds).length ? strings(raw.categoryIds, 3) : categoryIds,
@@ -274,12 +284,15 @@ export const FALLBACK_CHIPS: Record<ChipStep, string[]> = {
     "People switching careers",
     "NGO and public-sector teams",
   ],
+  // Tapped as they are, so no [brackets] to fill in.
   highlights: [
-    "Led a team of [number] people",
-    "Grew revenue by [x]% in [time]",
-    "Launched [product or service] from scratch",
-    "Opened [number] new branches or markets",
-    "Mentored [number] people into new roles",
+    "Led and grew a team",
+    "Built a business from scratch",
+    "Grew sales year after year",
+    "Opened a new branch or market",
+    "Turned around a struggling project",
+    "Trained and mentored junior staff",
+    "Won a major client or contract",
   ],
   titles: ["Manager", "Senior Manager", "Director", "Founder", "Consultant", "Officer", "Team Lead", "Analyst"],
 };

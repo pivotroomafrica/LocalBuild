@@ -164,8 +164,10 @@ const CHIP_PROMPTS: Record<ChipStep, string> = {
     "would recognise (e.g. 'Fixing a broken supply chain'). Concrete, not generic.",
   who: "Suggest 7 specific kinds of clients this person is best placed to help (e.g. 'First-time founders in retail').",
   highlights:
-    "Suggest 5 short example achievements, as models of the kind of line this person could write about themselves " +
-    "(e.g. 'Cut delivery times by a third across 12 branches'). No [brackets] or placeholders. They are examples only.",
+    "Suggest 7 short achievements this person could truthfully pick for their profile, given their role, years and " +
+    "the problems they solve (e.g. 'Grew a family business into 3 branches', 'Led a team through a merger'). " +
+    "The person taps the ones that are true, so keep them believable for this background: no invented exact " +
+    "figures, no [brackets] or placeholders.",
   titles: "Suggest 8 job titles this person likely held in previous roles on the way to their current one.",
 };
 
