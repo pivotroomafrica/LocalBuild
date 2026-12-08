@@ -16,6 +16,8 @@ import { temporaryPassword } from "./password";
 export type CreateManagerState = {
   error?: string;
   created?: { name: string; email: string; password: string };
+  /** The email already has an account: offer to switch manager access on. */
+  existing?: { id: string; name: string; email: string; isManager: boolean };
 };
 export type ManagerActionState = { error?: string; password?: string; done?: string };
 
@@ -50,8 +52,18 @@ export async function createManagerAction(_prev: CreateManagerState, formData: F
     app_metadata: { must_change_password: true },
   });
   if (error || !data.user) {
-    const taken = /already|registered|exists/i.test(error?.message ?? "");
-    return { error: taken ? "An account with this email already exists." : "The account couldn't be created. Please try again." };
+    if (/already|registered|exists/i.test(error?.message ?? "")) {
+      const found = await findUserByEmail(service, email);
+      if (found) {
+        const { data: profile } = await service.from("profiles").select("full_name, role").eq("id", found).maybeSingle();
+        if (profile?.role === "admin") return { error: "That email belongs to an admin, who can already do everything a manager can." };
+        return {
+          existing: { id: found, name: profile?.full_name ?? email, email, isManager: profile?.role === "manager" },
+        };
+      }
+      return { error: "An account with this email already exists." };
+    }
+    return { error: "The account couldn't be created. Please try again." };
   }
   const { error: roleError } = await service.from("profiles").update({ role: "manager" }).eq("id", data.user.id);
   if (roleError) {
@@ -60,6 +72,46 @@ export async function createManagerAction(_prev: CreateManagerState, formData: F
   }
   revalidatePath("/admin/managers");
   return { created: { name: names.full_name, email, password } };
+}
+
+/** The account id for an email (the auth admin API has no lookup by
+ * email, so this pages through users; fine at Pivotroom's size). */
+async function findUserByEmail(service: ReturnType<typeof createServiceRoleClient>, email: string): Promise<string | null> {
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await service.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return null;
+    const hit = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (hit) return hit.id;
+    if (data.users.length < 1000) return null;
+  }
+  return null;
+}
+
+export type AccessState = { error?: string; on?: boolean };
+
+/**
+ * The switch: gives an existing account (client or expert) account-manager
+ * access, or takes it away. They keep their own password and everything
+ * else on their account; experts they enrolled stay linked to them.
+ */
+export async function setManagerAccessAction(_prev: AccessState, formData: FormData): Promise<AccessState> {
+  if (!(await requireAdmin())) return { error: "Only admins can do this." };
+  const id = String(formData.get("id") ?? "");
+  const on = formData.get("on") === "1";
+  let service;
+  try {
+    service = createServiceRoleClient();
+  } catch {
+    return { error: "The server isn't fully set up (service key missing)." };
+  }
+  const { data: profile } = await service.from("profiles").select("role").eq("id", id).maybeSingle();
+  if (!profile) return { error: "That account wasn't found." };
+  if (profile.role === "admin") return { error: "Admins already have full access." };
+  const { error } = await service.from("profiles").update({ role: on ? "manager" : "customer" }).eq("id", id);
+  if (error) return { error: "That didn't work. Please try again." };
+  revalidatePath("/admin/managers");
+  revalidatePath(`/admin/people/${id}`);
+  return { on };
 }
 
 async function managerOrError(id: string) {

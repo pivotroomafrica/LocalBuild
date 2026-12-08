@@ -35,6 +35,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
 
   let fullName = user?.email ?? "";
   let isAdmin = false;
+  let isManager = false;
   let memberSince: string | null = null;
   let expert: {
     application_status: string;
@@ -55,6 +56,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
     ]);
     fullName = profile?.full_name || fullName;
     isAdmin = profile?.role === "admin";
+    isManager = profile?.role === "manager";
     memberSince = profile?.created_at ?? null;
     expert = expertProfile;
 
@@ -136,6 +138,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
         ]
       : []),
     ...(area !== "admin" && isAdmin ? [{ href: "/admin", label: "Admin", icon: "admin_panel_settings" }] : []),
+    ...(area !== "manager" && isManager ? [{ href: "/manager", label: "Account manager", icon: "supervisor_account" }] : []),
   ];
 
   const dark = area === "admin";

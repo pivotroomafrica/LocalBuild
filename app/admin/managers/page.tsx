@@ -62,7 +62,12 @@ export default async function AdminManagersPage() {
                     </td>
                     <td>{m.account_status === "active" ? "Active" : <span className="wlt-bounced">Paused</span>}</td>
                     <td>
-                      <ManagerRowActions id={m.id} active={m.account_status === "active"} />
+                      <div className="stack" style={{ gap: 8 }}>
+                        <ManagerRowActions id={m.id} active={m.account_status === "active"} />
+                        <a href={`/admin/people/${m.id}`} className="muted" style={{ fontSize: 13 }}>
+                          Manager access switch →
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 ))}

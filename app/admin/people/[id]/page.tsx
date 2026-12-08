@@ -8,6 +8,7 @@ import { BOOKING_STATUS_LABELS, type BookingStatus } from "@/types/booking";
 import { DeletePersonPanel } from "@/components/admin/DeletePersonPanel";
 import { getDeletionImpact } from "@/lib/admin/deletePerson";
 import { createServiceRoleClient } from "@/lib/supabase/service";
+import { ManagerAccessSwitch } from "@/components/admin/ManagerAccessSwitch";
 
 export default async function AdminPersonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -56,7 +57,8 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
           {person.full_name}
         </h1>
         <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-          {person.role === "admin" ? "Admin" : isExpert ? "Expert" : "Client"} · joined{" "}
+          {person.role === "admin" ? "Admin" : person.role === "manager" ? "Account manager" : isExpert ? "Expert" : "Client"}{" "}
+          · joined{" "}
           {new Date(person.created_at).toLocaleDateString()}
           {person.last_sign_in_at ? ` · last signed in ${new Date(person.last_sign_in_at).toLocaleString()}` : ""}
           {person.account_status !== "active" ? ` · account ${person.account_status}` : ""}
@@ -105,6 +107,17 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
           </dl>
         </section>
       </div>
+
+      {person.role !== "admin" ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--color-text)]">Account manager</h2>
+          <ManagerAccessSwitch
+            userId={person.user_id}
+            name={person.full_name ?? "this person"}
+            initialOn={person.role === "manager"}
+          />
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-[var(--color-text)]">Sessions</h2>

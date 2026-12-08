@@ -11,6 +11,7 @@ import {
 import { NameFields } from "@/components/auth/NameFields";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { TextField } from "@/components/ui/TextField";
+import { ManagerAccessSwitch } from "@/components/admin/ManagerAccessSwitch";
 
 /** The one-time password box: shown once, with a copy button. */
 function TempPassword({ email, password }: { email?: string; password: string }) {
@@ -45,6 +46,20 @@ export function CreateManagerForm() {
       <div className="stack" style={{ gap: 14 }}>
         <p style={{ margin: 0, fontWeight: 600 }}>{state.created.name} can now sign in with their email.</p>
         <TempPassword email={state.created.email} password={state.created.password} />
+        <button type="button" className="btn btn-line md" style={{ alignSelf: "flex-start" }} onClick={() => setFormKey((k) => k + 1)}>
+          Add another
+        </button>
+      </div>
+    );
+  }
+  if (state.existing) {
+    return (
+      <div className="stack" style={{ gap: 14 }}>
+        <p style={{ margin: 0 }}>
+          <strong>{state.existing.email}</strong> already has a Pivotroom account ({state.existing.name}). Turn on
+          account-manager access for it with the switch. They sign in with their own password, as now.
+        </p>
+        <ManagerAccessSwitch userId={state.existing.id} name={state.existing.name} initialOn={state.existing.isManager} />
         <button type="button" className="btn btn-line md" style={{ alignSelf: "flex-start" }} onClick={() => setFormKey((k) => k + 1)}>
           Add another
         </button>
