@@ -116,6 +116,9 @@ Deno.serve(async (req) => {
       console.error("send-sms: SMSEthiopia refused", response.status, detail);
       return hookError(502, `SMSEthiopia replied ${response.status}: ${detail}`);
     }
+    // SMSEthiopia's reply (never the code or key), so a text that was
+    // accepted but never arrived can be traced in the function logs.
+    console.log("send-sms: SMSEthiopia accepted", response.status, raw.slice(0, 300).split(apiKey).join("***").split(otp).join("******"));
     return new Response("{}", { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     console.error("send-sms: SMSEthiopia unreachable", String(error));
