@@ -8413,3 +8413,27 @@ a.hws-card:hover,
 .pr .managed-note .ms {
   color: var(--pr-gold, #b7860b);
 }
+
+/* Log in / Create account while already signed in (SignedInChoice). */
+.pr .signed-in-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pr .signed-in-choice .sic-lede {
+  margin: 0;
+  color: var(--pr-slate);
+  font-size: 14px;
+}
+.pr .signed-in-choice .sic-who {
+  margin: 0 0 8px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.pr .signed-in-choice form {
+  margin: 0;
+}
+.pr .signed-in-choice .sic-btn {
+  width: 100%;
+  justify-content: center;
+}

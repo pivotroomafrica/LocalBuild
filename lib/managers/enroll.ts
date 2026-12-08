@@ -8,7 +8,7 @@ import { readNames } from "@/lib/auth/names";
 import { validatePhone } from "@/lib/validation/profile";
 import { toEthiopianLocal } from "@/lib/sms/smsEthiopia";
 import type { Database } from "@/types/database";
-import { ACTING_COOKIE, RETURN_COOKIE } from "./cookies";
+import { ACTING_COOKIE, RETURN_COOKIE, actingValue, readActing } from "./cookies";
 
 /**
  * Assisted enrollment (075). An account manager adds an expert by phone:
@@ -149,7 +149,7 @@ export async function verifyExpertCodeAction(_prev: EnrollState, formData: FormD
   const jar = await cookies();
   const secure = process.env.NODE_ENV === "production";
   jar.set(RETURN_COOKIE, managerSession.refresh_token, { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: 60 * 60 * 12 });
-  jar.set(ACTING_COOKIE, (expertProfile?.full_name ?? "the expert").slice(0, 100), {
+  jar.set(ACTING_COOKIE, actingValue(expertId, expertProfile?.full_name ?? "the expert"), {
     httpOnly: true,
     secure,
     sameSite: "lax",
@@ -172,10 +172,17 @@ export async function verifyExpertCodeAction(_prev: EnrollState, formData: FormD
 export async function returnToManagerAction(): Promise<string> {
   const jar = await cookies();
   const refreshToken = jar.get(RETURN_COOKIE)?.value;
+  const acting = readActing(jar.get(ACTING_COOKIE)?.value);
   const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "local" });
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   jar.delete(RETURN_COOKIE);
   jar.delete(ACTING_COOKIE);
+  // Only the expert being filled in can switch back to the manager:
+  // anyone else signed in on this browser keeps their own account.
+  if (!user || !acting || acting.expertId !== user.id) return user ? "/" : "/auth/login";
+  await supabase.auth.signOut({ scope: "local" });
   if (refreshToken) {
     const { error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
     if (!error) return "/manager";

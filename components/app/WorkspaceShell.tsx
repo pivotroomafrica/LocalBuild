@@ -10,7 +10,7 @@ import { MobileMenu, MobileTabBar } from "@/components/site/MobileNav";
 import { initialsOf } from "@/components/site/format";
 import { WorkspaceSidebarNav, type SidebarItem } from "@/components/app/WorkspaceSidebarNav";
 import { cookies } from "next/headers";
-import { ACTING_COOKIE } from "@/lib/managers/cookies";
+import { ACTING_COOKIE, readActing } from "@/lib/managers/cookies";
 import { ReturnToManagerButton } from "@/components/manager/ReturnToManagerButton";
 
 export type WorkspaceArea = "client" | "expert" | "admin" | "manager";
@@ -143,7 +143,9 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
 
   const dark = area === "admin";
   // An account manager filling in an expert's profile (075).
-  const actingFor = (await cookies()).get(ACTING_COOKIE)?.value ?? null;
+  // Shown only while that expert's own account is the one signed in.
+  const acting = readActing((await cookies()).get(ACTING_COOKIE)?.value);
+  const actingFor = acting && user && acting.expertId === user.id ? acting.name : null;
   // Phones: a floating bar at the bottom with this area's sections (an
   // applicant, with one page, keeps the site's own bottom bar).
   const docked = items.length >= 3 || area === "manager";

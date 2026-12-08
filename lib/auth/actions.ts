@@ -2,7 +2,8 @@
 
 import { readNames } from "@/lib/auth/names";
 import { checkListedCity } from "@/lib/geo/cityCheck";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { ACTING_COOKIE, RETURN_COOKIE } from "@/lib/managers/cookies";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -124,7 +125,7 @@ export async function signInAction(
   }
 
   if (!data.user.email_confirmed_at) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     if (await findRecentBounce(email)) return { error: BOUNCED_SIGN_IN };
     return { error: "Please confirm your email first. Open the link we sent you, then sign in." };
   }
@@ -263,13 +264,24 @@ async function forgetThisDevice(supabase: Awaited<ReturnType<typeof createClient
   if (user) await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint).eq("user_id", user.id);
 }
 
+/** Signs this browser out: only this device ("local"; the default
+ * "global" also signed the account out on every other phone and
+ * computer), and drops any account-manager switch-back cookies so the
+ * next person to sign in here starts clean. */
+async function signOutHere(supabase: Awaited<ReturnType<typeof createClient>>) {
+  await supabase.auth.signOut({ scope: "local" });
+  const jar = await cookies();
+  jar.delete(RETURN_COOKIE);
+  jar.delete(ACTING_COOKIE);
+}
+
 /** Signs out and goes to the home page. The sign-out forms (data-signout,
  * see PwaRegister) send this device's push endpoint, so its notifications
  * stop with the account rather than reaching whoever uses it next. */
 export async function signOutAction(formData?: FormData) {
   const supabase = await createClient();
   await forgetThisDevice(supabase, formData);
-  await supabase.auth.signOut();
+  await signOutHere(supabase);
   revalidatePath("/", "layout");
   redirect("/");
 }
@@ -279,9 +291,10 @@ export async function signOutAction(formData?: FormData) {
 export async function switchAccountAction(formData: FormData) {
   const supabase = await createClient();
   await forgetThisDevice(supabase, formData);
-  await supabase.auth.signOut();
+  await signOutHere(supabase);
   const next = safeNext(formData.get("next"));
-  redirect(next ? `/auth/login?next=${encodeURIComponent(next)}` : "/auth/login");
+  const page = formData.get("page") === "signup" ? "/auth/signup" : "/auth/login";
+  redirect(next ? `${page}?next=${encodeURIComponent(next)}` : page);
 }
 
 export async function requestPasswordResetAction(

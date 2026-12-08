@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicOrigin } from "@/lib/utils/publicOrigin";
-import { homePathFor, safeNext } from "@/lib/auth/home";
 import { isAdminUser, isOpenDuringWaitlist, waitlistModeOn } from "@/lib/waitlist/gate";
+import { ACTING_COOKIE, RETURN_COOKIE, managerCookiesStale } from "@/lib/managers/cookies";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -15,7 +15,6 @@ const PROTECTED_PREFIXES = [
   "/auth/new-password",
   "/preview",
 ];
-const AUTH_PREFIXES = ["/auth/login", "/auth/signup"];
 const ADMIN_PREFIX = "/admin";
 
 /**
@@ -25,12 +24,26 @@ const ADMIN_PREFIX = "/admin";
  * app must not rely on client-only React state to decide access.
  */
 export async function updateSession(request: NextRequest) {
+  const { response, userId } = await guard(request);
+  // Account-manager switch-back cookies (075) belong to the expert being
+  // filled in. Signed out, or anyone else signed in: drop them, so a later
+  // sign-in on this browser can never be switched to the manager.
+  if (userId !== undefined && managerCookiesStale(request.cookies, userId)) {
+    response.cookies.delete(RETURN_COOKIE);
+    response.cookies.delete(ACTING_COOKIE);
+  }
+  return response;
+}
+
+/** userId: who is signed in (null: nobody); undefined when not checked. */
+async function guard(request: NextRequest): Promise<{ response: NextResponse; userId: string | null | undefined }> {
+  const done = (response: NextResponse, userId: string | null = null) => ({ response, userId });
   // The OAuth / email-link callback exchanges its one-time code itself. Don't
   // touch the session here: with a stale or partial session cookie the
   // client would tear the session down, and that also deletes the pending
   // PKCE code verifier the callback needs (sign-in then silently fails).
   if (request.nextUrl.pathname === "/auth/callback") {
-    return NextResponse.next({ request });
+    return { response: NextResponse.next({ request }), userId: undefined };
   }
 
   let supabaseResponse = NextResponse.next({ request });
@@ -86,21 +99,20 @@ export async function updateSession(request: NextRequest) {
     const rewrite = NextResponse.rewrite(new URL("/waitlist", request.url), { request });
     supabaseResponse.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
     rewrite.headers.set("x-robots-tag", "noindex");
-    return rewrite;
+    return done(rewrite, sessionUser?.id ?? null);
   }
   // With the waitlist off, its page goes back to the home page (admins can
   // still open it to preview).
   if (!waitlistOn && pathname === "/waitlist" && !(user && (await isAdminUser(supabase, user.id)))) {
-    return NextResponse.redirect(new URL("/", origin));
+    return done(NextResponse.redirect(new URL("/", origin)), sessionUser?.id ?? null);
   }
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
-  const isAuthPage = AUTH_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
 
   if (!user && isProtected) {
     const redirectUrl = new URL("/auth/login", origin);
     redirectUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(redirectUrl);
+    return done(NextResponse.redirect(redirectUrl), sessionUser?.id ?? null);
   }
 
   // Signed in with a temporary password (account managers, 075): choose
@@ -111,14 +123,14 @@ export async function updateSession(request: NextRequest) {
     !pathname.startsWith("/auth/new-password") &&
     !pathname.startsWith("/api/")
   ) {
-    return NextResponse.redirect(new URL("/auth/new-password", origin));
+    return done(NextResponse.redirect(new URL("/auth/new-password", origin)), sessionUser?.id ?? null);
   }
 
   // Account managers' area: managers (and admins) only.
   if (user && matchesPrefix(pathname, "/manager")) {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (!profile || (profile.role !== "manager" && profile.role !== "admin")) {
-      return NextResponse.redirect(new URL("/", origin));
+      return done(NextResponse.redirect(new URL("/", origin)), sessionUser?.id ?? null);
     }
   }
 
@@ -138,17 +150,14 @@ export async function updateSession(request: NextRequest) {
       .maybeSingle();
 
     if (!profile || profile.role !== "admin") {
-      return NextResponse.redirect(new URL("/", origin));
+      return done(NextResponse.redirect(new URL("/", origin)), sessionUser?.id ?? null);
     }
   }
 
-  if (user && isAuthPage) {
-    // Preserve an intended destination (e.g. /become-an-expert -> Apply
-    // sends an already-logged-in visitor here with ?next=/expert/application)
-    // instead of always bouncing to /dashboard/profile.
-    const next = safeNext(request.nextUrl.searchParams.get("next")) ?? (await homePathFor(supabase, user.id));
-    return NextResponse.redirect(new URL(next, origin));
-  }
+  // Signed in and opening Log in / Create account: no silent redirect into
+  // the account that's already signed in (it looked like the site picked
+  // the wrong account). The page itself says who is signed in and offers
+  // "Continue as ..." or "Use a different account" (SignedInChoice).
 
-  return supabaseResponse;
+  return done(supabaseResponse, sessionUser?.id ?? null);
 }

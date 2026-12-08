@@ -23,7 +23,10 @@ export function GoogleButton({ next, label = "Continue with Google" }: { next?: 
     if (next) callback.searchParams.set("next", next);
     const { error: oauthError } = await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callback.toString() },
+      // Always show Google's account chooser: without it Google signs in
+      // with whichever Google account this browser used last, which looks
+      // like Pivotroom picked the wrong account.
+      options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
     });
     // On success the browser is already leaving for Google.
     if (oauthError) {
