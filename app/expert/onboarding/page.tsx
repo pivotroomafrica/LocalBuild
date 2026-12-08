@@ -30,12 +30,7 @@ export default async function ExpertOnboardingPage() {
     supabase.from("profiles").select("full_name, country, city").eq("id", expertProfile.user_id).maybeSingle(),
   ]);
 
-  const initial = answersFrom(
-    expertProfile.onboarding_answers,
-    expertProfile,
-    data?.categoryIds ?? [],
-    (data?.sessionOfferings ?? []).map((row) => row.duration_minutes),
-  );
+  const initial = answersFrom(expertProfile.onboarding_answers, expertProfile, data?.categoryIds ?? []);
   // A plan saved earlier (here or on the Availability page) wins over the
   // working copy, so both screens always show the same thing.
   const [{ data: weekly }, { data: monthly }] = await Promise.all([

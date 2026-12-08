@@ -51,7 +51,7 @@ async function loadContext() {
 /** Never trust the browser's copy: re-read it through the same parser the
  * page uses, which clamps every field. */
 function clean(input: OnboardingAnswers, profile: ExpertProfile): OnboardingAnswers {
-  return answersFrom(input as unknown as Json, profile, [], []);
+  return answersFrom(input as unknown as Json, profile, []);
 }
 
 async function categoryNames(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {

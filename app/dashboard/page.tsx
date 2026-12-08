@@ -196,7 +196,7 @@ export default async function DashboardOverviewPage() {
                   {expert.startingPrice != null ? (
                     <span className="num" style={{ fontSize: 14, fontWeight: 500, color: "var(--pr-blue)" }}>
                       {formatEtb(expert.startingPrice)}
-                      {expert.startingDurationMinutes ? ` · ${expert.startingDurationMinutes} min` : ""}
+                      {" · 60 min"}
                     </span>
                   ) : null}
                 </span>

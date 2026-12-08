@@ -38,7 +38,7 @@ export function ExpertCard({ expert, showFormat = false }: { expert: PublicDirec
         {expert.startingPrice != null ? (
           <span className="price">
             {formatEtb(expert.startingPrice)}
-            {expert.startingDurationMinutes ? ` · ${expert.startingDurationMinutes} min session` : ""}
+            {" · 60 min"}
           </span>
         ) : null}
         <span className="role">{summaryLine(expert)}</span>

@@ -50,9 +50,10 @@ function deriveStage(snapshot: RailBookingSnapshot | null): Stage {
 }
 
 function formatStartingPrice(offerings: SessionOffering[]): string | null {
-  if (offerings.length === 0) return null;
-  const cheapest = offerings.reduce((min, o) => (o.price < min.price ? o : min), offerings[0]);
-  return `From ${cheapest.currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(cheapest.price)}`;
+  // Headline price is always the 60-minute session, as on the listings.
+  const hour = offerings.find((o) => o.durationMinutes === 60);
+  if (!hour) return null;
+  return `${hour.currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(hour.price)} · 60 min`;
 }
 
 function detectTimezone(): string | undefined {

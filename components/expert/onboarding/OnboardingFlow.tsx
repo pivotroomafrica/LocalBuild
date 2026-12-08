@@ -1188,7 +1188,7 @@ function Price({
           </li>
         ))}
       </ul>
-      <p className="ob-hint">Every length is priced from your 60-minute price. You can turn lengths off later from your dashboard.</p>
+      <p className="ob-hint">Every length is offered automatically, priced from your 60-minute price.</p>
     </>
   );
 }

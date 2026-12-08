@@ -189,7 +189,6 @@ export function answersFrom(
   saved: Json | null,
   profile: ExpertProfile,
   categoryIds: string[],
-  durations: number[],
 ): OnboardingAnswers {
   const raw = (saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {}) as Record<string, unknown>;
   const rawDrafts = (raw.drafts && typeof raw.drafts === "object" ? raw.drafts : {}) as Record<string, unknown>;
@@ -211,10 +210,6 @@ export function answersFrom(
   });
 
   const years = text(raw.years) || profile.years_experience_range || "";
-  const savedDurations = Array.isArray(raw.durations) ? raw.durations.map(Number) : [];
-  const durationList = (savedDurations.length ? savedDurations : durations).filter((d): d is SessionDuration =>
-    (SESSION_DURATIONS as readonly number[]).includes(d),
-  );
 
   return {
     version: 4,
@@ -234,9 +229,9 @@ export function answersFrom(
     drafts,
     approved: strings(raw.approved).filter((f): f is DraftField => (DRAFT_FIELDS as readonly string[]).includes(f)),
     price: text(raw.price, 12) || (profile.base_hourly_price != null ? String(profile.base_hourly_price) : ""),
-    // Onboarding no longer asks: every length is offered (they can be
-    // changed later from the dashboard).
-    durations: durationList.length ? durationList : [...SESSION_DURATIONS],
+    // Onboarding never asks: every length is offered, priced from the
+    // 60-minute price (older drafts that saved a subset get all of them).
+    durations: [...SESSION_DURATIONS],
     online: typeof raw.online === "boolean" ? raw.online : profile.online_enabled || !profile.in_person_enabled,
     inPerson: typeof raw.inPerson === "boolean" ? raw.inPerson : profile.in_person_enabled,
     // Formats already saved on the profile count as answered.

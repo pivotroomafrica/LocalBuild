@@ -118,8 +118,9 @@ export type PublicDirectoryCard = {
   currentCompany: string | null;
   photoUrl: string | null;
   categoryNames: string[];
+  /** The 60-minute session price, VAT included (what every listing shows). */
   startingPrice: number | null;
-  /** Length of the session the starting price is for. */
+  /** Always 60 (null when there is no price). */
   startingDurationMinutes: number | null;
   onlineEnabled: boolean;
   inPersonEnabled: boolean;
