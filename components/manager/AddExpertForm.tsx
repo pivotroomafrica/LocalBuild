@@ -14,7 +14,12 @@ import { Button } from "@/components/ui/Button";
  */
 export function AddExpertForm({ continuingPhone }: { continuingPhone?: string }) {
   const [sendState, send, sending] = useActionState<EnrollState, FormData>(sendExpertCodeAction, {});
-  const [verifyState, verify, verifying] = useActionState<EnrollState, FormData>(verifyExpertCodeAction, {});
+  // On success the browser loads the interview at once, in the same step.
+  const [verifyState, verify, verifying] = useActionState<EnrollState, FormData>(async (prev, formData) => {
+    const result = await verifyExpertCodeAction(prev, formData);
+    if (result.goTo) window.location.assign(result.goTo);
+    return result;
+  }, {});
   const [changing, setChanging] = useState(0);
   const [seen, setSeen] = useState(sendState);
   const [wait, setWait] = useState(0);
@@ -27,11 +32,6 @@ export function AddExpertForm({ continuingPhone }: { continuingPhone?: string })
     const timer = window.setTimeout(() => setWait((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [wait]);
-
-  // The browser is now signed in as the expert: load the interview in full.
-  useEffect(() => {
-    if (verifyState.goTo) window.location.assign(verifyState.goTo);
-  }, [verifyState.goTo]);
 
   const sentTo = sendState.sentTo && changing === 0 ? sendState.sentTo : null;
 

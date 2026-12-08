@@ -506,7 +506,10 @@ export async function verifyPhoneCodeAction(_prev: PhoneAuthState, formData: For
     .select("phone, country, city, terms_accepted_at")
     .eq("id", data.user.id)
     .maybeSingle();
-  revalidatePath("/", "layout");
+  // No revalidatePath here: refreshing the page now would swap the form
+  // for the signed-in view before the browser moves on (the waitlist page
+  // showed "You're on the list" instead of the expert steps). The full page
+  // load below shows everything fresh.
   if (profile && (!profile.phone || !profile.country || !profile.city || !profile.terms_accepted_at)) {
     return { goTo: next ? `/auth/complete-profile?next=${encodeURIComponent(next)}` : "/auth/complete-profile" };
   }

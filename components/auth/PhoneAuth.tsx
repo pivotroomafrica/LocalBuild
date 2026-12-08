@@ -15,7 +15,13 @@ import { TermsField } from "@/components/auth/TermsField";
  */
 export function PhoneAuth({ mode, next }: { mode: "login" | "signup"; next?: string }) {
   const [sendState, send, sending] = useActionState<PhoneAuthState, FormData>(sendPhoneCodeAction, {});
-  const [verifyState, verify, verifying] = useActionState<PhoneAuthState, FormData>(verifyPhoneCodeAction, {});
+  // On success the browser moves on at once, in the same step, so nothing
+  // re-drawing on the page can stop it.
+  const [verifyState, verify, verifying] = useActionState<PhoneAuthState, FormData>(async (prev, formData) => {
+    const result = await verifyPhoneCodeAction(prev, formData);
+    if (result.goTo) window.location.assign(result.goTo);
+    return result;
+  }, {});
   const [changing, setChanging] = useState(0);
   const [seenSend, setSeenSend] = useState(sendState);
   const [wait, setWait] = useState(0);
@@ -31,11 +37,6 @@ export function PhoneAuth({ mode, next }: { mode: "login" | "signup"; next?: str
     const timer = window.setTimeout(() => setWait((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [wait]);
-
-  // Signed in: a full page load, so the new session is certainly used.
-  useEffect(() => {
-    if (verifyState.goTo) window.location.assign(verifyState.goTo);
-  }, [verifyState.goTo]);
 
   const sentTo = sendState.sentTo && changing === 0 ? sendState.sentTo : null;
 

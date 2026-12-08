@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
@@ -164,7 +163,7 @@ export async function verifyExpertCodeAction(_prev: EnrollState, formData: FormD
     refresh_token: data.session.refresh_token,
   });
   if (switchError) return { error: "Couldn't open the expert's profile. Please try again.", sentTo: phone };
-  revalidatePath("/", "layout");
+  // No revalidatePath: the browser loads the interview in full next.
   return { goTo: "/expert/onboarding" };
 }
 
@@ -179,10 +178,7 @@ export async function returnToManagerAction(): Promise<string> {
   jar.delete(ACTING_COOKIE);
   if (refreshToken) {
     const { error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
-    if (!error) {
-      revalidatePath("/", "layout");
-      return "/manager";
-    }
+    if (!error) return "/manager";
   }
   return "/auth/login?next=/manager";
 }
