@@ -32,6 +32,11 @@ export function PhoneAuth({ mode, next }: { mode: "login" | "signup"; next?: str
     return () => window.clearTimeout(timer);
   }, [wait]);
 
+  // Signed in: a full page load, so the new session is certainly used.
+  useEffect(() => {
+    if (verifyState.goTo) window.location.assign(verifyState.goTo);
+  }, [verifyState.goTo]);
+
   const sentTo = sendState.sentTo && changing === 0 ? sendState.sentTo : null;
 
   if (sentTo) {
@@ -56,7 +61,7 @@ export function PhoneAuth({ mode, next }: { mode: "login" | "signup"; next?: str
             autoFocus
             required
           />
-          <Button type="submit" isLoading={verifying} loadingText="Checking…">
+          <Button type="submit" isLoading={verifying || Boolean(verifyState.goTo)} loadingText="Checking…">
             Continue
           </Button>
         </form>

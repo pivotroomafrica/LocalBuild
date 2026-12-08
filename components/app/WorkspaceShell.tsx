@@ -11,7 +11,7 @@ import { initialsOf } from "@/components/site/format";
 import { WorkspaceSidebarNav, type SidebarItem } from "@/components/app/WorkspaceSidebarNav";
 import { cookies } from "next/headers";
 import { ACTING_COOKIE } from "@/lib/managers/cookies";
-import { returnToManagerAction } from "@/lib/managers/enroll";
+import { ReturnToManagerButton } from "@/components/manager/ReturnToManagerButton";
 
 export type WorkspaceArea = "client" | "expert" | "admin" | "manager";
 
@@ -216,11 +216,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
                   You&apos;re filling in <strong>{actingFor}</strong>&apos;s profile for them.
                 </span>
               </span>
-              <form action={returnToManagerAction}>
-                <button type="submit" className="btn btn-ink md">
-                  Back to my account
-                </button>
-              </form>
+              <ReturnToManagerButton />
             </div>
           ) : null}
           {children}

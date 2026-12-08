@@ -28,6 +28,11 @@ export function AddExpertForm({ continuingPhone }: { continuingPhone?: string })
     return () => window.clearTimeout(timer);
   }, [wait]);
 
+  // The browser is now signed in as the expert: load the interview in full.
+  useEffect(() => {
+    if (verifyState.goTo) window.location.assign(verifyState.goTo);
+  }, [verifyState.goTo]);
+
   const sentTo = sendState.sentTo && changing === 0 ? sendState.sentTo : null;
 
   if (sentTo) {
@@ -55,7 +60,7 @@ export function AddExpertForm({ continuingPhone }: { continuingPhone?: string })
             autoFocus
             required
           />
-          <Button type="submit" isLoading={verifying} loadingText="Checking…">
+          <Button type="submit" isLoading={verifying || Boolean(verifyState.goTo)} loadingText="Checking…">
             Start the interview
           </Button>
         </form>

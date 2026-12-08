@@ -432,6 +432,10 @@ export type PhoneAuthState = {
   error?: string;
   /** The code was sent to this number; the form now asks for it. */
   sentTo?: string;
+  /** Signed in: the browser loads this page in full, so the new session
+   * cookie is certainly sent (a server-side redirect could render the next
+   * page before the browser had it, which showed the sign-in page). */
+  goTo?: string;
 };
 
 /** Plain-language versions of Supabase's phone sign-in errors. */
@@ -504,7 +508,7 @@ export async function verifyPhoneCodeAction(_prev: PhoneAuthState, formData: For
     .maybeSingle();
   revalidatePath("/", "layout");
   if (profile && (!profile.phone || !profile.country || !profile.city || !profile.terms_accepted_at)) {
-    redirect(next ? `/auth/complete-profile?next=${encodeURIComponent(next)}` : "/auth/complete-profile");
+    return { goTo: next ? `/auth/complete-profile?next=${encodeURIComponent(next)}` : "/auth/complete-profile" };
   }
-  redirect(next ?? (await homePathFor(supabase, data.user.id)));
+  return { goTo: next ?? (await homePathFor(supabase, data.user.id)) };
 }

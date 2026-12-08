@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient as createStatelessClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +30,8 @@ export type EnrollState = {
   sentTo?: string;
   firstName?: string;
   lastName?: string;
+  /** The session was switched: the browser loads this page in full. */
+  goTo?: string;
 };
 
 /** A client that never touches this browser's cookies (the code is
@@ -164,11 +165,12 @@ export async function verifyExpertCodeAction(_prev: EnrollState, formData: FormD
   });
   if (switchError) return { error: "Couldn't open the expert's profile. Please try again.", sentTo: phone };
   revalidatePath("/", "layout");
-  redirect("/expert/onboarding");
+  return { goTo: "/expert/onboarding" };
 }
 
-/** Leaves the expert's account and signs the manager back in. */
-export async function returnToManagerAction() {
+/** Leaves the expert's account and signs the manager back in. Returns
+ * the page to load in full (see ReturnToManagerButton). */
+export async function returnToManagerAction(): Promise<string> {
   const jar = await cookies();
   const refreshToken = jar.get(RETURN_COOKIE)?.value;
   const supabase = await createClient();
@@ -179,8 +181,8 @@ export async function returnToManagerAction() {
     const { error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
     if (!error) {
       revalidatePath("/", "layout");
-      redirect("/manager");
+      return "/manager";
     }
   }
-  redirect("/auth/login?next=/manager");
+  return "/auth/login?next=/manager";
 }
