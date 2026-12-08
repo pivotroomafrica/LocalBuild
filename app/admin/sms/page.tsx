@@ -10,7 +10,7 @@ export default async function AdminSmsPage() {
   const hookSecret = Boolean(process.env.SEND_SMS_HOOK_SECRET);
   const { phone } = await getOAuthProviders();
   const rows: [string, boolean][] = [
-    ["SMS Ethiopia account details saved in cPanel", configured],
+    ["SMSEthiopia API key saved in cPanel", configured],
     ["Supabase hook secret saved in cPanel", hookSecret],
     ["Phone sign-in switched on in Supabase", phone],
   ];
@@ -20,7 +20,7 @@ export default async function AdminSmsPage() {
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="ws-h1">Text messages</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Phone sign-in codes are sent through SMS Ethiopia.
+          Phone sign-in codes are sent through SMSEthiopia. On its free test package, only numbers verified in the SMSEthiopia dashboard receive texts.
         </p>
       </div>
       <section className="panel stack" style={{ gap: 10 }}>

@@ -12,7 +12,7 @@ export async function sendTestSmsAction(_prev: TestSmsState, formData: FormData)
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (isAdmin !== true) return { error: "Only admins can send test messages." };
   if (!isSmsConfigured()) {
-    return { error: "SMS Ethiopia isn't set up yet: add SMSETHIOPIA_URL, SMSETHIOPIA_USERNAME and SMSETHIOPIA_PASSWORD in cPanel." };
+    return { error: "SMSEthiopia isn't set up yet: add SMSETHIOPIA_API_KEY in cPanel (Setup Node.js App), then restart." };
   }
   const phone = validatePhone(String(formData.get("phone") ?? ""));
   if (!phone.valid || !phone.value) return { error: "Enter a valid phone number." };
