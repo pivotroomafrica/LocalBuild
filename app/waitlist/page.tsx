@@ -264,14 +264,22 @@ export default async function WaitlistPage() {
                 task_alt
               </span>
               <h3 className="wl-done-title">
-                You&apos;re on the list{clientName ? `, ${clientName}` : ""}
+                You&apos;re signed in{clientName ? `, ${clientName}` : ""}
               </h3>
               <p className="wl-done-text">
-                Your account is ready. We&apos;ll email you the moment Pivotroom
-                opens, then you just log in and book. Are you an expert too?{" "}
-                <Link href="/expert/onboarding">Build your expert profile</Link>
-                .
+                You&apos;re on the waitlist. We&apos;ll let you know the moment
+                Pivotroom opens, then you just sign in and book.
               </p>
+              <Link
+                href="/expert/onboarding"
+                className="btn btn-line lg"
+                style={{ marginTop: 16 }}
+              >
+                I&apos;m an expert: build my profile
+                <span className="ms" aria-hidden="true">
+                  arrow_forward
+                </span>
+              </Link>
             </div>
           ) : (
             <div className="wl-done wl-hero-done">
