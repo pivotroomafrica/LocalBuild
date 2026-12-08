@@ -2266,3 +2266,11 @@ html:has(.wl) {
   height: 48px;
   font-size: 24px;
 }
+
+/* First screen: how to join (Google, phone, email). */
+.pr .wl-choose-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}

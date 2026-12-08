@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckEmailHelp } from "@/components/auth/CheckEmailHelp";
+import { AuthMethods, BackToMethods, type AuthMethod } from "@/components/auth/AuthMethods";
+import { PhoneAuth } from "@/components/auth/PhoneAuth";
 import { suggestEmail } from "@/lib/auth/emailTypos";
 import { signUpForWaitlistAction, type WaitlistAccountState } from "@/lib/auth/actions";
 import { NameFields } from "@/components/auth/NameFields";
@@ -28,7 +30,10 @@ function remember(who: Who | null) {
  * (signUpForWaitlistAction), so on launch day people just log in. The page
  * opens the expert form from elsewhere with a #join-expert link.
  */
-export function WaitlistJoin() {
+/** Which "Continue with ..." options are switched on in Supabase. */
+export type JoinMethods = { linkedin: boolean; phone: boolean };
+
+export function WaitlistJoin({ methods }: { methods?: JoinMethods }) {
   const [who, setWho] = useState<Who | null>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -109,6 +114,7 @@ export function WaitlistJoin() {
           <JoinForm
             key={who}
             who={who}
+            methods={methods}
             onClose={() => {
               remember(null);
               setWho(null);
@@ -198,11 +204,21 @@ function stepsFor(who: Who): Step[] {
  * and coming back later picks up where they left off. Without onClose it
  * is shown on its own (expert page).
  */
-export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
+export function JoinForm({
+  who,
+  onClose,
+  methods = { linkedin: false, phone: false },
+}: {
+  who: Who;
+  onClose?: () => void;
+  methods?: JoinMethods;
+}) {
   // Read after hydration only (the server can't see this device's storage).
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [done, setDone] = useState<Done | null | undefined>(undefined);
   const [restart, setRestart] = useState<{ step: number; n: number } | null>(null);
+  /** How they join: Google/LinkedIn leave the page; phone and email stay. */
+  const [method, setMethod] = useState<AuthMethod | null | undefined>(undefined);
 
   if (!ready) return <div className="wl-more wl-steps-skeleton" aria-hidden="true" />;
 
@@ -243,11 +259,49 @@ export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
     );
   }
 
+  // Clients come back to the waitlist page (it shows "You're on the list");
+  // experts go straight into the interview.
+  const next = who === "expert" ? "/expert/onboarding" : "/waitlist";
+  // Someone already filling in the email form carries on there.
+  const chosen = method === undefined ? (restart || readStored<Draft>(DRAFT_KEY(who)) ? "email" : null) : method;
+
+  if (chosen === null) {
+    return (
+      <div className="wl-more wl-steps">
+        <div className="wl-choose-head">
+          <h3 className="wl-step-title">{who === "expert" ? "Join as an expert" : "Join the waitlist"}</h3>
+          {onClose ? (
+            <button type="button" className="wl-icon-btn" onClick={onClose} aria-label="Close">
+              <span className="ms" aria-hidden="true">
+                close
+              </span>
+            </button>
+          ) : null}
+        </div>
+        <AuthMethods next={next} linkedin={methods.linkedin} phone={methods.phone} verb="Continue" onPick={setMethod} />
+        <p className="wl-steps-foot">
+          Have an account? <a href={who === "expert" ? "/auth/login?next=/expert/onboarding" : "/auth/login"}>Log in</a>
+        </p>
+      </div>
+    );
+  }
+
+  if (chosen === "phone") {
+    return (
+      <div className="wl-more wl-steps">
+        <BackToMethods onBack={() => setMethod(null)} />
+        <h3 className="wl-step-title">{who === "expert" ? "Join as an expert" : "Join the waitlist"}</h3>
+        <PhoneAuth mode="signup" next={next} />
+      </div>
+    );
+  }
+
   return (
     <StepForm
       key={restart?.n ?? 0}
       who={who}
       onClose={onClose}
+      onBackToMethods={() => setMethod(null)}
       startAt={restart?.step}
       onDone={(value) => {
         writeStored(DONE_KEY(who), value);
@@ -260,11 +314,14 @@ export function JoinForm({ who, onClose }: { who: Who; onClose?: () => void }) {
 function StepForm({
   who,
   onClose,
+  onBackToMethods,
   startAt,
   onDone,
 }: {
   who: Who;
   onClose?: () => void;
+  /** Back from the first step to "Continue with Google / phone / email". */
+  onBackToMethods?: () => void;
   startAt?: number;
   onDone: (done: Done) => void;
 }) {
@@ -410,10 +467,10 @@ function StepForm({
         <button
           type="button"
           className="wl-icon-btn"
-          onClick={goBack}
-          aria-label="Back"
-          style={{ visibility: step > 0 ? "visible" : "hidden" }}
-          tabIndex={step > 0 ? 0 : -1}
+          onClick={step > 0 ? goBack : onBackToMethods}
+          aria-label={step > 0 ? "Back" : "Other ways to join"}
+          style={{ visibility: step > 0 || onBackToMethods ? "visible" : "hidden" }}
+          tabIndex={step > 0 || onBackToMethods ? 0 : -1}
         >
           <span className="ms" aria-hidden="true">
             arrow_back

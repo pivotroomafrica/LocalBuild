@@ -3,6 +3,7 @@ import { ThemeSwitch, ThemeToggle } from "@/components/theme/ThemeSwitch";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getOAuthProviders } from "@/lib/auth/providers";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { signOutAction } from "@/lib/auth/actions";
 import {
@@ -148,9 +149,12 @@ const FAQS = [
  */
 export default async function WaitlistExpertsPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+    },
+    providers,
+  ] = await Promise.all([supabase.auth.getUser(), getOAuthProviders()]);
 
   let next: { href: string; label: string; note: string } | null = null;
   if (user) {
@@ -294,7 +298,7 @@ export default async function WaitlistExpertsPage() {
                 </Link>
               </div>
             ) : (
-              <JoinForm who="expert" />
+              <JoinForm who="expert" methods={providers} />
             )}
           </div>
         </section>

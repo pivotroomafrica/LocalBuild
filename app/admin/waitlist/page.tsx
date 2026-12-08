@@ -103,8 +103,8 @@ export default async function AdminWaitlistPage({ searchParams }: { searchParams
                   <tr key={row.id}>
                     <td style={{ fontWeight: 600 }}>{row.full_name}</td>
                     <td>
-                      <a href={`mailto:${row.email}`}>{row.email}</a>
-                      {bouncedEmails.has(row.email.toLowerCase()) ? (
+                      {row.email ? <a href={`mailto:${row.email}`}>{row.email}</a> : <span className="muted">No email (phone)</span>}
+                      {row.email && bouncedEmails.has(row.email.toLowerCase()) ? (
                         <span className="wlt-bounced" title="Emails to this address bounced">
                           Bounced
                         </span>

@@ -7,6 +7,7 @@ import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getDirectoryForRequest } from "@/lib/public/cached";
+import { getOAuthProviders } from "@/lib/auth/providers";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { signOutAction } from "@/lib/auth/actions";
 import {
@@ -143,7 +144,8 @@ export default async function WaitlistPage() {
       data: { user },
     },
     experts,
-  ] = await Promise.all([supabase.auth.getUser(), getDirectoryForRequest()]);
+    providers,
+  ] = await Promise.all([supabase.auth.getUser(), getDirectoryForRequest(), getOAuthProviders()]);
 
   // Real faces of published experts only; the strip is hidden without them.
   const faces = experts.filter((expert) => expert.photoUrl).slice(0, 5);
@@ -169,10 +171,11 @@ export default async function WaitlistPage() {
         .eq("id", user.id)
         .maybeSingle();
       clientName = me?.first_name || me?.full_name?.split(" ")[0] || "";
-      if (user.email && me?.full_name) {
+      // People who joined with a phone number have no email (076).
+      if ((user.email || me?.phone) && me?.full_name) {
         await supabase.rpc("join_waitlist", {
           p_full_name: me.full_name,
-          p_email: user.email,
+          p_email: user.email ?? "",
           p_phone: me.phone ?? "",
           p_country: me.country ?? "",
           p_city: me.city ?? "",
@@ -215,7 +218,7 @@ export default async function WaitlistPage() {
         {user ? (
           <form data-signout action={signOutAction} className="wl-account">
             <ThemeToggle className="wl-theme-toggle" />
-            <span className="wl-who">{user.email}</span>
+            <span className="wl-who">{user.email || user.phone}</span>
             <button type="submit" className="btn btn-line wl-top-btn">
               Sign out
             </button>
@@ -254,7 +257,7 @@ export default async function WaitlistPage() {
           </p>
 
           {!user ? (
-            <WaitlistJoin />
+            <WaitlistJoin methods={providers} />
           ) : clientName !== null ? (
             <div className="wl-done wl-hero-done">
               <span className="wl-done-icon ms" aria-hidden="true">
