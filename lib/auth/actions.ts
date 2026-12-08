@@ -510,7 +510,14 @@ export async function verifyPhoneCodeAction(_prev: PhoneAuthState, formData: For
   // for the signed-in view before the browser moves on (the waitlist page
   // showed "You're on the list" instead of the expert steps). The full page
   // load below shows everything fresh.
-  if (profile && (!profile.phone || !profile.country || !profile.city || !profile.terms_accepted_at)) {
+  // Experts go straight into the interview: it asks for their country and
+  // city itself, and phone sign-ups already have their phone and Terms.
+  const toExpertInterview = next != null && (next === "/expert" || next.startsWith("/expert/"));
+  if (
+    profile &&
+    !(toExpertInterview && profile.phone && profile.terms_accepted_at) &&
+    (!profile.phone || !profile.country || !profile.city || !profile.terms_accepted_at)
+  ) {
     return { goTo: next ? `/auth/complete-profile?next=${encodeURIComponent(next)}` : "/auth/complete-profile" };
   }
   return { goTo: next ?? (await homePathFor(supabase, data.user.id)) };
