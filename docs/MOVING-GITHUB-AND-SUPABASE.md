@@ -26,7 +26,11 @@ the dashboard it belongs to, never pasted into chat.
 
 ## 1. GitHub
 
-- [ ] **Bring the work branch, not just `main`.** All work since phase 1
+- [x] **Done 2026-12-09:** the full branch (209 commits, up to `cd33bd9`)
+  was pushed to the new private repo **`tihitina1621/pivotroom`**, where it
+  is the default branch. The old repo `pivotroomafrica/LocalBuild` refuses
+  pushes from the new GitHub account.
+- [x] **Bring the work branch, not just `main`.** All work since phase 1
   is on `claude/pivotroom-phase-1-foundation-qyj4r6`: 206 commits that
   are NOT on `main` (as of 2026-12-09). A copy of `main` alone would lose
   all of it. Either merge it into `main` first, or push this branch to the
@@ -34,8 +38,11 @@ the dashboard it belongs to, never pasted into chat.
 - [ ] Other branches on the old repo: `pc-google-work` and
   `claude/intelligent-gates-me52c5`. Ask whether they're still needed.
 - [ ] Never commit `.env.local`. Only `.env.example` (names, no values) is in git.
-- [ ] Give the Claude GitHub app access to the new repo (claude.ai settings),
-  so sessions can push to it.
+- [x] Give the Claude GitHub app access to the new repo (done: installed on
+  `tihitina1621`; private repos need it to be listed under the app's
+  Repository access at github.com/apps/claude).
+- [ ] Optional: rename the branch to `main` in the new repo (GitHub → Settings
+  → Branches) so it's simpler; nothing in the code depends on the name.
 
 ## 2. Supabase: the database
 
