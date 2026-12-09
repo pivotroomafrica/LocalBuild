@@ -335,6 +335,8 @@ function StepForm({
   const resumed = startAt === undefined && (draft?.step ?? 0) > 1;
   const [step, setStep] = useState(() => Math.min(startAt ?? (resumed ? 1 : (draft?.step ?? 0)), last));
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  /** Furthest step reached, so the forward arrow can return to it. */
+  const [furthest, setFurthest] = useState(() => Math.min(Math.max(step, draft?.step ?? 0), last));
   const [summary, setSummary] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const stepRef = useRef(step);
@@ -358,6 +360,7 @@ function StepForm({
     setDir(next < stepRef.current ? "back" : "fwd");
     stepRef.current = next;
     setStep(next);
+    setFurthest((reached) => Math.max(reached, next));
     if (next === last) setSummary(collect());
     save(next);
     if (push) {
@@ -434,6 +437,19 @@ function StepForm({
     }
   }
 
+  /** Forward one step, back towards the furthest step reached. The step
+   * being left must still be filled in properly. */
+  function goForward() {
+    const bad = firstInvalid(step);
+    if (bad) {
+      if (bad.index !== step) show(bad.index, true);
+      requestAnimationFrame(() => (bad.field as HTMLInputElement).reportValidity());
+      return;
+    }
+    show(Math.min(step + 1, last), true);
+  }
+  const canGoForward = step < Math.min(furthest, last);
+
   const current = steps[step];
   const typo = summary.email ? suggestEmail(summary.email) : null;
   const place = [summary.city, summary.country].filter(Boolean).join(", ");
@@ -476,6 +492,19 @@ function StepForm({
             arrow_back
           </span>
         </button>
+        {furthest > 0 ? (
+          <button
+            type="button"
+            className="wl-icon-btn wl-fwd"
+            onClick={goForward}
+            disabled={!canGoForward}
+            aria-label="Forward"
+          >
+            <span className="ms" aria-hidden="true">
+              arrow_forward
+            </span>
+          </button>
+        ) : null}
       <ol className="wl-track" aria-label={`Step ${step + 1} of ${steps.length}: ${current.label}`}>
         {steps.map((item, index) => (
           <li key={item.key} className={index < step ? "done" : index === step ? "on" : undefined}>

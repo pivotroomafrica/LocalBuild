@@ -11,11 +11,11 @@ type Path = { label: string; steps: string[]; foot: string };
  * short way, fast.
  */
 export function CompareSequence({ slow, fast }: { slow: Path; fast: Path }) {
-  const { wrap, enabled, shown } = useScrollSteps(2);
+  const { wrap, enabled, shown, done } = useScrollSteps(2);
   const cls = (base: string, index: number) => `${base}${shown[index] ? " is-on" : ""}`;
 
   return (
-    <div ref={wrap} className={enabled ? "wl-seq wl-seq-compare seq-on" : "wl-seq wl-seq-compare"} style={seqStyle(2)}>
+    <div ref={wrap} className={`wl-seq wl-seq-compare${enabled ? " seq-on" : ""}${done ? " seq-done" : ""}`} style={seqStyle(2)}>
       <div className="wl-seq-pin">
         <div className="wl-compare">
           <div className={cls("wl-path wl-path-slow", 0)} data-index={0}>

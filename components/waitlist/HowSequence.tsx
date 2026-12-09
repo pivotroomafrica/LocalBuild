@@ -17,7 +17,7 @@ const EXAMPLE_PROBLEM =
  * The demos are illustrations (no real person is shown).
  */
 export function HowSequence({ steps }: { steps: HowStep[] }) {
-  const { wrap, enabled, shown } = useScrollSteps(steps.length);
+  const { wrap, enabled, shown, done: played } = useScrollSteps(steps.length);
   const words = EXAMPLE_PROBLEM.split(" ");
   const [typed, setTyped] = useState(0);
 
@@ -39,7 +39,11 @@ export function HowSequence({ steps }: { steps: HowStep[] }) {
   const done = visible >= words.length;
 
   return (
-    <div ref={wrap} className={enabled ? "wl-seq wl-seq-how seq-on" : "wl-seq wl-seq-how"} style={seqStyle(steps.length)}>
+    <div
+      ref={wrap}
+      className={`wl-seq wl-seq-how${enabled ? " seq-on" : ""}${played ? " seq-done" : ""}`}
+      style={seqStyle(steps.length)}
+    >
       <div className="wl-seq-pin">
         <div className="wl-grid3 wl-steps wl-how">
           {steps.map((step, index) => (

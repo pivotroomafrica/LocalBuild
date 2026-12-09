@@ -1310,6 +1310,14 @@ html:has(.wl) {
     position: sticky;
     top: max(88px, calc(50vh - 250px));
   }
+  /* Played and scrolled past: back to normal height, so scrolling up
+   * doesn't pass through the pin again (useScrollSteps). */
+  .pr .wl-seq.seq-on.seq-done {
+    height: auto;
+  }
+  .pr .wl-seq.seq-on.seq-done .wl-seq-pin {
+    position: static;
+  }
   .pr .wl-seq.seq-on .wl-seq-dots {
     display: flex;
     justify-content: center;
@@ -2273,4 +2281,17 @@ html:has(.wl) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+/* Forward arrow: sits right next to the back arrow. */
+.pr .wl-steps-top .wl-fwd {
+  margin-inline-start: -8px;
+}
+.pr .wl-steps-top .wl-fwd:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pr .wl-steps-top .wl-fwd:disabled:hover {
+  background: none;
+  color: var(--pr-slate);
 }

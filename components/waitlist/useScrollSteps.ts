@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Plays `count` steps one after another as the visitor scrolls.
@@ -8,11 +8,20 @@ import { useEffect, useRef, useState } from "react";
  * through it turns the steps on in turn. Phones: each element marked
  * data-index turns on as it comes into view. A step that has played stays
  * on. With reduced motion, or before the script runs, nothing is hidden.
+ *
+ * Once every step has played and the pin has let go, the pinned block
+ * drops its extra height (`done`), so scrolling back up
+ * passes it at normal speed instead of making the visitor scroll through
+ * the pin again. The page position is corrected in the same frame, so
+ * nothing on screen moves.
  */
 export function useScrollSteps(count: number) {
   const wrap = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [shown, setShown] = useState<boolean[]>(() => Array.from({ length: count }, () => false));
+  const [done, setDone] = useState(false);
+  /** Block height just before it collapses, to correct the scroll by. */
+  const heightBefore = useRef<number | null>(null);
 
   useEffect(() => {
     const el = wrap.current;
@@ -32,6 +41,17 @@ export function useScrollSteps(count: number) {
         const next = prev.map((v, i) => v || i < on);
         return next.every((v, i) => v === prev[i]) ? prev : next;
       });
+      // All played and the pin has let go (the block's end has reached the
+      // pinned content's end): collapse it. Collapsing moves the pinned
+      // content from the bottom of the block to the top, by exactly the
+      // height removed, and the scroll correction below cancels that out.
+      const pin = el.querySelector<HTMLElement>(".wl-seq-pin");
+      const released = pin ? rect.bottom <= pin.getBoundingClientRect().bottom + 1 : rect.bottom <= 0;
+      if (on >= count && released && heightBefore.current === null) {
+        heightBefore.current = el.offsetHeight;
+        window.removeEventListener("scroll", onScroll);
+        setDone(true);
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(fromScroll);
@@ -42,6 +62,7 @@ export function useScrollSteps(count: number) {
       window.removeEventListener("scroll", onScroll);
       observer?.disconnect();
       if (wide.matches) {
+        if (heightBefore.current !== null) return; // already played and collapsed
         window.addEventListener("scroll", onScroll, { passive: true });
         fromScroll();
       } else {
@@ -69,7 +90,17 @@ export function useScrollSteps(count: number) {
     };
   }, [count]);
 
-  return { wrap, enabled, shown };
+  // Before paint: the block is shorter now, so move the page up by the
+  // same amount and everything stays exactly where it was on screen.
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    const before = heightBefore.current;
+    if (!done || !el || before === null) return;
+    const removed = before - el.offsetHeight;
+    if (removed > 0) window.scrollTo({ top: window.scrollY - removed, behavior: "instant" });
+  }, [done]);
+
+  return { wrap, enabled, shown, done };
 }
 
 /** The progress dots under a pinned sequence (wide screens only). */

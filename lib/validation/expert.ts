@@ -118,10 +118,23 @@ export function validateDurations(input: number[]): FieldResult<SessionDuration[
   return ok(uniqueDurations as SessionDuration[]);
 }
 
+/** Lowest price an expert can set for 60 minutes, in ETB (before VAT). */
+export const MIN_EXPERT_PRICE = 1000;
+
+/** The message shown when a price is below MIN_EXPERT_PRICE. */
+export function belowMinimumMessage(value: number): string {
+  return (
+    `This didn't go through because you entered ${value.toLocaleString("en-US")} ETB, which is less than ` +
+    `${MIN_EXPERT_PRICE.toLocaleString("en-US")} ETB. The lowest price for 60 minutes is ` +
+    `${MIN_EXPERT_PRICE.toLocaleString("en-US")} ETB.`
+  );
+}
+
 export function validateBasePrice(input: string): FieldResult<number> {
   const value = Number(input);
   if (!input.trim() || Number.isNaN(value)) return err("Enter a valid price.");
   if (value <= 0) return err("Price must be greater than 0.");
+  if (value < MIN_EXPERT_PRICE) return err(belowMinimumMessage(value));
   if (value > 10_000_000) return err("Enter a realistic price.");
   // numeric(12,2): at most 2 decimal places.
   if (Math.round(value * 100) !== value * 100) {

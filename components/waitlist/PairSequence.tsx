@@ -12,10 +12,14 @@ export type Pair = { icon: string; problem: string; problemText: string; fix: st
  * Without JavaScript, or with reduced motion, all cards simply show.
  */
 export function PairSequence({ pairs }: { pairs: Pair[] }) {
-  const { wrap, enabled, shown } = useScrollSteps(pairs.length);
+  const { wrap, enabled, shown, done } = useScrollSteps(pairs.length);
 
   return (
-    <div ref={wrap} className={enabled ? "wl-seq seq-on" : "wl-seq"} style={seqStyle(pairs.length)}>
+    <div
+      ref={wrap}
+      className={`wl-seq${enabled ? " seq-on" : ""}${done ? " seq-done" : ""}`}
+      style={seqStyle(pairs.length)}
+    >
       <div className="wl-seq-pin">
         <div className="wl-grid3 wl-pairs">
           {pairs.map((item, index) => (

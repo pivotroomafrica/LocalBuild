@@ -1103,3 +1103,8 @@
   color: var(--color-danger, #d92d20);
   font-size: 14px;
 }
+
+/* Back and forward arrows sit together as a pair. */
+.pr .ob-top .ob-icon-btn + .ob-icon-btn {
+  margin-inline-start: -12px;
+}

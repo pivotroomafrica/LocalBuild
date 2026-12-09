@@ -39,6 +39,7 @@ import {
   MAX_EXPERT_CATEGORIES,
   SESSION_DURATIONS,
 } from "@/types/expert";
+import { MIN_EXPERT_PRICE, belowMinimumMessage } from "@/lib/validation/expert";
 
 type CardId =
   | "welcome"
@@ -365,8 +366,15 @@ export function OnboardingFlow({
     return { country: country.trim(), city: city.trim() };
   }
 
-  async function next() {
+  /** Continue: on to the next step that still needs an answer. The
+   * forward arrow (oneStep) goes to the very next step instead, so an
+   * expert reviewing earlier answers can walk forward one at a time. */
+  async function next(oneStep = false) {
     if (!canContinue() || saving) return;
+    if (def.id === "price" && Number(answersRef.current.price) < MIN_EXPERT_PRICE) {
+      setError(belowMinimumMessage(Number(answersRef.current.price)));
+      return;
+    }
     if (def.id === "location") set(readLocation());
     if (def.id === "drafts") set({ approved: [...DRAFT_FIELDS] });
     if (def.id === "highlights") set({ highlights: answersRef.current.highlights.map((h) => h.trim()).filter(Boolean) });
@@ -374,7 +382,7 @@ export function OnboardingFlow({
     // answered on an earlier visit are skipped, up to the furthest card
     // reached. So with 3 unanswered but 4 and 5 done, 3 leads on to 6.
     // "Pick up where I left off" (welcome) starts at the first gap.
-    const nextIndex = nextOpenCard(card);
+    const nextIndex = oneStep ? nextCard(card) : nextOpenCard(card);
     set({ card: Math.max(answersRef.current.card, nextIndex) });
 
     // Start fetching the next card's suggestions while this one saves.
@@ -404,6 +412,13 @@ export function OnboardingFlow({
 
   /** Managed experts (075) meet in person only: no online question. */
   const skipped = (id: CardId) => inPersonOnly && id === "online";
+
+  /** The very next step (skipping ones this expert never sees). */
+  function nextCard(from: number): number {
+    let index = from + 1;
+    while (index < CARDS.length - 1 && skipped(CARDS[index].id)) index += 1;
+    return Math.min(index, CARDS.length - 1);
+  }
 
   function nextOpenCard(from: number): number {
     const furthest = Math.min(answersRef.current.card, CARDS.length - 1);
@@ -449,7 +464,9 @@ export function OnboardingFlow({
       case "drafts":
         return (!live || drafting === null) && REQUIRED_DRAFTS.every((field) => a.drafts[field].trim());
       case "price":
-        return Number(a.price) > 0;
+        // Continue works with any price typed (it then explains the
+        // minimum); a price below it never counts as done.
+        return live ? Number(a.price) > 0 : Number(a.price) >= MIN_EXPERT_PRICE;
       case "online":
         return inPersonOnly || a.onlineChosen;
       case "meeting":
@@ -500,6 +517,19 @@ export function OnboardingFlow({
         >
           <span className="ms" aria-hidden="true">
             arrow_back
+          </span>
+        </button>
+        {/* One step forward, through steps already reached (Continue jumps
+            to the next unanswered one). */}
+        <button
+          type="button"
+          className="ob-icon-btn"
+          onClick={() => void next(true)}
+          disabled={card >= Math.min(answers.card, CARDS.length - 1) || !canContinue() || saving}
+          aria-label="Forward"
+        >
+          <span className="ms" aria-hidden="true">
+            arrow_forward
           </span>
         </button>
         <div
@@ -755,7 +785,14 @@ export function OnboardingFlow({
             {def.id === "reply" ? <ReplyTime answers={answers} onChange={set} /> : null}
 
             {def.id === "price" ? (
-              <Price answers={answers} pricing={pricing} onChange={set} />
+              <Price
+                answers={answers}
+                pricing={pricing}
+                onChange={(patch) => {
+                  setError(null);
+                  set(patch);
+                }}
+              />
             ) : null}
 
             {def.id === "availability" ? (
@@ -835,7 +872,7 @@ export function OnboardingFlow({
 
           {def.id !== "submit" ? (
             <div className="ob-foot">
-              <button type="button" className="btn btn-ink md ob-go" onClick={next} disabled={!canContinue() || saving}>
+              <button type="button" className="btn btn-ink md ob-go" onClick={() => void next()} disabled={!canContinue() || saving}>
                 {saving
                   ? "Saving…"
                   : def.id === "welcome"
@@ -1141,8 +1178,11 @@ function Price({
         />
         <span className="ob-price-unit">ETB / 60 min</span>
       </label>
-      <p className="ob-hint">Set what your hour is worth. There&apos;s no standard price, and you can change it any time.</p>
-      {price > 0 ? (
+      <p className="ob-hint">
+        Set what your hour is worth. The lowest price is <strong>{MIN_EXPERT_PRICE.toLocaleString("en-US")} ETB</strong>,
+        and you can change it any time.
+      </p>
+      {price >= MIN_EXPERT_PRICE ? (
         <dl className="ob-money" aria-live="polite">
           <div>
             <dt>Your price</dt>
@@ -1173,7 +1213,7 @@ function Price({
         {SESSION_DURATIONS.map((d) => (
           <li key={d}>
             <span>{d} min</span>
-            <strong className="num">{price > 0 ? `${calculateDurationPrice(price, d).toLocaleString()} ETB` : "—"}</strong>
+            <strong className="num">{price >= MIN_EXPERT_PRICE ? `${calculateDurationPrice(price, d).toLocaleString()} ETB` : "—"}</strong>
           </li>
         ))}
       </ul>

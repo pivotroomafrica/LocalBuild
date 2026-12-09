@@ -7,6 +7,7 @@ import { calculateAllDurationPrices } from "@/lib/expert/pricing";
 import { RESPONSE_TIME_OPTIONS } from "@/lib/expert/profileDetails";
 import { SESSION_DURATIONS, type SessionDuration } from "@/types/expert";
 import { customerPrice, expertPayout, formatVatRate, type PlatformPricing } from "@/lib/pricing/platform";
+import { MIN_EXPERT_PRICE, belowMinimumMessage } from "@/lib/validation/expert";
 
 const initialState: ExpertActionState = {};
 
@@ -34,7 +35,12 @@ export function SessionPricingForm({
   const [state, formAction, isPending] = useActionState(saveSessionPricingAction, initialState);
 
   const parsedBasePrice = Number(basePriceInput);
-  const hasValidBasePrice = basePriceInput.trim() !== "" && !Number.isNaN(parsedBasePrice) && parsedBasePrice > 0;
+  const hasValidBasePrice =
+    basePriceInput.trim() !== "" && !Number.isNaN(parsedBasePrice) && parsedBasePrice >= MIN_EXPERT_PRICE;
+  // Said once they leave the box, not while they're still typing "1500".
+  const [priceTouched, setPriceTouched] = useState(false);
+  const belowMinimum =
+    priceTouched && basePriceInput.trim() !== "" && parsedBasePrice > 0 && parsedBasePrice < MIN_EXPERT_PRICE;
   const previewPrices = calculateAllDurationPrices(hasValidBasePrice ? parsedBasePrice : 0);
 
   function toggleDuration(duration: SessionDuration) {
@@ -68,11 +74,16 @@ export function SessionPricingForm({
             id="base_hourly_price"
             name="base_hourly_price"
             type="number"
-            min="0.01"
+            min={MIN_EXPERT_PRICE}
             step="0.01"
             placeholder="2500"
+            aria-invalid={belowMinimum || undefined}
             value={basePriceInput}
-            onChange={(event) => setBasePriceInput(event.target.value)}
+            onChange={(event) => {
+              setBasePriceInput(event.target.value);
+              setPriceTouched(false);
+            }}
+            onBlur={() => setPriceTouched(true)}
             // Scrolling the page over a focused number box would change it.
             onWheel={(event) => event.currentTarget.blur()}
             required
@@ -80,6 +91,13 @@ export function SessionPricingForm({
           />
           <span className="muted">ETB</span>
         </div>
+        {belowMinimum ? (
+          <p className="notice err" role="alert" style={{ marginTop: 8 }}>
+            {belowMinimumMessage(parsedBasePrice)}
+          </p>
+        ) : (
+          <p className="oq-hint">The lowest price is {MIN_EXPERT_PRICE.toLocaleString("en-US")} ETB for 60 minutes.</p>
+        )}
       </div>
 
       <div className="oq">
