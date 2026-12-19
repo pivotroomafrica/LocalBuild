@@ -133,8 +133,11 @@ export function SiteChrome({ isLoggedIn, isApprovedExpert, isAdmin }: Props) {
                 Sign in
               </Link>
             )}
-            <Link href={isLoggedIn ? homeHref : "/experts"} className="btn btn-ink hide-sm">
-              {isLoggedIn ? "My dashboard" : "Book an expert"}{" "}
+            <Link
+              href={isLoggedIn ? homeHref : `/auth/signup?next=${encodeURIComponent("/app/onboarding")}`}
+              className="btn btn-ink hide-sm"
+            >
+              {isLoggedIn ? "My dashboard" : "Get started"}{" "}
               <span className="ms af" aria-hidden="true">
                 arrow_forward
               </span>

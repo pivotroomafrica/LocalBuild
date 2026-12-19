@@ -1,10 +1,19 @@
-import { getDirectoryForRequest } from "@/lib/public/cached";
-import { HomeClient } from "@/components/site/HomeClient";
+import { cookies } from "next/headers";
+import { Landing } from "@/components/site/Landing";
+import { LANDING, LANG_COOKIE, isLang } from "@/lib/i18n/landing";
+import { getLandingTeaser } from "@/lib/public/teaser";
+import { createClient } from "@/lib/supabase/server";
+import { waitlistModeOn } from "@/lib/waitlist/gate";
 
-/** Home -- the real published-only directory (shared, per-request, with
- * the layout's search modal and footer). */
+/**
+ * Home (Pivotroom v3): the company landing page. While the waitlist is on,
+ * visitors still get /waitlist (the request proxy rewrites them there);
+ * admins see this page as a preview.
+ */
 export default async function Home() {
-  const experts = await getDirectoryForRequest();
-
-  return <HomeClient experts={experts} />;
+  const stored = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = isLang(stored) ? stored : "en";
+  const supabase = await createClient();
+  const [teaser, waitlistOn] = await Promise.all([getLandingTeaser(), waitlistModeOn(supabase)]);
+  return <Landing copy={LANDING[lang]} lang={lang} teaser={teaser} waitlistOn={waitlistOn} />;
 }
