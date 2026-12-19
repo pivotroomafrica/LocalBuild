@@ -26,6 +26,16 @@ the dashboard it belongs to, never pasted into chat.
 
 ## 1. GitHub
 
+**Decision 2026-12-19: Pivotroom stays in the ORIGINAL repo,
+`pivotroomafrica/LocalBuild`.** The session's GitHub connection was
+switched back to the account that owns `pivotroomafrica`, and the two
+commits that had only reached the new repo (`cd33bd9`, `cb6dd4b`) were
+pushed here, so this repo is complete again. `tihitina1621/pivotroom` is a
+full copy (all 4 branches) kept as a backup; the owner may delete it.
+Menesha lives separately in `tihitina1621/menesha`.
+
+History of the GitHub move (kept for reference):
+
 - [x] **Done 2026-12-09:** the full branch (209 commits, up to `cd33bd9`)
   was pushed to the new private repo **`tihitina1621/pivotroom`**, where it
   is the default branch. The old repo `pivotroomafrica/LocalBuild` refuses
