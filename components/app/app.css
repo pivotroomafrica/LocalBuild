@@ -1,0 +1,425 @@
+/* Pivotroom v3 company app (Claude-style). Uses the site's tokens, so
+ * light/dark come from theme.css. */
+
+.pr.app-shell {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--pr-surface, #ffffff);
+}
+
+/* ---------- Sidebar ---------- */
+.pr .app-side {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 12px;
+  background: var(--pr-mist);
+  border-right: 1px solid var(--pr-line);
+  overflow-y: auto;
+}
+.pr .app-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+.pr .app-side-head .logo {
+  display: inline-flex;
+}
+.pr .app-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--pr-line);
+  background: var(--pr-surface, #ffffff);
+  color: var(--pr-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pr .app-new:hover {
+  border-color: var(--pr-ink);
+}
+.pr .app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pr .app-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--pr-ink);
+  font-size: 15px;
+  text-decoration: none;
+}
+.pr .app-nav-link .ms {
+  font-size: 20px;
+  color: var(--pr-slate);
+}
+.pr .app-nav-link:hover {
+  background: var(--pr-mist-hover, rgba(0, 0, 0, 0.04));
+}
+.pr .app-nav-link.on {
+  background: var(--pr-surface, #ffffff);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--pr-line);
+}
+.pr .app-nav-link.on .ms {
+  color: var(--pr-blue);
+}
+.pr .app-side-label {
+  margin: 0 12px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pr-slate);
+}
+.pr .app-side-empty {
+  margin: 0 12px;
+  font-size: 13px;
+  color: var(--pr-slate-light, var(--pr-slate));
+}
+.pr .app-recent {
+  flex: 1;
+}
+.pr .app-side-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pr-line);
+}
+.pr .app-org-switch select,
+.pr .app-org-name {
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--pr-line);
+  background: var(--pr-surface, #ffffff);
+  color: var(--pr-ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pr .app-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+.pr .app-user-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--pr-slate);
+}
+
+/* ---------- Main ---------- */
+.pr .app-main {
+  min-width: 0;
+  padding: 32px clamp(16px, 4vw, 48px) 64px;
+}
+.pr .app-joined {
+  max-width: 760px;
+  margin: 0 auto 20px;
+}
+.pr .app-page {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.pr .app-page-wide {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.pr .app-h1 {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+}
+.pr .app-sub {
+  margin: 0 0 24px;
+  color: var(--pr-slate);
+}
+.pr .app-card {
+  padding: 20px;
+  border: 1px solid var(--pr-line);
+  border-radius: 16px;
+  background: var(--pr-surface, #ffffff);
+}
+.pr .app-card + .app-card {
+  margin-top: 16px;
+}
+.pr .app-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+/* ---------- Home: greeting + composer ---------- */
+.pr .app-home {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-top: clamp(24px, 10vh, 96px);
+}
+.pr .app-greet {
+  margin: 0 0 22px;
+  text-align: center;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.pr .app-greet span {
+  display: block;
+  color: var(--pr-slate);
+  font-weight: 500;
+  font-size: 0.62em;
+  margin-top: 6px;
+}
+.pr .app-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--pr-line);
+  border-radius: 20px;
+  background: var(--pr-surface, #ffffff);
+  box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.35);
+}
+.pr .app-composer:focus-within {
+  border-color: var(--pr-ink);
+}
+.pr .app-composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--pr-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.pr .app-send {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pr-ink);
+  color: var(--pr-on-ink, #ffffff);
+  cursor: pointer;
+}
+.pr .app-hint {
+  margin: 10px 4px 0;
+  font-size: 13px;
+  color: var(--pr-slate);
+  text-align: center;
+}
+.pr .app-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.pr .app-chip {
+  padding: 8px 14px;
+  border: 1px solid var(--pr-line);
+  border-radius: 999px;
+  background: var(--pr-surface, #ffffff);
+  color: var(--pr-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.pr .app-chip:hover {
+  border-color: var(--pr-ink);
+}
+
+/* ---------- Results ---------- */
+.pr .app-results {
+  max-width: 1040px;
+  margin: 32px auto 0;
+}
+.pr .app-results-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.pr .app-results-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pr .app-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* ---------- Team ---------- */
+.pr .app-team-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pr-line);
+}
+.pr .app-team-row:first-of-type {
+  border-top: 0;
+}
+.pr .app-team-who {
+  flex: 1;
+  min-width: 0;
+}
+.pr .app-team-who strong {
+  display: block;
+}
+.pr .app-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--pr-mist);
+  color: var(--pr-slate);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.pr .app-link-btn {
+  border: 0;
+  background: none;
+  color: var(--pr-slate);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pr .app-form {
+  display: grid;
+  gap: 14px;
+}
+.pr .app-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pr .app-form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.pr .app-form-inline .field {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* ---------- Onboarding (no sidebar) ---------- */
+.pr.app-onboard {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: var(--pr-mist);
+}
+.pr .app-onboard-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  border: 1px solid var(--pr-line);
+  border-radius: 20px;
+  background: var(--pr-surface, #ffffff);
+}
+
+/* ---------- Phones ---------- */
+.pr .app-topbar,
+.pr .app-scrim {
+  display: none;
+}
+.pr .app-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--pr-ink);
+  cursor: pointer;
+}
+/* The drawer's close button is for phones only. */
+.pr .app-side .app-close {
+  display: none;
+}
+@media (max-width: 860px) {
+  .pr.app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr .app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--pr-surface, #ffffff);
+    border-bottom: 1px solid var(--pr-line);
+  }
+  .pr .app-topbar-org {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-weight: 600;
+  }
+  .pr .app-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+  }
+  .pr .app-side.open {
+    transform: none;
+  }
+  .pr .app-side .app-close {
+    display: inline-grid;
+  }
+  .pr .app-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .pr .app-main {
+    padding: 20px 16px 48px;
+  }
+  .pr .app-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr .app-side {
+    transition: none;
+  }
+}

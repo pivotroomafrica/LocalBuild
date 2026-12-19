@@ -1334,6 +1334,97 @@ export type Database = {
         }
         Relationships: []
       }
+      organizations: {
+        Row: {
+          city: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          industry: string | null
+          logo_path: string | null
+          name: string
+          needs: string[]
+          offers: string[]
+          open_to: string[]
+          size_range: string | null
+          slug: string
+          suspended_at: string | null
+          tin: string | null
+          updated_at: string
+          verification_status: string
+          verified_at: string | null
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          industry?: string | null
+          logo_path?: string | null
+          name: string
+          needs?: string[]
+          offers?: string[]
+          open_to?: string[]
+          size_range?: string | null
+          slug: string
+          suspended_at?: string | null
+          tin?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          description?: string | null
+          industry?: string | null
+          logo_path?: string | null
+          name?: string
+          needs?: string[]
+          offers?: string[]
+          open_to?: string[]
+          size_range?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      organization_members: {
+        Row: { areas: string[]; joined_at: string; org_id: string; role: string; status: string; user_id: string }
+        Insert: { areas?: string[]; joined_at?: string; org_id: string; role?: string; status?: string; user_id: string }
+        Update: { areas?: string[]; role?: string; status?: string }
+        Relationships: []
+      }
+      organization_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string | null
+          id: string
+          invited_by: string | null
+          org_id: string
+          phone: string | null
+          role: string
+          status: string
+        }
+        Insert: {
+          email?: string | null
+          id?: string
+          invited_by?: string | null
+          org_id: string
+          phone?: string | null
+          role?: string
+          status?: string
+        }
+        Update: { status?: string }
+        Relationships: []
+      }
       managed_experts: {
         Row: { created_at: string; expert_user_id: string; manager_id: string }
         Insert: { created_at?: string; expert_user_id: string; manager_id: string }
@@ -1553,6 +1644,42 @@ export type Database = {
           created_at: string
         }[]
       }
+      create_organization: {
+        Args: {
+          p_name: string
+          p_industry?: string
+          p_size_range?: string
+          p_country?: string
+          p_city?: string
+          p_website?: string
+        }
+        Returns: string
+      }
+      my_organizations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          slug: string
+          role: string
+          verification_status: string
+          logo_path: string | null
+        }[]
+      }
+      org_add_or_invite: {
+        Args: { p_org: string; p_email?: string; p_phone?: string; p_role?: string }
+        Returns: string
+      }
+      claim_my_org_invites: { Args: Record<PropertyKey, never>; Returns: string[] }
+      org_remove_member: { Args: { p_org: string; p_user: string }; Returns: undefined }
+      org_revoke_invite: { Args: { p_invite: string }; Returns: undefined }
+      org_team: {
+        Args: { p_org: string }
+        Returns: { user_id: string; full_name: string | null; role: string; areas: string[]; joined_at: string }[]
+      }
+      is_org_member: { Args: { p_org: string }; Returns: boolean }
+      is_org_admin: { Args: { p_org: string }; Returns: boolean }
+      normalize_phone: { Args: { p_phone: string }; Returns: string }
       manager_experts: {
         Args: Record<PropertyKey, never>
         Returns: {
