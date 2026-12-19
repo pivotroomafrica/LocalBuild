@@ -14,6 +14,9 @@ const PROTECTED_PREFIXES = [
   "/manager",
   "/auth/new-password",
   "/preview",
+  // v3: experts (directory, profiles, booking) are only for signed-in users.
+  "/experts",
+  "/book",
 ];
 const ADMIN_PREFIX = "/admin";
 

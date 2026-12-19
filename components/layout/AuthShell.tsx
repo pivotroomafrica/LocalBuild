@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SiteLogo } from "@/components/site/SiteChrome";
-import { getDirectoryForRequest } from "@/lib/public/cached";
+import { getExpertFacesForRequest } from "@/lib/public/cached";
 
 type Props = {
   title: string;
@@ -27,8 +27,8 @@ export async function AuthShell({ title, subtitle, tab, query = "", children, fo
   const expertIntent = decodeURIComponent(query).includes("next=/expert/");
   const shownSubtitle =
     tab === "signup" && expertIntent ? "Share what you know and get paid for your time." : subtitle;
-  const experts = await getDirectoryForRequest();
-  const faces = experts.filter((expert) => expert.photoUrl).slice(0, 4);
+  // Photos only (no names or links): visitors here aren't signed in.
+  const faces = await getExpertFacesForRequest(4);
 
   return (
     <div className="pr auth-page flex min-h-screen flex-col">
@@ -54,9 +54,9 @@ export async function AuthShell({ title, subtitle, tab, query = "", children, fo
             <div className="auth-art-copy">
               {faces.length >= 3 ? (
                 <div className="auth-faces">
-                  {faces.map((expert) => (
+                  {faces.map((photoUrl) => (
                     // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
-                    <img key={expert.slug} src={expert.photoUrl!} alt="" />
+                    <img key={photoUrl} src={photoUrl} alt="" />
                   ))}
                   <span>Vetted experts, ready when you are</span>
                 </div>

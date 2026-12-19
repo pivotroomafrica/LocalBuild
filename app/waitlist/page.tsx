@@ -6,7 +6,7 @@ import { PairSequence, type Pair } from "@/components/waitlist/PairSequence";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { getDirectoryForRequest } from "@/lib/public/cached";
+import { getExpertFacesForRequest } from "@/lib/public/cached";
 import { getOAuthProviders } from "@/lib/auth/providers";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { signOutAction } from "@/lib/auth/actions";
@@ -143,12 +143,11 @@ export default async function WaitlistPage() {
     {
       data: { user },
     },
-    experts,
+    faces,
     providers,
-  ] = await Promise.all([supabase.auth.getUser(), getDirectoryForRequest(), getOAuthProviders()]);
-
-  // Real faces of published experts only; the strip is hidden without them.
-  const faces = experts.filter((expert) => expert.photoUrl).slice(0, 5);
+  ] = await Promise.all([supabase.auth.getUser(), getExpertFacesForRequest(5), getOAuthProviders()]);
+  // Real photos of published experts only (no names or links before
+  // login); the strip is hidden without them.
 
   let expertHref = EXPERT_SIGNUP;
   /** Signed in without an expert profile: a client on the list. */
@@ -302,11 +301,11 @@ export default async function WaitlistPage() {
           {faces.length >= 3 ? (
             <div className="wl-faces">
               <span className="wl-face-row">
-                {faces.map((face) => (
+                {faces.map((photoUrl) => (
                   // eslint-disable-next-line @next/next/no-img-element -- storage URL
                   <img
-                    key={face.slug}
-                    src={face.photoUrl!}
+                    key={photoUrl}
+                    src={photoUrl}
                     alt=""
                     className="wl-face"
                   />
