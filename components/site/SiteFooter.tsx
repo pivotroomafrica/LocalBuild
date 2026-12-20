@@ -12,15 +12,16 @@ export function SiteFooter() {
         <div className="top">
           <div className="brand">
             <SiteLogo tone="white" label="Pivotroom.Africa" />
-            <span>One hour with someone whose time you couldn&apos;t otherwise get.</span>
+            <span>Tell us what your business needs. We keep finding the right companies and experts.</span>
             <InstallAppButton className="on-ink" />
             <ThemeSwitch className="on-ink" />
           </div>
           <div className="cols">
             <div className="col">
-              <span>Clients</span>
-              <Link href="/experts">Find an expert</Link>
+              <span>Companies</span>
               <Link href="/#how">How it works</Link>
+              <Link href="/#opportunities">Weekly opportunities</Link>
+              <Link href="/#pricing">Plans</Link>
               <Link href="/help">Help and FAQ</Link>
             </div>
             <div className="col">

@@ -367,3 +367,130 @@
     padding: 16px;
   }
 }
+
+/* ---------- Weekly opportunities ---------- */
+.pr .ld-weekly {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.pr .ld-points {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr .ld-points li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.pr .ld-points .ms {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--pr-blue-tint, #e9eefe);
+  color: var(--pr-blue);
+  font-size: 22px;
+}
+.pr .ld-points h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.pr .ld-points p {
+  margin: 0;
+  color: var(--pr-slate);
+}
+.pr .ld-monday {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--pr-line);
+  border-radius: 20px;
+  background: var(--pr-surface, #ffffff);
+  box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.35);
+}
+.pr .ld-monday-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 8px;
+}
+.pr .ld-monday-head > .ms {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pr-ink);
+  color: var(--pr-on-ink, #ffffff);
+  font-size: 20px;
+}
+.pr .ld-monday-head div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.pr .ld-monday-head span {
+  font-size: 13px;
+  color: var(--pr-slate);
+}
+.pr .ld-monday-head em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--pr-slate);
+  padding: 2px 8px;
+  border: 1px solid var(--pr-line);
+  border-radius: 999px;
+}
+.pr .ld-monday-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--pr-line);
+  border-radius: 14px;
+}
+.pr .ld-monday-row > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.pr .ld-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--pr-mist);
+}
+.pr .ld-line {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pr-mist);
+}
+.pr .ld-line.w60 {
+  width: 60%;
+  background: var(--pr-line);
+}
+.pr .ld-line.w90 {
+  width: 90%;
+}
+.pr .ld-ok {
+  color: #1d6b36;
+  font-size: 20px;
+}
+.pr .ld-monday-foot {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--pr-slate);
+}
+@media (max-width: 860px) {
+  .pr .ld-weekly {
+    grid-template-columns: 1fr;
+  }
+}

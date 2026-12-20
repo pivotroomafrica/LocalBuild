@@ -80,7 +80,7 @@ export function Landing({
         </div>
       </section>
 
-      <section className="ld-section wrap">
+      <section className="ld-section wrap" id="how">
         <h2 className="ld-h2">{copy.how.title}</h2>
         <ol className="ld-steps">
           {copy.how.steps.map((step, index) => (
@@ -91,6 +91,53 @@ export function Landing({
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="ld-section wrap" id="opportunities">
+        <div className="ld-weekly">
+          <div>
+            <h2 className="ld-h2">{copy.weekly.title}</h2>
+            <p className="ld-sub">{copy.weekly.lead}</p>
+            <ul className="ld-points">
+              {copy.weekly.points.map((point) => (
+                <li key={point.title}>
+                  <span className="ms" aria-hidden="true">
+                    {point.icon}
+                  </span>
+                  <div>
+                    <h3>{point.title}</h3>
+                    <p>{point.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Illustration of a Monday delivery: no real companies. */}
+          <div className="ld-monday" aria-hidden="true">
+            <div className="ld-monday-head">
+              <span className="ms">notifications</span>
+              <div>
+                <strong>{copy.weekly.demo.count}</strong>
+                <span>
+                  {copy.weekly.demo.when} · {copy.weekly.demo.interest}
+                </span>
+              </div>
+              <em>{copy.weekly.demo.reason}</em>
+            </div>
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="ld-monday-row">
+                <i className="ld-logo" />
+                <div>
+                  <i className="ld-line w60" />
+                  <i className="ld-line w90" />
+                </div>
+                <span className="ms ld-ok">verified</span>
+              </div>
+            ))}
+            <p className="ld-monday-foot">{copy.weekly.demo.noMatch}</p>
+          </div>
+        </div>
       </section>
 
       {stats.length ? (

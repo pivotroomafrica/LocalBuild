@@ -34,16 +34,18 @@ export function siteNav({ isApprovedExpert }: { isApprovedExpert: boolean }): Na
       ],
     },
     {
-      key: "find",
-      label: "Find an expert",
-      href: "/experts",
+      key: "companies",
+      label: "For companies",
+      href: "/#how",
       links: [
-        { href: "/experts", label: "All experts" },
-        { href: "/experts", label: "AI-based matching", soon: true },
+        { href: "/#how", label: "How it works" },
+        { href: "/#opportunities", label: "Weekly opportunities" },
+        { href: "/#pricing", label: "Plans and prices" },
+        { href: "/experts", label: "Find an expert (after sign-in)" },
       ],
       cards: [
-        { href: "/experts", label: "Browse every expert", image: "/images/how-2.svg" },
-        { href: "/how-we-help/finding-the-right-expert", label: "How to choose well", image: "/images/how-1.svg" },
+        { href: "/#opportunities", label: "Monday matches", image: "/images/how-2.svg" },
+        { href: "/#pricing", label: "Plans for your team", image: "/images/how-1.svg" },
       ],
     },
     {
