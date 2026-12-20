@@ -32,7 +32,7 @@ export default async function AdminCompaniesPage() {
       </div>
       <section className="panel">
         {orgs.length ? (
-          <div className="wk-sample">
+          <div className="wk-sample wk-stack">
             <table>
               <thead>
                 <tr>
@@ -47,15 +47,15 @@ export default async function AdminCompaniesPage() {
                   const matchable = org.verification_status === "verified" && score >= MATCHABLE_AT && !org.suspended_at;
                   return (
                     <tr key={org.id}>
-                      <td>
+                      <td data-label="Company">
                         <strong>{org.name}</strong>
                         <br />
                         <span className="muted">{[org.company_type, org.industry, org.city].filter(Boolean).join(" · ")}</span>
                       </td>
-                      <td>
+                      <td data-label="Profile">
                         {score}%{matchable ? " · in matching" : ""}
                       </td>
-                      <td>
+                      <td data-label="Plan · verification">
                         <form action={setOrgPlanAction} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           <input type="hidden" name="org" value={org.id} />
                           <select name="plan" className="input" defaultValue={org.plan} aria-label={`Plan for ${org.name}`}>

@@ -124,7 +124,7 @@ export default async function AdminWeeklyPage() {
               </p>
             ) : null}
             {sample?.length ? (
-              <div className="wk-sample">
+              <div className="wk-sample wk-stack">
                 <h3>Check a sample ({sample.length})</h3>
                 <table>
                   <thead>
@@ -138,14 +138,14 @@ export default async function AdminWeeklyPage() {
                   <tbody>
                     {sample.map((row) => (
                       <tr key={row.opportunity_id}>
-                        <td>
+                        <td data-label="Interest">
                           {row.interest_title}
                           <br />
                           <span className="muted">{row.interest_org}</span>
                         </td>
-                        <td>{row.company_name}</td>
-                        <td>{Number(row.score).toFixed(2)}</td>
-                        <td>{row.reason}</td>
+                        <td data-label="Matched company">{row.company_name}</td>
+                        <td data-label="Score">{Number(row.score).toFixed(2)}</td>
+                        <td data-label="Reason shown">{row.reason}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -164,7 +164,7 @@ export default async function AdminWeeklyPage() {
       {runs?.length ? (
         <section className="panel stack" style={{ gap: 12 }}>
           <h2 className="ws-h2">Recent weeks</h2>
-          <div className="wk-sample">
+          <div className="wk-sample wk-stack">
             <table>
               <thead>
                 <tr>
@@ -178,14 +178,14 @@ export default async function AdminWeeklyPage() {
               <tbody>
                 {runs.map((run) => (
                   <tr key={run.id}>
-                    <td>{fmtDate.format(new Date(run.week_start))}</td>
-                    <td>
+                    <td data-label="Week">{fmtDate.format(new Date(run.week_start))}</td>
+                    <td data-label="Status">
                       {STATUS[run.status]}
                       {run.skip_reason ? <span className="muted"> — {run.skip_reason}</span> : null}
                     </td>
-                    <td>{n(run.interests_done)}</td>
-                    <td>{n(run.opportunities_created)}</td>
-                    <td>{run.cost_etb} ETB</td>
+                    <td data-label="Interests">{n(run.interests_done)}</td>
+                    <td data-label="Opportunities">{n(run.opportunities_created)}</td>
+                    <td data-label="Cost">{run.cost_etb} ETB</td>
                   </tr>
                 ))}
               </tbody>

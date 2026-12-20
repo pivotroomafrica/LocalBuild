@@ -125,3 +125,46 @@
 .pr .opp-facts dd {
   margin: 0;
 }
+
+/* Phones: two number cards per row; table rows become small cards. */
+@media (max-width: 640px) {
+  .pr .wk-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pr .wk-stat {
+    padding: 10px 12px;
+  }
+  .pr .wk-stat strong {
+    font-size: 20px;
+  }
+  .pr .wk-stack table,
+  .pr .wk-stack tbody,
+  .pr .wk-stack tr,
+  .pr .wk-stack td {
+    display: block;
+    width: 100%;
+  }
+  .pr .wk-stack thead {
+    display: none;
+  }
+  .pr .wk-stack tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pr-line);
+  }
+  .pr .wk-stack td {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 8px;
+    padding: 3px 0;
+    border: 0;
+  }
+  .pr .wk-stack td::before {
+    content: attr(data-label);
+    color: var(--pr-slate);
+    font-size: 13px;
+  }
+  .pr .wk-stack td form {
+    min-width: 0;
+  }
+}
