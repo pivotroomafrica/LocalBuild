@@ -494,3 +494,394 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Shared bits for the longer page ---------- */
+.pr .ld .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.pr .ld-h3 {
+  margin: 48px 0 14px;
+  font-size: clamp(20px, 2.2vw, 24px);
+}
+.pr .ld-soon {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pr-mist);
+  color: var(--pr-slate);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Trust strip under the hero buttons */
+.pr .ld-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--pr-slate);
+}
+.pr .ld-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pr .ld-trust .ms {
+  font-size: 18px;
+  color: var(--pr-blue);
+}
+
+/* Feature grid */
+.pr .ld-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.pr .ld-feature {
+  padding: 22px;
+  border: 1px solid var(--pr-line);
+  border-radius: 18px;
+}
+.pr .ld-feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--pr-mist);
+  color: var(--pr-blue);
+  font-size: 22px;
+}
+.pr .ld-feature h3,
+.pr .ld-team h3,
+.pr .ld-safety-grid h3,
+.pr .ld-pipe-points h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.pr .ld-feature p,
+.pr .ld-team p,
+.pr .ld-safety-grid p,
+.pr .ld-pipe-points p {
+  margin: 0;
+  color: var(--pr-slate);
+  line-height: 1.5;
+}
+
+/* Pipeline */
+.pr .ld-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+.pr .ld-stages li {
+  position: relative;
+  padding: 7px 14px 7px 12px;
+  border: 1px solid var(--pr-line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pr .ld-stages li::before {
+  counter-increment: stage;
+  content: counter(stage);
+  margin-right: 8px;
+  color: var(--pr-blue);
+}
+.pr .ld-stages li.won {
+  border-color: var(--pr-ink);
+  background: var(--pr-ink);
+  color: var(--pr-on-ink, #ffffff);
+}
+.pr .ld-stages li.won::before {
+  color: inherit;
+}
+.pr .ld-pipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+.pr .ld-opp {
+  padding: 20px;
+  border: 1px solid var(--pr-line);
+  border-radius: 20px;
+  background: var(--pr-surface, #ffffff);
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.45);
+}
+.pr .ld-opp-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.pr .ld-opp-head > div {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pr .ld-opp-head span:not(.ms) {
+  font-size: 13px;
+  color: var(--pr-slate);
+}
+.pr .ld-opp-head em {
+  padding: 2px 10px;
+  border: 1px solid var(--pr-line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--pr-slate);
+}
+.pr .ld-opp-label {
+  margin: 12px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pr-slate);
+}
+.pr .ld-opp-text {
+  margin: 0;
+  line-height: 1.5;
+}
+.pr .ld-opp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.pr .ld-opp-actions span {
+  padding: 7px 14px;
+  border: 1px solid var(--pr-line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pr .ld-opp-actions span.main {
+  border-color: var(--pr-ink);
+  background: var(--pr-ink);
+  color: var(--pr-on-ink, #ffffff);
+}
+.pr .ld-pipe-points {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr .ld-pipe-points li {
+  padding-left: 16px;
+  border-left: 3px solid var(--pr-blue);
+}
+
+/* Teams */
+.pr .ld-teams {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.pr .ld-team {
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--pr-mist);
+}
+.pr .ld-team .ms {
+  margin-bottom: 8px;
+  font-size: 24px;
+  color: var(--pr-blue);
+}
+.pr .ld-team p {
+  font-style: italic;
+}
+
+/* Trust */
+.pr .ld-safety {
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 24px;
+  background: var(--pr-ink);
+  color: var(--pr-on-ink, #ffffff);
+}
+.pr .ld-safety .ld-sub,
+.pr .ld-safety-grid p {
+  color: inherit;
+  opacity: 0.75;
+}
+.pr .ld-safety-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.pr .ld-safety-grid .ms {
+  margin-bottom: 8px;
+  font-size: 26px;
+}
+
+/* Tables (comparison and plans) */
+.pr .ld-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--pr-line);
+  border-radius: 18px;
+}
+.pr .ld-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.pr .ld-table th,
+.pr .ld-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--pr-line);
+  text-align: center;
+  vertical-align: middle;
+}
+.pr .ld-table tbody tr:last-child th,
+.pr .ld-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.pr .ld-plan-table tbody:not(:last-child) tr:last-child th,
+.pr .ld-plan-table tbody:not(:last-child) tr:last-child td {
+  border-bottom: 1px solid var(--pr-line);
+}
+.pr .ld-table th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+}
+.pr .ld-table thead th {
+  font-size: 14px;
+  font-weight: 700;
+}
+.pr .ld-table .ours {
+  background: var(--pr-mist);
+}
+.pr .ld-table thead th.ours {
+  color: var(--pr-blue);
+}
+.pr .ld-group th {
+  padding-top: 18px;
+  text-align: left !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pr-slate);
+}
+.pr .ld-mark {
+  display: inline-flex;
+}
+.pr .ld-mark .ms {
+  font-size: 20px;
+}
+.pr .ld-mark.y .ms {
+  color: var(--pr-blue);
+}
+.pr .ld-mark.p .ms {
+  color: var(--pr-slate);
+}
+.pr .ld-mark.n .ms {
+  color: var(--pr-line);
+}
+
+/* Plans: who it's for and the monthly figure */
+.pr .ld-plan-for {
+  margin: -6px 0 0;
+  font-size: 14px;
+  color: var(--pr-slate);
+}
+.pr .ld-plan-month {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: var(--pr-slate);
+}
+
+/* Final call to action */
+.pr .ld-final {
+  padding: clamp(28px, 5vw, 56px);
+  border-radius: 24px;
+  background: var(--pr-mist);
+  text-align: center;
+}
+.pr .ld-final p {
+  max-width: 560px;
+  margin: 0 auto 22px;
+  color: var(--pr-slate);
+}
+
+@media (max-width: 980px) {
+  .pr .ld-features,
+  .pr .ld-teams {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pr .ld-safety-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .pr .ld-features,
+  .pr .ld-teams,
+  .pr .ld-safety-grid,
+  .pr .ld-pipe {
+    grid-template-columns: 1fr;
+  }
+  .pr .ld-table {
+    font-size: 14px;
+  }
+  .pr .ld-table th,
+  .pr .ld-table td {
+    padding: 11px 10px;
+  }
+}
+@media (max-width: 860px) {
+  .pr .ld-pipe {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  /* Comparison fits the screen: narrow mark columns, small headings. */
+  .pr .ld-compare {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .pr .ld-compare thead th {
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 10px 4px;
+  }
+  .pr .ld-compare thead th:first-child {
+    width: 42%;
+  }
+  .pr .ld-compare td {
+    padding: 11px 4px;
+  }
+  /* Plan table scrolls sideways; keep the row names in view. */
+  .pr .ld-plan-table th[scope="row"],
+  .pr .ld-plan-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 140px;
+    max-width: 160px;
+    background: var(--pr-surface, #ffffff);
+  }
+  .pr .ld-plan-table .ld-group th {
+    position: static;
+  }
+}

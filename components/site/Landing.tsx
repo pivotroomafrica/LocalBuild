@@ -46,6 +46,16 @@ export function Landing({
             {copy.hero.ctaExperts}
           </Link>
         </div>
+        <ul className="ld-trust">
+          {copy.trust.map((item, index) => (
+            <li key={item}>
+              <span className="ms" aria-hidden="true">
+                {TRUST_ICONS[index] ?? "check"}
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
 
         {/* Looping illustration of the app: no real data. */}
         <div className="ld-preview" aria-hidden="true">
@@ -91,6 +101,25 @@ export function Landing({
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="ld-section wrap" id="features">
+        <h2 className="ld-h2">{copy.features.title}</h2>
+        <p className="ld-sub">{copy.features.lead}</p>
+        <div className="ld-features">
+          {copy.features.items.map((item) => (
+            <div key={item.title} className="ld-feature">
+              <span className="ms ld-feature-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <h3>
+                {item.title}
+                {item.soon ? <span className="ld-soon">{copy.features.soon}</span> : null}
+              </h3>
+              <p>{item.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="ld-section wrap" id="opportunities">
@@ -140,6 +169,118 @@ export function Landing({
         </div>
       </section>
 
+      <section className="ld-section wrap" id="pipeline">
+        <h2 className="ld-h2">{copy.pipeline.title}</h2>
+        <p className="ld-sub">{copy.pipeline.lead}</p>
+        <ol className="ld-stages">
+          {copy.pipeline.stages.map((stage, index) => (
+            <li key={stage} className={index === copy.pipeline.stages.length - 1 ? "won" : undefined}>
+              {stage}
+            </li>
+          ))}
+        </ol>
+        <div className="ld-pipe">
+          {/* Illustration of one opportunity card: no real company. */}
+          <div className="ld-opp" aria-hidden="true">
+            <div className="ld-opp-head">
+              <i className="ld-logo" />
+              <div>
+                <i className="ld-line w60" />
+                <span>{copy.pipeline.card.interest}</span>
+              </div>
+              <span className="ms ld-ok">verified</span>
+              <em>{copy.pipeline.card.tag}</em>
+            </div>
+            <p className="ld-opp-label">{copy.pipeline.card.whyLabel}</p>
+            <p className="ld-opp-text">{copy.pipeline.card.why}</p>
+            <p className="ld-opp-label">{copy.pipeline.card.nextLabel}</p>
+            <p className="ld-opp-text">{copy.pipeline.card.next}</p>
+            <div className="ld-opp-actions">
+              {copy.pipeline.card.actions.map((action, index) => (
+                <span key={action} className={index === 1 ? "main" : undefined}>
+                  {action}
+                </span>
+              ))}
+            </div>
+          </div>
+          <ul className="ld-pipe-points">
+            {copy.pipeline.points.map((point) => (
+              <li key={point.title}>
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="ld-section wrap" id="teams">
+        <h2 className="ld-h2">{copy.teams.title}</h2>
+        <p className="ld-sub">{copy.teams.lead}</p>
+        <div className="ld-teams">
+          {copy.teams.items.map((item) => (
+            <div key={item.title} className="ld-team">
+              <span className="ms" aria-hidden="true">
+                {item.icon}
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.example}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="ld-section wrap" id="trust">
+        <div className="ld-safety">
+          <h2 className="ld-h2">{copy.safety.title}</h2>
+          <p className="ld-sub">{copy.safety.lead}</p>
+          <div className="ld-safety-grid">
+            {copy.safety.items.map((item) => (
+              <div key={item.title}>
+                <span className="ms" aria-hidden="true">
+                  {item.icon}
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="ld-section wrap" id="compare">
+        <h2 className="ld-h2">{copy.compare.title}</h2>
+        <p className="ld-sub">{copy.compare.lead}</p>
+        <div className="ld-table-wrap">
+          <table className="ld-table ld-compare">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">{copy.compare.title}</span>
+                </th>
+                {copy.compare.cols.map((col, index) => (
+                  <th key={col} scope="col" className={index === 0 ? "ours" : undefined}>
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {copy.compare.rows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {row.marks.map((mark, index) => (
+                    <td key={index} className={index === 0 ? "ours" : undefined}>
+                      <Mark mark={mark} legend={copy.compare.legend} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {stats.length ? (
         <section className="ld-section wrap">
           <h2 className="ld-h2">{copy.teaser.title}</h2>
@@ -163,9 +304,11 @@ export function Landing({
             <div key={plan.name} className={`ld-plan${index === 1 ? " popular" : ""}`}>
               {index === 1 ? <span className="ld-plan-tag">{copy.pricing.popular}</span> : null}
               <h3>{plan.name}</h3>
+              <p className="ld-plan-for">{copy.pricing.taglines[index]}</p>
               <p className="ld-price">
                 <strong className="num">{plan.price}</strong> <span>{copy.pricing.perYear}</span>
               </p>
+              <p className="ld-plan-month">{copy.pricing.monthly[index]}</p>
               <ul>
                 {plan.features.map((feature) => (
                   <li key={feature}>
@@ -183,6 +326,52 @@ export function Landing({
           ))}
         </div>
         <p className="ld-note">{copy.pricing.free}</p>
+
+        <h3 className="ld-h3">{copy.planTable.title}</h3>
+        <div className="ld-table-wrap">
+          <table className="ld-table ld-plan-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">{copy.planTable.title}</span>
+                </th>
+                <th scope="col">{copy.planTable.free}</th>
+                {copy.pricing.plans.map((plan, index) => (
+                  <th key={plan.name} scope="col" className={index === 1 ? "ours" : undefined}>
+                    {plan.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {copy.planTable.groups.map((group) => (
+              <tbody key={group.title}>
+                <tr className="ld-group">
+                  <th scope="rowgroup" colSpan={5}>
+                    {group.title}
+                  </th>
+                </tr>
+                {group.rows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">
+                      {row.label}
+                      {row.soon ? <span className="ld-soon">{copy.planTable.soon}</span> : null}
+                    </th>
+                    {row.values.map((value, index) => (
+                      <td key={index} className={index === 2 ? "ours" : undefined}>
+                        {value === "y" || value === "n" ? (
+                          <Mark mark={value} legend={copy.compare.legend} />
+                        ) : (
+                          value
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+        <p className="ld-note">{copy.planTable.note}</p>
       </section>
 
       <section className="ld-section wrap">
@@ -208,6 +397,32 @@ export function Landing({
           ))}
         </div>
       </section>
+
+      <section className="ld-section wrap">
+        <div className="ld-final">
+          <h2 className="ld-h2">{copy.finalCta.title}</h2>
+          <p>{copy.finalCta.text}</p>
+          <Link href={startHref} className="btn btn-ink lg">
+            {startLabel}
+          </Link>
+        </div>
+      </section>
     </div>
+  );
+}
+
+const TRUST_ICONS = ["verified", "handshake", "translate"];
+
+/** Yes / partly / no mark for the comparison tables, with a text label for screen readers. */
+function Mark({ mark, legend }: { mark: "y" | "p" | "n"; legend: { yes: string; part: string; no: string } }) {
+  const icon = mark === "y" ? "check_circle" : mark === "p" ? "radio_button_partial" : "remove";
+  const label = mark === "y" ? legend.yes : mark === "p" ? legend.part : legend.no;
+  return (
+    <span className={`ld-mark ${mark}`} title={label}>
+      <span className="ms" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }
