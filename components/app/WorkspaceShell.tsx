@@ -90,6 +90,8 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
       { href: "/admin/payments", label: "Payments", icon: "payments", badge: adminCounts.payments, dock: true },
       { href: "/admin/receipts", label: "Receipts", icon: "receipt_long", badge: adminCounts.receipts },
       { href: "/admin/people", label: "Clients & experts", icon: "group" },
+      { href: "/admin/companies", label: "Companies", icon: "domain" },
+      { href: "/admin/weekly", label: "Weekly matching", icon: "event_repeat" },
       { href: "/admin/ngos", label: "NGOs", icon: "volunteer_activism" },
       { href: "/admin/waitlist", label: "Waitlist", icon: "hourglass_top" },
       { href: "/admin/analytics", label: "Analytics", icon: "monitoring" },

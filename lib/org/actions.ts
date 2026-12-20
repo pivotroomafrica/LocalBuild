@@ -155,6 +155,9 @@ export async function updateOrganizationAction(_prev: OrgFormState, formData: Fo
       description: text(formData, "description", 2000) || null,
       offers: list("offers"),
       needs: list("needs"),
+      company_type: text(formData, "company_type", 60) || null,
+      products_services: list("products_services"),
+      regions_served: list("regions_served"),
     })
     .eq("id", orgId)
     .select("id");

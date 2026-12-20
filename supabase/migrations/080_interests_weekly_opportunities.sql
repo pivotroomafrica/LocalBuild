@@ -310,6 +310,23 @@ returns integer language sql security definer set search_path = public as $$
   select count(*)::integer from u;
 $$;
 
+-- AI structuring calls (daily cap per person and cost tracking). Written
+-- by the server with the service role only.
+create table if not exists public.interest_ai_requests (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  org_id uuid references public.organizations (id) on delete set null,
+  outcome text not null,
+  model text,
+  input_tokens integer,
+  output_tokens integer,
+  estimated_cost_usd numeric(10, 6),
+  created_at timestamptz not null default now()
+);
+create index if not exists interest_ai_requests_user_idx on public.interest_ai_requests (user_id, created_at);
+alter table public.interest_ai_requests enable row level security;
+revoke all on public.interest_ai_requests from anon, authenticated;
+
 -- ---------------------------------------------------------------------
 -- 3. Weekly runs, opportunities, notes, history
 -- ---------------------------------------------------------------------
@@ -461,15 +478,21 @@ language sql stable security definer set search_path = public as $$
       (cardinality(i.lregions) > 0 and not (c.lregions && i.lregions)) as region_miss,
       (cardinality(i.ltypes) > 0 and not exists (select 1 from unnest(i.ltypes) t
          where c.ltype <> '' and (c.ltype like '%' || t || '%' or t like '%' || c.ltype || '%'))) as type_miss,
+      -- Per need: 1 for the whole phrase, else 0.7 x the share of its words.
+      (select coalesce(sum(case when c.search_doc @@ phraseto_tsquery('english', n) then 1.0
+                                else 0.7 * coalesce((select count(*) filter (where c.search_doc @@ quote_literal(l)::tsquery)::numeric
+                                                            / nullif(count(*), 0)
+                                                     from unnest(tsvector_to_array(to_tsvector('english', n))) l), 0) end), 0)
+         from unnest(i.needs) n) as needs_cov,
       cardinality(i.needs) as needs_n
     from c, i
     where i.q is not null
   ),
   k as (
-    -- Keyword strength blends word overlap with how many of the interest's
-    -- needs the company covers as whole phrases.
+    -- Keyword strength blends word overlap with how much of the interest's
+    -- needs the company covers (whole phrases count most).
     select s.*, (case when s.needs_n > 0
-                      then 0.5 * s.keyword + 0.5 * cardinality(s.matched_terms)::numeric / s.needs_n
+                      then 0.5 * s.keyword + 0.5 * s.needs_cov / s.needs_n
                       else s.keyword end) as kw
     from s
   ),

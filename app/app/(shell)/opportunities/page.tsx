@@ -1,0 +1,174 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { requireOrg } from "@/lib/org/context";
+import { addOpportunityNoteAction } from "@/lib/interests/actions";
+import { getAllowance } from "@/lib/interests/data";
+import { OpportunityStatus } from "@/components/app/OpportunityStatus";
+import type { Database } from "@/types/database";
+
+export const metadata = { title: "Opportunities — Pivotroom" };
+
+type Opportunity = Database["public"]["Functions"]["my_opportunities"]["Returns"][number];
+type Note = { id: string; opportunity_id: string; author_id: string | null; body: string; created_at: string };
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** Shown in the last 7 days (a request-time value, outside render rules). */
+function isThisWeek(visibleFrom: string): boolean {
+  return Date.now() - new Date(visibleFrom).getTime() < WEEK_MS;
+}
+const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Addis_Ababa" });
+
+export default async function OpportunitiesPage({ searchParams }: PageProps<"/app/opportunities">) {
+  const { current, userId } = await requireOrg();
+  const { interest: interestFilter, view } = await searchParams;
+  const allowance = await getAllowance(current.id);
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_opportunities", { p_org: current.id });
+  let all: Opportunity[] = data ?? [];
+  if (typeof interestFilter === "string") all = all.filter((o) => o.interest_id === interestFilter);
+
+  const ids = all.map((o) => o.id);
+  const [{ data: notesData }, { data: team }] = await Promise.all([
+    ids.length
+      ? supabase
+          .from("opportunity_notes")
+          .select("id, opportunity_id, author_id, body, created_at")
+          .in("opportunity_id", ids)
+          .order("created_at", { ascending: true })
+      : Promise.resolve({ data: [] as Note[] }),
+    supabase.rpc("org_team", { p_org: current.id }),
+  ]);
+  const names = new Map((team ?? []).map((m) => [m.user_id, m.full_name ?? "A colleague"]));
+  const notes = new Map<string, Note[]>();
+  for (const note of notesData ?? []) notes.set(note.opportunity_id, [...(notes.get(note.opportunity_id) ?? []), note]);
+
+  const tab = view === "pipeline" || view === "all" ? view : "week";
+  const thisWeek = all.filter((o) => isThisWeek(o.visible_from) && o.status !== "dismissed");
+  const pipeline = all.filter((o) => !["new", "dismissed"].includes(o.status));
+  const shown = tab === "week" ? thisWeek : tab === "pipeline" ? pipeline : all;
+
+  const groups = new Map<string, { title: string; items: Opportunity[] }>();
+  for (const o of shown) {
+    const group = groups.get(o.interest_id) ?? { title: o.interest_title, items: [] };
+    group.items.push(o);
+    groups.set(o.interest_id, group);
+  }
+
+  const base = typeof interestFilter === "string" ? `?interest=${interestFilter}&` : "?";
+
+  return (
+    <div className="app-page">
+      <h1 className="app-h1">Opportunities</h1>
+      <p className="app-sub">
+        Verified companies that match your interests. New ones arrive every Monday at 8:00.
+        {typeof interestFilter === "string" ? (
+          <>
+            {" "}
+            <Link href="/app/opportunities">Show all interests</Link>
+          </>
+        ) : null}
+      </p>
+
+      <nav className="opp-tabs" aria-label="Opportunity views">
+        <Link href={`/app/opportunities${base}view=week`} aria-current={tab === "week" ? "page" : undefined}>
+          This week ({thisWeek.length})
+        </Link>
+        <Link href={`/app/opportunities${base}view=pipeline`} aria-current={tab === "pipeline" ? "page" : undefined}>
+          Pipeline ({pipeline.length})
+        </Link>
+        <Link href={`/app/opportunities${base}view=all`} aria-current={tab === "all" ? "page" : undefined}>
+          History ({all.length})
+        </Link>
+      </nav>
+
+      {!shown.length ? (
+        <section className="app-card">
+          {allowance.limit === 0 ? (
+            <p className="muted" style={{ margin: 0 }}>
+              Weekly opportunities are part of the Starter, Growth and Scale plans.
+            </p>
+          ) : tab === "week" ? (
+            <p className="muted" style={{ margin: 0 }}>
+              No new opportunities this week. We only show strong matches, and we keep looking as new verified
+              companies join. <Link href="/app/interests">Check your interests</Link> — clearer products and regions
+              give better matches.
+            </p>
+          ) : tab === "pipeline" ? (
+            <p className="muted" style={{ margin: 0 }}>
+              Nothing in your pipeline yet. Change an opportunity&apos;s status (Saved, Contacted…) to track it here.
+            </p>
+          ) : (
+            <p className="muted" style={{ margin: 0 }}>
+              No opportunities yet.
+            </p>
+          )}
+        </section>
+      ) : null}
+
+      {[...groups.entries()].map(([interestId, group]) => (
+        <section key={interestId} className="opp-group">
+          <h2 className="opp-group-title">
+            For <Link href={`/app/opportunities?interest=${interestId}`}>{group.title}</Link>
+          </h2>
+          {group.items.map((o) => (
+            <article key={o.id} className={`app-card opp-card${o.status === "dismissed" ? " is-dismissed" : ""}`}>
+              <div className="opp-card-head">
+                <div>
+                  <h3>
+                    {o.company_name}
+                    {o.company_verified ? <span className="opp-verified"> ✓ Verified</span> : null}
+                  </h3>
+                  <p className="muted">
+                    {[o.company_type, o.company_industry, o.company_city].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <div className="opp-badges">
+                  {o.status === "new" ? <span className="app-badge opp-new">New</span> : null}
+                  {o.mutual ? <span className="app-badge opp-mutual">Mutual fit</span> : null}
+                </div>
+              </div>
+              {o.reason ? <p className="opp-reason">{o.reason}</p> : null}
+              {o.company_description ? <p className="opp-desc">{o.company_description}</p> : null}
+              <dl className="opp-facts">
+                {o.company_offers.length ? (
+                  <>
+                    <dt>Offers</dt>
+                    <dd>{o.company_offers.slice(0, 6).join(", ")}</dd>
+                  </>
+                ) : null}
+                {o.company_regions.length ? (
+                  <>
+                    <dt>Serves</dt>
+                    <dd>{o.company_regions.join(", ")}</dd>
+                  </>
+                ) : null}
+              </dl>
+              <div className="opp-actions">
+                <OpportunityStatus id={o.id} status={o.status} />
+                <span className="muted opp-date">Shown {dateFmt.format(new Date(o.visible_from))}</span>
+              </div>
+              <details className="opp-notes">
+                <summary>Notes ({notes.get(o.id)?.length ?? 0})</summary>
+                {(notes.get(o.id) ?? []).map((note) => (
+                  <p key={note.id} className="opp-note">
+                    <strong>{note.author_id === userId ? "You" : (names.get(note.author_id ?? "") ?? "A colleague")}</strong>{" "}
+                    <span className="muted">{dateFmt.format(new Date(note.created_at))}</span>
+                    <br />
+                    {note.body}
+                  </p>
+                ))}
+                <form action={addOpportunityNoteAction} className="opp-note-form">
+                  <input type="hidden" name="id" value={o.id} />
+                  <input name="body" className="input" maxLength={2000} placeholder="Add a note (who you spoke to, next step…)" required />
+                  <button type="submit" className="btn btn-line md">
+                    Add
+                  </button>
+                </form>
+              </details>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}

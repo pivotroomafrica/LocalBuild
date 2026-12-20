@@ -7,6 +7,7 @@ import {
   updateOrganizationAction,
   type OrgFormState,
 } from "@/lib/org/actions";
+import { COMPANY_TYPES } from "@/lib/interests/constants";
 
 export const SIZE_OPTIONS = [
   { value: "1-10", label: "1–10 people" },
@@ -136,6 +137,9 @@ export type OrgProfile = {
   description: string | null;
   offers: string[];
   needs: string[];
+  company_type: string | null;
+  products_services: string[];
+  regions_served: string[];
 };
 
 /** Company profile (what others will match against in later phases). */
@@ -188,6 +192,25 @@ export function OrgProfileForm({ org, canEdit }: { org: OrgProfile; canEdit: boo
         <div className="field">
           <label htmlFor="s-offers">What you offer</label>
           <textarea id="s-offers" name="offers" className="input" rows={2} maxLength={1000} defaultValue={org.offers.join(", ")} placeholder="Freight forwarding, Cold storage" />
+        </div>
+        <div className="app-form-row">
+          <div className="field">
+            <label htmlFor="s-type">Company type</label>
+            <input id="s-type" name="company_type" className="input" list="s-type-list" maxLength={60} defaultValue={org.company_type ?? ""} placeholder="e.g. Distributor" />
+            <datalist id="s-type-list">
+              {COMPANY_TYPES.map((type) => (
+                <option key={type} value={type} />
+              ))}
+            </datalist>
+          </div>
+          <div className="field">
+            <label htmlFor="s-regions">Regions / cities you serve</label>
+            <input id="s-regions" name="regions_served" className="input" maxLength={600} defaultValue={org.regions_served.join(", ")} placeholder="Oromia, Adama, Addis Ababa" />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="s-products">Products and services</label>
+          <textarea id="s-products" name="products_services" className="input" rows={2} maxLength={1000} defaultValue={org.products_services.join(", ")} placeholder="Bottled juice, Cold-chain delivery" />
         </div>
         <div className="field">
           <label htmlFor="s-needs">What you&apos;re looking for</label>

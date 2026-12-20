@@ -1356,6 +1356,11 @@ export type Database = {
           verification_status: string
           verified_at: string | null
           website: string | null
+          plan: string
+          company_type: string | null
+          products_services: string[]
+          regions_served: string[]
+          matching_updated_at: string
         }
         Insert: {
           city?: string | null
@@ -1391,7 +1396,123 @@ export type Database = {
           open_to?: string[]
           size_range?: string | null
           website?: string | null
+          company_type?: string | null
+          products_services?: string[]
+          regions_served?: string[]
         }
+        Relationships: []
+      }
+      interests: {
+        Row: {
+          id: string
+          org_id: string
+          owner_user_id: string
+          title: string
+          raw_text: string
+          objective: string | null
+          category: string
+          industries: string[]
+          company_types: string[]
+          needs: string[]
+          regions: string[]
+          commercial_terms: string | null
+          qualifications: string | null
+          timeframe: string | null
+          constraints_text: string | null
+          status: string
+          visibility: string
+          created_at: string
+          updated_at: string
+          activated_at: string | null
+          last_activity_at: string
+          matching_updated_at: string
+          last_run_id: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      interest_ai_requests: {
+        Row: {
+          id: number
+          user_id: string
+          org_id: string | null
+          outcome: string
+          model: string | null
+          input_tokens: number | null
+          output_tokens: number | null
+          estimated_cost_usd: number | null
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          org_id?: string | null
+          outcome: string
+          model?: string | null
+          input_tokens?: number | null
+          output_tokens?: number | null
+          estimated_cost_usd?: number | null
+        }
+        Update: Record<string, never>
+        Relationships: []
+      }
+      weekly_runs: {
+        Row: {
+          id: string
+          week_start: string
+          status: string
+          paid_only: boolean
+          preview: Json
+          prepared_at: string
+          started_at: string | null
+          started_by: string | null
+          finished_at: string | null
+          released_at: string | null
+          released_by: string | null
+          skip_reason: string | null
+          interests_total: number
+          interests_done: number
+          pairs_scored: number
+          opportunities_created: number
+          explanations: number
+          cost_etb: number
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      opportunities: {
+        Row: {
+          id: string
+          interest_id: string
+          org_id: string
+          company_org_id: string
+          run_id: string | null
+          source: string
+          score: number
+          score_parts: Json
+          reason: string | null
+          reason_by_ai: boolean
+          status: string
+          visible_from: string | null
+          seen_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: Record<string, never>
+        Update: { reason?: string | null; reason_by_ai?: boolean; seen_at?: string | null }
+        Relationships: []
+      }
+      opportunity_notes: {
+        Row: { id: string; opportunity_id: string; author_id: string | null; body: string; created_at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      opportunity_events: {
+        Row: { id: number; opportunity_id: string; from_status: string | null; to_status: string; actor_id: string | null; at: string }
+        Insert: Record<string, never>
+        Update: Record<string, never>
         Relationships: []
       }
       organization_members: {
@@ -1678,6 +1799,57 @@ export type Database = {
         Returns: { user_id: string; full_name: string | null; role: string; areas: string[]; joined_at: string }[]
       }
       is_org_member: { Args: { p_org: string }; Returns: boolean }
+      admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
+      admin_set_org_verification: { Args: { p_org: string; p_status: string }; Returns: undefined }
+      interest_allowance: {
+        Args: { p_org: string }
+        Returns: { plan: string; monthly_limit: number; used_this_month: number }[]
+      }
+      save_interest: { Args: { p_org: string; p: Json; p_activate?: boolean; p_id?: string }; Returns: string }
+      set_interest_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      weekly_preview: { Args: { p_paid_only?: boolean }; Returns: Json }
+      weekly_prepare: { Args: Record<PropertyKey, never>; Returns: string }
+      weekly_start: { Args: { p_run: string; p_paid_only?: boolean }; Returns: undefined }
+      weekly_process_batch: { Args: { p_run: string; p_batch?: number }; Returns: number }
+      weekly_record_explanations: { Args: { p_run: string; p_count: number; p_cost_etb: number }; Returns: undefined }
+      weekly_release: { Args: { p_run: string }; Returns: string }
+      weekly_skip: { Args: { p_run: string; p_reason: string }; Returns: undefined }
+      weekly_qa_sample: {
+        Args: { p_run: string; p_n?: number }
+        Returns: {
+          opportunity_id: string
+          interest_title: string
+          interest_org: string
+          company_name: string
+          score: number
+          reason: string | null
+        }[]
+      }
+      my_opportunities: {
+        Args: { p_org: string }
+        Returns: {
+          id: string
+          interest_id: string
+          interest_title: string
+          status: string
+          score: number
+          reason: string | null
+          visible_from: string
+          seen_at: string | null
+          company_name: string
+          company_city: string | null
+          company_industry: string | null
+          company_type: string | null
+          company_offers: string[]
+          company_regions: string[]
+          company_description: string | null
+          company_verified: boolean
+          mutual: boolean
+          note_count: number
+        }[]
+      }
+      set_opportunity_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      add_opportunity_note: { Args: { p_id: string; p_body: string }; Returns: string }
       is_org_admin: { Args: { p_org: string }; Returns: boolean }
       normalize_phone: { Args: { p_phone: string }; Returns: string }
       manager_experts: {

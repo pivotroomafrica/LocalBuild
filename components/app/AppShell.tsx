@@ -27,6 +27,8 @@ export async function AppShell({
 
   const items: AppNavItem[] = [
     { href: "/app", label: "Find experts", icon: "travel_explore", exact: true },
+    { href: "/app/interests", label: "Interests", icon: "track_changes" },
+    { href: "/app/opportunities", label: "Opportunities", icon: "handshake" },
     { href: "/dashboard/sessions", label: "Sessions", icon: "event" },
     { href: "/app/team", label: "Team", icon: "group" },
   ];
