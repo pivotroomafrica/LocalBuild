@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
 import { setInterestStatusAction } from "@/lib/interests/actions";
-import { CATEGORY_LABEL, PLAN_LABEL, VISIBILITY_OPTIONS } from "@/lib/interests/constants";
+import { CATEGORY_LABEL, NOTED_TEXT, PLAN_LABEL, VISIBILITY_OPTIONS } from "@/lib/interests/constants";
 import { INTEREST_COLUMNS, getAllowance, type InterestRow } from "@/lib/interests/data";
 
 export const metadata = { title: "Interests — Pivotroom" };
@@ -48,9 +48,13 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
     .returns<InterestRow[]>();
   const interests = data ?? [];
   const ids = interests.map((i) => i.id);
-  const { data: opps } = ids.length
-    ? await supabase.from("opportunities").select("interest_id").in("interest_id", ids)
-    : { data: [] as { interest_id: string }[] };
+  const [{ data: opps }, { data: followups }] = await Promise.all([
+    ids.length
+      ? supabase.from("opportunities").select("interest_id").in("interest_id", ids)
+      : Promise.resolve({ data: [] as { interest_id: string }[] }),
+    supabase.rpc("my_interest_followups", { p_org: current.id }),
+  ]);
+  const noted = new Set((followups ?? []).map((f) => f.interest_id));
   const counts = new Map<string, number>();
   for (const o of opps ?? []) counts.set(o.interest_id, (counts.get(o.interest_id) ?? 0) + 1);
 
@@ -91,7 +95,7 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
         <section className="app-card">
           <h2>Your interests</h2>
           {mine.map((interest) => (
-            <InterestItem key={interest.id} interest={interest} count={counts.get(interest.id) ?? 0} own />
+            <InterestItem key={interest.id} interest={interest} count={counts.get(interest.id) ?? 0} noted={noted.has(interest.id)} own />
           ))}
         </section>
       ) : (
@@ -110,7 +114,7 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
         <section className="app-card">
           <h2>Shared with you by colleagues</h2>
           {shared.map((interest) => (
-            <InterestItem key={interest.id} interest={interest} count={counts.get(interest.id) ?? 0} own={false} />
+            <InterestItem key={interest.id} interest={interest} count={counts.get(interest.id) ?? 0} noted={noted.has(interest.id)} own={false} />
           ))}
         </section>
       ) : null}
@@ -118,7 +122,17 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
   );
 }
 
-function InterestItem({ interest, count, own }: { interest: InterestRow; count: number; own: boolean }) {
+function InterestItem({
+  interest,
+  count,
+  noted,
+  own,
+}: {
+  interest: InterestRow;
+  count: number;
+  noted: boolean;
+  own: boolean;
+}) {
   const visibility = VISIBILITY_OPTIONS.find((v) => v.value === interest.visibility)?.label ?? interest.visibility;
   const details = [
     CATEGORY_LABEL[interest.category],
@@ -138,13 +152,14 @@ function InterestItem({ interest, count, own }: { interest: InterestRow; count: 
             <Link href={`/app/opportunities?interest=${interest.id}`}>
               {count} {count === 1 ? "opportunity" : "opportunities"}
             </Link>
-          ) : interest.status === "active" ? (
-            "No matches yet"
+          ) : interest.status === "active" && !noted ? (
+            "Matching every week — new results on Mondays"
           ) : (
             ""
           )}
-          {own ? ` · Visible to: ${visibility}` : ""}
+          {own ? `${count || (interest.status === "active" && !noted) ? " · " : ""}Visible to: ${visibility}` : ""}
         </p>
+        {noted ? <p className="int-noted">{NOTED_TEXT}</p> : null}
       </div>
       {own ? (
         <div className="int-item-actions">

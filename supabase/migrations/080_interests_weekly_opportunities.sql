@@ -348,6 +348,7 @@ create table if not exists public.weekly_runs (
   pairs_scored integer not null default 0,
   opportunities_created integer not null default 0,
   explanations integer not null default 0,
+  unmet_interests integer not null default 0,
   cost_etb numeric(10, 2) not null default 0,
   constraint weekly_runs_status_check check (status in ('prepared', 'running', 'done', 'released', 'skipped'))
 );
@@ -375,7 +376,7 @@ create table if not exists public.opportunities (
   updated_at timestamptz not null default now(),
   constraint opportunities_status_check check (status in (
     'new', 'saved', 'reviewing', 'contacted', 'interested', 'meeting', 'negotiation', 'won', 'lost', 'dismissed')),
-  constraint opportunities_source_check check (source in ('weekly', 'instant', 'chat')),
+  constraint opportunities_source_check check (source in ('weekly', 'instant', 'chat', 'manual')),
   unique (interest_id, company_org_id)
 );
 create index if not exists opportunities_org_idx on public.opportunities (org_id, visible_from);
@@ -415,6 +416,27 @@ drop policy if exists opportunity_events_select on public.opportunity_events;
 create policy opportunity_events_select on public.opportunity_events for select to authenticated
   using (exists (select 1 from public.opportunities o where o.id = opportunity_id
                  and (select public.can_see_interest(o.interest_id))));
+
+-- Interests with no match in Pivotroom yet: the team looks for companies
+-- outside the app by hand. One row per interest.
+create table if not exists public.interest_followups (
+  interest_id uuid primary key references public.interests (id) on delete cascade,
+  run_id uuid references public.weekly_runs (id) on delete set null,
+  status text not null default 'open',
+  admin_note text,
+  first_unmet_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  handled_by uuid references auth.users (id) on delete set null,
+  constraint interest_followups_status_check check (status in ('open', 'searching', 'matched', 'closed')),
+  constraint interest_followups_note_length check (admin_note is null or char_length(admin_note) <= 2000)
+);
+create index if not exists interest_followups_status_idx on public.interest_followups (status, first_unmet_at);
+alter table public.interest_followups enable row level security;
+revoke all on public.interest_followups from anon, authenticated;
+grant select on public.interest_followups to authenticated;
+drop policy if exists interest_followups_admin on public.interest_followups;
+create policy interest_followups_admin on public.interest_followups for select to authenticated
+  using ((select public.is_admin()));
 
 -- ---------------------------------------------------------------------
 -- 4. Matching (database only)
@@ -611,6 +633,7 @@ declare
   v_done integer := 0;
   v_pairs integer := 0;
   v_new integer := 0;
+  v_unmet integer := 0;
 begin
   if auth.uid() is not null and not public.is_admin() then
     raise exception 'not authorized' using errcode = '42501';
@@ -634,6 +657,18 @@ begin
       on conflict (interest_id, company_org_id) do nothing;
       if found then v_new := v_new + 1; end if;
     end loop;
+    -- No match at all for this interest yet: never force one; note it for
+    -- the Pivotroom team to look outside the app (Admin -> Unmet interests).
+    if not exists (select 1 from public.opportunities op where op.interest_id = r.id) then
+      insert into public.interest_followups (interest_id, run_id) values (r.id, p_run)
+      on conflict (interest_id) do update
+        set run_id = excluded.run_id, updated_at = now(),
+            status = case when public.interest_followups.status = 'matched' then 'open' else public.interest_followups.status end;
+      v_unmet := v_unmet + 1;
+    else
+      update public.interest_followups set status = 'matched', updated_at = now()
+      where interest_id = r.id and status in ('open', 'searching');
+    end if;
     update public.interests set last_run_id = p_run where id = r.id;
     v_done := v_done + 1;
   end loop;
@@ -641,6 +676,7 @@ begin
   update public.weekly_runs
     set interests_done = interests_done + v_done, pairs_scored = pairs_scored + v_pairs,
         opportunities_created = opportunities_created + v_new,
+        unmet_interests = unmet_interests + v_unmet,
         status = case when v_done = 0 then 'done' else status end,
         finished_at = case when v_done = 0 then now() else finished_at end
     where id = p_run;
@@ -762,6 +798,90 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
+-- 6b. Unmet interests (no match yet)
+-- ---------------------------------------------------------------------
+-- What employees see: interests noted for the team, once that week's run
+-- is released (or the team has already started looking).
+create or replace function public.my_interest_followups(p_org uuid)
+returns table (interest_id uuid, status text, first_unmet_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select f.interest_id, f.status, f.first_unmet_at
+  from public.interest_followups f
+  join public.interests i on i.id = f.interest_id
+  left join public.weekly_runs w on w.id = f.run_id
+  where i.org_id = p_org and public.can_see_interest(i.id)
+    and f.status in ('open', 'searching')
+    and (f.status = 'searching' or w.status = 'released');
+$$;
+
+-- Admin list with the details needed to search outside the app.
+create or replace function public.admin_unmet_interests(p_status text default null)
+returns table (
+  interest_id uuid, status text, admin_note text, first_unmet_at timestamptz, updated_at timestamptz,
+  title text, raw_text text, category text, needs text[], regions text[], company_types text[], industries text[],
+  timeframe text, commercial_terms text, qualifications text, interest_status text,
+  org_name text, org_plan text, org_city text, owner_name text
+)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  return query
+    select f.interest_id, f.status, f.admin_note, f.first_unmet_at, f.updated_at,
+           i.title, i.raw_text, i.category, i.needs, i.regions, i.company_types, i.industries,
+           i.timeframe, i.commercial_terms, i.qualifications, i.status,
+           o.name, o.plan, o.city, p.full_name
+    from public.interest_followups f
+    join public.interests i on i.id = f.interest_id
+    join public.organizations o on o.id = i.org_id
+    left join public.profiles p on p.id = i.owner_user_id
+    where ((p_status is null and f.status in ('open', 'searching')) or f.status = p_status)
+      and (i.status <> 'archived' or p_status is not null)
+    order by f.first_unmet_at;
+end;
+$$;
+
+create or replace function public.admin_update_followup(p_interest uuid, p_status text, p_note text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  if p_status not in ('open', 'searching', 'matched', 'closed') then
+    raise exception 'invalid status' using errcode = '22023';
+  end if;
+  update public.interest_followups
+    set status = p_status, admin_note = nullif(left(trim(coalesce(p_note, '')), 2000), ''),
+        updated_at = now(), handled_by = auth.uid()
+    where interest_id = p_interest;
+end;
+$$;
+
+-- The team found a company (it has joined Pivotroom): deliver it now.
+create or replace function public.admin_add_opportunity(p_interest uuid, p_company_org uuid, p_reason text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_int public.interests;
+  v_id uuid;
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  select * into v_int from public.interests where id = p_interest;
+  if v_int.id is null then raise exception 'Interest not found.' using errcode = '22023'; end if;
+  if p_company_org = v_int.org_id then raise exception 'That is the same company.' using errcode = '22023'; end if;
+  if not exists (select 1 from public.organizations where id = p_company_org and verification_status = 'verified'
+                 and suspended_at is null) then
+    raise exception 'Only verified companies can be added.' using errcode = '22023';
+  end if;
+  insert into public.opportunities (interest_id, org_id, company_org_id, source, score, reason, visible_from)
+  values (p_interest, v_int.org_id, p_company_org, 'manual', 1,
+          coalesce(nullif(left(trim(coalesce(p_reason, '')), 400), ''), 'Found for you by the Pivotroom team.'), now())
+  on conflict (interest_id, company_org_id) do nothing
+  returning id into v_id;
+  if v_id is null then raise exception 'This company is already in their opportunities.' using errcode = '22023'; end if;
+  update public.interest_followups set status = 'matched', updated_at = now(), handled_by = auth.uid()
+  where interest_id = p_interest;
+  return v_id;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
 -- 7. Permissions
 -- ---------------------------------------------------------------------
 do $$
@@ -793,7 +913,11 @@ begin
     'weekly_qa_sample(uuid, integer)',
     'my_opportunities(uuid)',
     'set_opportunity_status(uuid, text)',
-    'add_opportunity_note(uuid, text)'
+    'add_opportunity_note(uuid, text)',
+    'my_interest_followups(uuid)',
+    'admin_unmet_interests(text)',
+    'admin_update_followup(uuid, text, text)',
+    'admin_add_opportunity(uuid, uuid, text)'
   ]
   loop
     execute format('revoke execute on function public.%s from public, anon', f);

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
 import { addOpportunityNoteAction } from "@/lib/interests/actions";
 import { getAllowance } from "@/lib/interests/data";
+import { NOTED_TEXT } from "@/lib/interests/constants";
 import { OpportunityStatus } from "@/components/app/OpportunityStatus";
 import type { Database } from "@/types/database";
 
@@ -28,7 +29,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
   if (typeof interestFilter === "string") all = all.filter((o) => o.interest_id === interestFilter);
 
   const ids = all.map((o) => o.id);
-  const [{ data: notesData }, { data: team }] = await Promise.all([
+  const [{ data: notesData }, { data: team }, { data: followups }, { data: notedInterests }] = await Promise.all([
     ids.length
       ? supabase
           .from("opportunity_notes")
@@ -37,7 +38,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
           .order("created_at", { ascending: true })
       : Promise.resolve({ data: [] as Note[] }),
     supabase.rpc("org_team", { p_org: current.id }),
+    supabase.rpc("my_interest_followups", { p_org: current.id }),
+    supabase.from("interests").select("id, title").eq("org_id", current.id).neq("status", "archived"),
   ]);
+  const titles = new Map((notedInterests ?? []).map((i) => [i.id, i.title]));
+  const noted = (followups ?? [])
+    .filter((f) => titles.has(f.interest_id) && (typeof interestFilter !== "string" || f.interest_id === interestFilter))
+    .map((f) => ({ id: f.interest_id, title: titles.get(f.interest_id)! }));
   const names = new Map((team ?? []).map((m) => [m.user_id, m.full_name ?? "A colleague"]));
   const notes = new Map<string, Note[]>();
   for (const note of notesData ?? []) notes.set(note.opportunity_id, [...(notes.get(note.opportunity_id) ?? []), note]);
@@ -81,7 +88,19 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
         </Link>
       </nav>
 
-      {!shown.length ? (
+      {noted.length && tab !== "pipeline" ? (
+        <section className="app-card opp-noted" role="status">
+          {noted.map((n) => (
+            <p key={n.id}>
+              <strong>{n.title}</strong>
+              <br />
+              {NOTED_TEXT}
+            </p>
+          ))}
+        </section>
+      ) : null}
+
+      {!shown.length && !(noted.length && tab !== "pipeline") ? (
         <section className="app-card">
           {allowance.limit === 0 ? (
             <p className="muted" style={{ margin: 0 }}>

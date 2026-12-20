@@ -106,3 +106,8 @@ export const PLAN_LABEL: Record<string, string> = {
   growth: "Growth",
   scale: "Scale",
 };
+
+/** Shown when weekly matching found no company for an interest: we never
+ * force a weak match; the Pivotroom team looks outside the app. */
+export const NOTED_TEXT =
+  "No match in Pivotroom yet. We've taken note of this need, and our team is now looking for potential matches outside the app. Please wait — we'll let you know.";

@@ -679,3 +679,20 @@
     justify-content: flex-start;
   }
 }
+.pr .int-noted,
+.pr .opp-noted p {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7e6;
+  color: #6b4a00;
+  font-size: 14px;
+}
+.pr .opp-noted {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.pr .opp-noted p {
+  margin: 0;
+}

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { describeSupabaseError } from "@/lib/supabase/errors";
@@ -226,4 +227,37 @@ export async function setOrgPlanAction(formData: FormData) {
   if (a.error) console.error(`setOrgPlanAction: ${describeSupabaseError(a.error)}`);
   if (b.error) console.error(`setOrgVerificationAction: ${describeSupabaseError(b.error)}`);
   revalidatePath("/admin/companies");
+}
+
+/** Unmet interests: status and note (Admin → Unmet interests). */
+export async function updateFollowupAction(formData: FormData) {
+  const ctx = await adminClient();
+  if ("error" in ctx) return;
+  const { error } = await ctx.supabase.rpc("admin_update_followup", {
+    p_interest: String(formData.get("interest") ?? ""),
+    p_status: String(formData.get("status") ?? ""),
+    p_note: String(formData.get("note") ?? ""),
+  });
+  if (error) console.error(`updateFollowupAction: ${describeSupabaseError(error)}`);
+  revalidatePath("/admin/unmet");
+}
+
+/** The team found a company that is now on Pivotroom: deliver it at once. */
+export async function addManualMatchAction(_prev: WeeklyActionResult | null, formData: FormData): Promise<WeeklyActionResult> {
+  const ctx = await adminClient();
+  if ("error" in ctx) return { ok: false, error: ctx.error! };
+  const company = String(formData.get("company") ?? "");
+  if (!company) return { ok: false, error: "Choose the company." };
+  const { error } = await ctx.supabase.rpc("admin_add_opportunity", {
+    p_interest: String(formData.get("interest") ?? ""),
+    p_company_org: company,
+    p_reason: String(formData.get("reason") ?? ""),
+  });
+  if (error) {
+    console.error(`addManualMatchAction: ${describeSupabaseError(error)}`);
+    return { ok: false, error: friendly(error) };
+  }
+  revalidatePath("/admin/unmet");
+  // The interest moves to the Matched tab, so confirm at page level.
+  redirect("/admin/unmet?added=1");
 }

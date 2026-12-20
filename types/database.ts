@@ -1475,6 +1475,7 @@ export type Database = {
           pairs_scored: number
           opportunities_created: number
           explanations: number
+          unmet_interests: number
           cost_etb: number
         }
         Insert: Record<string, never>
@@ -1501,6 +1502,20 @@ export type Database = {
         }
         Insert: Record<string, never>
         Update: { reason?: string | null; reason_by_ai?: boolean; seen_at?: string | null }
+        Relationships: []
+      }
+      interest_followups: {
+        Row: {
+          interest_id: string
+          run_id: string | null
+          status: string
+          admin_note: string | null
+          first_unmet_at: string
+          updated_at: string
+          handled_by: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
         Relationships: []
       }
       opportunity_notes: {
@@ -1848,6 +1863,37 @@ export type Database = {
           note_count: number
         }[]
       }
+      my_interest_followups: {
+        Args: { p_org: string }
+        Returns: { interest_id: string; status: string; first_unmet_at: string }[]
+      }
+      admin_unmet_interests: {
+        Args: { p_status?: string }
+        Returns: {
+          interest_id: string
+          status: string
+          admin_note: string | null
+          first_unmet_at: string
+          updated_at: string
+          title: string
+          raw_text: string
+          category: string
+          needs: string[]
+          regions: string[]
+          company_types: string[]
+          industries: string[]
+          timeframe: string | null
+          commercial_terms: string | null
+          qualifications: string | null
+          interest_status: string
+          org_name: string
+          org_plan: string
+          org_city: string | null
+          owner_name: string | null
+        }[]
+      }
+      admin_update_followup: { Args: { p_interest: string; p_status: string; p_note: string }; Returns: undefined }
+      admin_add_opportunity: { Args: { p_interest: string; p_company_org: string; p_reason: string }; Returns: string }
       set_opportunity_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
       add_opportunity_note: { Args: { p_id: string; p_body: string }; Returns: string }
       is_org_admin: { Args: { p_org: string }; Returns: boolean }

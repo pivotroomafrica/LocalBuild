@@ -116,6 +116,13 @@ export default async function AdminWeeklyPage() {
               <strong>{n(open.opportunities_created)} new opportunities</strong>. AI explanations: {n(open.explanations)} ·
               cost {open.cost_etb} ETB.
             </p>
+            {open.unmet_interests ? (
+              <p style={{ margin: 0 }}>
+                {n(open.unmet_interests)} {open.unmet_interests === 1 ? "interest has" : "interests have"} no match in
+                Pivotroom yet — added to <Link href="/admin/unmet">Unmet interests</Link>. After release, those employees
+                are told we&apos;re looking outside the app.
+              </p>
+            ) : null}
             {sample?.length ? (
               <div className="wk-sample">
                 <h3>Check a sample ({sample.length})</h3>

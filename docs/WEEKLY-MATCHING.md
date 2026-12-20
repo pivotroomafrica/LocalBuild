@@ -17,6 +17,20 @@ If nobody starts the run, nothing is delivered that week until someone
 does (owner decision: delay, no auto-start). **Skip this week** records a
 reason instead.
 
+## No match? Never force one
+
+An interest with no match at all after a run goes to **Admin → Unmet
+interests** (the menu shows how many are new). Once that week is released, the
+employee sees: "No match in Pivotroom yet. We've taken note of this need, and
+our team is now looking for potential matches outside the app. Please wait —
+we'll let you know."
+
+The team sets the status (New → Searching → Closed) and keeps notes. When a
+company that was found joins Pivotroom and is verified, **Add as match**
+delivers it to the employee at once with the team's reason, and the interest
+moves to Matched. If a later weekly run finds a match on its own, it moves to
+Matched automatically.
+
 ## Scheduling the Saturday prepare (once, after migration 080)
 
 Run in the Supabase SQL editor of the **Pivotroom** project (pg_cron must be
