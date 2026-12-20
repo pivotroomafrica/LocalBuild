@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { InterestBrief } from "@/lib/interests/brief";
+import type { TrialInfo, TrialState } from "@/lib/interests/trial";
 
 export type InterestRow = {
   id: string;
@@ -18,13 +19,14 @@ export type InterestRow = {
   constraints_text: string | null;
   status: string;
   visibility: string;
+  trial: boolean;
   activated_at: string | null;
   last_activity_at: string;
 };
 
 export const INTEREST_COLUMNS =
   "id, owner_user_id, title, raw_text, objective, category, industries, company_types, needs, regions, " +
-  "commercial_terms, qualifications, timeframe, constraints_text, status, visibility, activated_at, last_activity_at";
+  "commercial_terms, qualifications, timeframe, constraints_text, status, visibility, trial, activated_at, last_activity_at";
 
 export function toBrief(row: InterestRow): InterestBrief {
   return {
@@ -49,4 +51,28 @@ export async function getAllowance(orgId: string) {
   const limit = row?.monthly_limit ?? 0;
   const used = row?.used_this_month ?? 0;
   return { plan: row?.plan ?? "free", limit, used, left: Math.max(0, limit - used) };
+}
+
+/** The company's free-trial status (see lib/interests/trial.ts). */
+export async function getTrial(orgId: string): Promise<TrialInfo> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("trial_info", { p_org: orgId });
+  const row = data?.[0];
+  return {
+    state: (row?.state ?? "none") as TrialState,
+    startedAt: row?.started_at ?? null,
+    firstMatchAt: row?.first_match_at ?? null,
+    endsAt: row?.ends_at ?? null,
+    visibleCount: row?.visible_count ?? 0,
+    lockedCount: row?.locked_count ?? 0,
+    rewritesLeft: row?.rewrites_left ?? 0,
+    bonusUntil: row?.bonus_until ?? null,
+    bonusMonth: row?.bonus_month ?? false,
+    usedElsewhere: row?.used_elsewhere ?? false,
+  };
+}
+
+/** A free company that can still start its trial. */
+export function canStartTrial(trial: TrialInfo): boolean {
+  return trial.state === "available" && !trial.usedElsewhere;
 }

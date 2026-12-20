@@ -3,6 +3,7 @@ import { setOrgPlanAction } from "@/lib/admin/weekly";
 import { MATCHABLE_AT, profileCompleteness } from "@/lib/interests/completeness";
 import { PLAN_LABEL } from "@/lib/interests/constants";
 import "../weekly/weekly.css";
+import { nowMs, trialDate, trialStateOf, type TrialState } from "@/lib/interests/trial";
 
 export const metadata = { title: "Companies" };
 
@@ -15,11 +16,12 @@ export default async function AdminCompaniesPage() {
   const { data } = await supabase
     .from("organizations")
     .select(
-      "id, name, industry, company_type, city, description, offers, products_services, regions_served, plan, verification_status, suspended_at, created_at",
+      "id, name, industry, company_type, city, description, offers, products_services, regions_served, plan, verification_status, suspended_at, created_at, trial_started_at, trial_first_match_at, trial_ends_at, trial_converted_at, bonus_month",
     )
     .order("created_at", { ascending: false })
     .limit(200);
   const orgs = data ?? [];
+  const now = nowMs();
 
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -27,7 +29,9 @@ export default async function AdminCompaniesPage() {
         <h1 className="ws-h1">Companies</h1>
         <p className="muted" style={{ margin: 0 }}>
           A company appears in weekly opportunities when it is verified and its profile is at least {MATCHABLE_AT}%
-          complete. Interests need a Starter, Growth or Scale plan.
+          complete. Interests need a Starter, Growth or Scale plan, or the one-interest free trial. Setting a paid plan
+          unlocks a trial company&apos;s locked matches; within 7 days of the trial&apos;s end it also earns the 13th
+          month (shown below — add it when you invoice).
         </p>
       </div>
       <section className="panel">
@@ -81,6 +85,7 @@ export default async function AdminCompaniesPage() {
                             Save
                           </button>
                         </form>
+                        <TrialLine org={org} now={now} />
                       </td>
                     </tr>
                   );
@@ -95,5 +100,39 @@ export default async function AdminCompaniesPage() {
         )}
       </section>
     </div>
+  );
+}
+
+const TRIAL_LABEL: Record<TrialState, string> = {
+  available: "",
+  none: "",
+  waiting: "Free trial: waiting for a first match",
+  active: "Free trial: active",
+  ended: "Free trial: ended",
+  converted: "Chose a plan after the free trial",
+};
+
+function TrialLine({
+  org,
+  now,
+}: {
+  org: {
+    plan: string;
+    trial_started_at: string | null;
+    trial_first_match_at: string | null;
+    trial_ends_at: string | null;
+    bonus_month: boolean;
+  };
+  now: number;
+}) {
+  const state = trialStateOf(org, now);
+  const label = TRIAL_LABEL[state];
+  if (!label) return null;
+  return (
+    <p className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+      {label}
+      {state === "active" || state === "ended" ? ` (ends ${trialDate(org.trial_ends_at)})` : ""}
+      {org.bonus_month ? " · 13th month earned" : ""}
+    </p>
   );
 }

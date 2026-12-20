@@ -59,3 +59,30 @@ To remove it: `select cron.unschedule('pivotroom-weekly-prepare');`
 Free: no interests. Starter 2, Growth 8, Scale 16 new interests per company
 per month (Addis calendar month). Reactivating a paused interest doesn't use
 allowance. Until billing exists, an admin sets the plan in Admin → Companies.
+
+## Free trial (owner decision 2026-12-20)
+
+A company on the free plan can try interests once:
+
+- **One interest.** Approving it starts the trial and shows up to **3
+  matching companies straight away** (no AI; the reason comes from the
+  match itself).
+- **First Monday:** up to **3 more** (never more than 6 visible in the whole
+  trial).
+- **Following Monday:** up to 5 more are found but **locked**. The company
+  sees only the count ("5 more companies fit … choose a plan to see them").
+- **14 days from the first match.** If nothing fits yet, the clock doesn't
+  start and the interest keeps being matched weekly.
+- **One rewrite**, which looks for new matches straight away.
+- **One trial per person**, whichever company they start it for.
+- **No manual search** for trial interests (they never go on the Unmet list).
+- **At most 5 AI structuring calls** per trial company, then the rule-based
+  brief.
+- **Conversion:** when an admin sets a paid plan in Admin → Companies, the
+  locked matches unlock straight away. If that happens during the trial or
+  within 7 days after it ends, the company has earned the **13th month**
+  (shown on Admin → Companies; add it when invoicing). The trial interest
+  doesn't count against the plan's monthly interests.
+
+The weekly run includes trial interests even when it is started for paid
+plans only, until their Monday matches and the locked teaser are done.

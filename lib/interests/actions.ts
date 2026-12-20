@@ -6,6 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service";
 import { describeSupabaseError } from "@/lib/supabase/errors";
 import { openAIJson, type OpenAIJsonResult } from "@/lib/ai/openai";
 import { COMPANY_TYPES, INTEREST_CATEGORIES } from "@/lib/interests/constants";
+import { TRIAL } from "@/lib/interests/trial";
 import {
   cleanBrief,
   heuristicBrief,
@@ -37,9 +38,18 @@ function serviceClient() {
   }
 }
 
-async function underCap(userId: string): Promise<boolean> {
+async function underCap(userId: string, trialOrgId: string | null): Promise<boolean> {
   const service = serviceClient();
   if (!service) return false;
+  if (trialOrgId) {
+    // Free trial: a few AI calls per company in total, then the rule-based brief.
+    const { count, error } = await service
+      .from("interest_ai_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", trialOrgId)
+      .eq("outcome", "ai");
+    if (error || (count ?? 0) >= TRIAL.aiCalls) return false;
+  }
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count, error } = await service
     .from("interest_ai_requests")
@@ -121,8 +131,25 @@ export async function structureInterestAction(orgId: string, raw: string): Promi
   if (!user) return { ok: false, error: "Please sign in again." };
   const { data: allowance, error } = await supabase.rpc("interest_allowance", { p_org: orgId });
   if (error || !allowance?.[0]) return { ok: false, error: GENERIC };
+  let trialOrgId: string | null = null;
   if (allowance[0].monthly_limit === 0) {
-    return { ok: false, error: "Interests are part of the Starter, Growth and Scale plans." };
+    const { data: trial } = await supabase.rpc("trial_info", { p_org: orgId });
+    const t = trial?.[0];
+    if (t?.state !== "available") {
+      return {
+        ok: false,
+        error:
+          t?.state === "ended"
+            ? "Your free trial has ended. Choose a plan to keep getting opportunities."
+            : t?.state === "waiting" || t?.state === "active"
+              ? "Your free trial includes one interest. Choose a plan to add more."
+              : "Interests are part of the Starter, Growth and Scale plans.",
+      };
+    }
+    if (t.used_elsewhere) {
+      return { ok: false, error: "You have already used a free trial with another company. Choose a plan to continue." };
+    }
+    trialOrgId = orgId;
   }
 
   const fallback = (): StructureResult => {
@@ -130,7 +157,7 @@ export async function structureInterestAction(orgId: string, raw: string): Promi
     return { ok: true, brief, questions: missingQuestions(brief), source: "fallback" };
   };
   if (!process.env.OPENAI_API_KEY?.trim()) return fallback();
-  if (!(await underCap(user.id))) {
+  if (!(await underCap(user.id, trialOrgId))) {
     await logUsage(user.id, orgId, "rate_limited");
     return fallback();
   }

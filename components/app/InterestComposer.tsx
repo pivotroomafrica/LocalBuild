@@ -49,11 +49,14 @@ export function InterestComposer({
   initial,
   allowanceLeft,
   monthlyLimit,
+  trial,
 }: {
   orgId: string;
   initial?: ComposerInitial;
   allowanceLeft: number;
   monthlyLimit: number;
+  /** Free trial: starting it, or its one rewrite (rewritesLeft 0 = no more changes). */
+  trial?: { kind: "start" } | { kind: "rewrite"; rewritesLeft: number };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -69,6 +72,7 @@ export function InterestComposer({
   const isActive = initial?.status === "active";
   const isPaused = initial?.status === "paused";
   const needsAllowance = !initial || initial.status === "draft";
+  const rewriteBlocked = trial?.kind === "rewrite" && trial.rewritesLeft <= 0;
 
   function understand() {
     setError(null);
@@ -120,7 +124,11 @@ export function InterestComposer({
         setError(result.error);
         return;
       }
-      router.push(`/app/interests?saved=${result.activated ? "active" : "draft"}`);
+      router.push(
+        trial && result.activated
+          ? `/app/opportunities?trial=${trial.kind === "start" ? "started" : "rewritten"}`
+          : `/app/interests?saved=${result.activated ? "active" : "draft"}`,
+      );
       router.refresh();
     });
   }
@@ -284,10 +292,18 @@ export function InterestComposer({
           <button
             type="button"
             className="btn btn-ink md"
-            disabled={pending || (needsAllowance && allowanceLeft <= 0)}
+            disabled={pending || (needsAllowance && allowanceLeft <= 0) || rewriteBlocked}
             onClick={() => save(true)}
           >
-            {pending ? "Saving…" : isActive ? "Save changes" : "Approve and start matching"}
+            {pending
+              ? "Saving…"
+              : isActive
+                ? trial?.kind === "rewrite"
+                  ? "Save and show new matches"
+                  : "Save changes"
+                : trial?.kind === "start"
+                  ? "Approve and start my free trial"
+                  : "Approve and start matching"}
           </button>
         )}
         {!isActive && !isPaused ? (
@@ -301,7 +317,18 @@ export function InterestComposer({
           </button>
         ) : null}
       </div>
-      {needsAllowance ? (
+      {trial?.kind === "start" && needsAllowance ? (
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+          Free trial: we show up to 3 matching companies straight away and up to 3 more next Monday at 8:00. Your 14
+          days start with the first match.
+        </p>
+      ) : trial?.kind === "rewrite" ? (
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+          {rewriteBlocked
+            ? "You've used your one rewrite in the free trial. Choose a plan to change interests or add more."
+            : "In the free trial you can rewrite this interest once. Saving looks for new matches straight away (up to 6 in the whole trial)."}
+        </p>
+      ) : needsAllowance ? (
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>
           {allowanceLeft > 0
             ? `Approving uses 1 of your company's ${monthlyLimit} new interests this month (${allowanceLeft} left). Matching runs every week; results arrive Monday 8:00.`

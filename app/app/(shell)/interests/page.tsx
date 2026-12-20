@@ -3,7 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
 import { setInterestStatusAction } from "@/lib/interests/actions";
 import { CATEGORY_LABEL, NOTED_TEXT, PLAN_LABEL, VISIBILITY_OPTIONS } from "@/lib/interests/constants";
-import { INTEREST_COLUMNS, getAllowance, type InterestRow } from "@/lib/interests/data";
+import { INTEREST_COLUMNS, canStartTrial, getAllowance, getTrial, type InterestRow } from "@/lib/interests/data";
+import { TRIAL } from "@/lib/interests/trial";
+import { TrialBanner } from "@/components/app/TrialBanner";
 
 export const metadata = { title: "Interests — Pivotroom" };
 
@@ -13,8 +15,69 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
   const { current, userId } = await requireOrg();
   const { saved } = await searchParams;
   const allowance = await getAllowance(current.id);
+  const trial = allowance.limit === 0 ? await getTrial(current.id) : null;
+  const onTrial = trial !== null && ["waiting", "active", "ended"].includes(trial.state);
 
-  if (allowance.limit === 0) {
+  if (trial && canStartTrial(trial)) {
+    const supabase = await createClient();
+    const { data: draft } = await supabase
+      .from("interests")
+      .select("id, owner_user_id, title")
+      .eq("org_id", current.id)
+      .eq("trial", true)
+      .neq("status", "archived")
+      .maybeSingle();
+    return (
+      <div className="app-page">
+        <h1 className="app-h1">Interests</h1>
+        <p className="app-sub">Tell Pivotroom what your company is looking for. We keep looking every week.</p>
+        <section className="app-card trial-offer">
+          <p className="trial-kicker">Free trial — no payment needed</p>
+          <h2>See who fits your business, starting today</h2>
+          <ul>
+            <li>
+              <span className="ms" aria-hidden="true">edit_note</span>
+              <span>Write one thing your company is looking for — distributors, suppliers, buyers, financing.</span>
+            </li>
+            <li>
+              <span className="ms" aria-hidden="true">bolt</span>
+              <span>Get up to {TRIAL.firstLook} verified companies that fit straight away, with the reason why.</span>
+            </li>
+            <li>
+              <span className="ms" aria-hidden="true">event_repeat</span>
+              <span>Get up to {TRIAL.perMonday} more next Monday at 8:00 — and see how many more we find after that.</span>
+            </li>
+            <li>
+              <span className="ms" aria-hidden="true">workspace_premium</span>
+              <span>
+                Choose a plan during the trial or within {TRIAL.bonusDays} days after: 13 months for the price of 12.
+              </span>
+            </li>
+          </ul>
+          {draft ? (
+            draft.owner_user_id === userId ? (
+              <Link href={`/app/interests/${draft.id}`} className="btn btn-ink md">
+                Continue &ldquo;{draft.title}&rdquo;
+              </Link>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                A colleague has started your company&apos;s free-trial interest (&ldquo;{draft.title}&rdquo;).
+              </p>
+            )
+          ) : (
+            <Link href="/app/interests/new" className="btn btn-ink md">
+              Start my free trial
+            </Link>
+          )}
+          <p className="muted" style={{ margin: "14px 0 0", fontSize: 14 }}>
+            One interest, {TRIAL.days} days from the first match, one rewrite. One free trial per person.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  if (allowance.limit === 0 && !onTrial) {
     return (
       <div className="app-page">
         <h1 className="app-h1">Interests</h1>
@@ -29,6 +92,9 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
           <p className="muted">
             Interests are part of the Starter (2 a month), Growth (8) and Scale (16) plans. Your company is on the{" "}
             {PLAN_LABEL[allowance.plan] ?? allowance.plan}. Other companies can still find you.
+            {trial?.usedElsewhere && trial.state === "available"
+              ? " You have already used a free trial with another company."
+              : ""}
           </p>
           <Link href="/#pricing" className="btn btn-ink md">
             Choose a plan to start
@@ -70,16 +136,22 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
             What your company is looking for. Matching runs every week; new results arrive Monday at 8:00.
           </p>
         </div>
-        <Link href="/app/interests/new" className="btn btn-ink md">
-          New interest
-        </Link>
+        {allowance.limit > 0 ? (
+          <Link href="/app/interests/new" className="btn btn-ink md">
+            New interest
+          </Link>
+        ) : null}
       </div>
-      <p className="int-allowance">
-        <strong>
-          {allowance.used} of {allowance.limit}
-        </strong>{" "}
-        new interests used this month ({PLAN_LABEL[allowance.plan] ?? allowance.plan} plan). Resets on the 1st.
-      </p>
+      {trial && onTrial ? (
+        <TrialBanner trial={trial} interestTitle={interests.find((i) => i.trial)?.title} />
+      ) : (
+        <p className="int-allowance">
+          <strong>
+            {allowance.used} of {allowance.limit}
+          </strong>{" "}
+          new interests used this month ({PLAN_LABEL[allowance.plan] ?? allowance.plan} plan). Resets on the 1st.
+        </p>
+      )}
 
       {saved === "active" ? (
         <p className="notice ok" role="status">

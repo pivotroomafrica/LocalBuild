@@ -1361,6 +1361,14 @@ export type Database = {
           products_services: string[]
           regions_served: string[]
           matching_updated_at: string
+          trial_started_at: string | null
+          trial_first_match_at: string | null
+          trial_ends_at: string | null
+          trial_weekly_done: boolean
+          trial_teaser_done: boolean
+          trial_rewrites: number
+          trial_converted_at: string | null
+          bonus_month: boolean
         }
         Insert: {
           city?: string | null
@@ -1421,6 +1429,7 @@ export type Database = {
           constraints_text: string | null
           status: string
           visibility: string
+          trial: boolean
           created_at: string
           updated_at: string
           activated_at: string | null
@@ -1494,6 +1503,7 @@ export type Database = {
           score_parts: Json
           reason: string | null
           reason_by_ai: boolean
+          locked: boolean
           status: string
           visible_from: string | null
           seen_at: string | null
@@ -1819,6 +1829,21 @@ export type Database = {
       interest_allowance: {
         Args: { p_org: string }
         Returns: { plan: string; monthly_limit: number; used_this_month: number }[]
+      }
+      trial_info: {
+        Args: { p_org: string }
+        Returns: {
+          state: string
+          started_at: string | null
+          first_match_at: string | null
+          ends_at: string | null
+          visible_count: number
+          locked_count: number
+          rewrites_left: number
+          bonus_until: string | null
+          bonus_month: boolean
+          used_elsewhere: boolean
+        }[]
       }
       save_interest: { Args: { p_org: string; p: Json; p_activate?: boolean; p_id?: string }; Returns: string }
       set_interest_status: { Args: { p_id: string; p_status: string }; Returns: undefined }

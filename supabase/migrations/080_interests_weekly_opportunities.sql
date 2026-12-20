@@ -11,6 +11,11 @@
 --
 -- Plans: free (no interests), starter 2 / growth 8 / scale 16 new interests
 -- per company per month; interests pause after 90 days without activity.
+-- Free trial (owner decision 2026-12-20, section 2b): a free company gets
+-- ONE interest: up to 3 matches straight away, up to 3 more on the next
+-- Monday, then the following Monday's matches are found but LOCKED (count
+-- only) until the company picks a plan. 14 days from the first match; one
+-- rewrite; one trial per person; no manual search for trial interests.
 -- Requires 079. Non-destructive: new columns, tables and functions only.
 
 -- ---------------------------------------------------------------------
@@ -22,7 +27,17 @@ alter table public.organizations
   add column if not exists products_services text[] not null default '{}',
   add column if not exists regions_served text[] not null default '{}',
   add column if not exists search_doc tsvector,
-  add column if not exists matching_updated_at timestamptz not null default now();
+  add column if not exists matching_updated_at timestamptz not null default now(),
+  -- Free trial (section 2b)
+  add column if not exists trial_started_at timestamptz,
+  add column if not exists trial_first_match_at timestamptz,
+  add column if not exists trial_ends_at timestamptz,
+  add column if not exists trial_weekly_done boolean not null default false,
+  add column if not exists trial_teaser_done boolean not null default false,
+  add column if not exists trial_rewrites integer not null default 0,
+  add column if not exists trial_converted_at timestamptz,
+  -- Chose a plan during the trial or within 7 days after: 13 months for 12.
+  add column if not exists bonus_month boolean not null default false;
 
 alter table public.organizations drop constraint if exists organizations_plan_check;
 alter table public.organizations
@@ -79,11 +94,22 @@ $$;
 
 -- Pivotroom admins set a company's plan and verification (billing and the
 -- verification queue come later; this is the switch they will use).
+-- Choosing a paid plan after a free trial unlocks the locked matches and,
+-- within 7 days of the trial's end, earns the 13th month.
 create or replace function public.admin_set_org_plan(p_org uuid, p_plan text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
-  update public.organizations set plan = p_plan where id = p_org;
+  update public.organizations set
+    plan = p_plan,
+    bonus_month = bonus_month or (p_plan <> 'free' and trial_started_at is not null and trial_converted_at is null
+                                  and (trial_ends_at is null or now() <= trial_ends_at + interval '7 days')),
+    trial_converted_at = case when p_plan <> 'free' and trial_started_at is not null and trial_converted_at is null
+                              then now() else trial_converted_at end
+  where id = p_org;
+  if p_plan <> 'free' then
+    update public.opportunities set locked = false, updated_at = now() where org_id = p_org and locked;
+  end if;
 end;
 $$;
 create or replace function public.admin_set_org_verification(p_org uuid, p_status text)
@@ -118,6 +144,7 @@ create table if not exists public.interests (
   constraints_text text,
   status text not null default 'draft',
   visibility text not null default 'admins',
+  trial boolean not null default false,           -- the free-trial interest
   query_doc tsvector,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -198,11 +225,36 @@ begin
   return query
     select o.plan, public.interest_monthly_limit(o.plan),
       (select count(*)::integer from public.interests i
-        where i.org_id = p_org and i.activated_at is not null
+        where i.org_id = p_org and i.activated_at is not null and not i.trial
           and date_trunc('month', i.activated_at at time zone 'Africa/Addis_Ababa')
             = date_trunc('month', now() at time zone 'Africa/Addis_Ababa'))
     from public.organizations o where o.id = p_org;
 end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2b. Free trial
+-- ---------------------------------------------------------------------
+-- One free trial per person, whichever company they start it for.
+create table if not exists public.trial_claims (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  org_id uuid not null references public.organizations (id) on delete cascade,
+  claimed_at timestamptz not null default now()
+);
+alter table public.trial_claims enable row level security;
+revoke all on public.trial_claims from anon, authenticated;
+
+-- available: free, never tried. waiting: trial interest approved, no match
+-- yet (the 14 days haven't started). active: in the 14 days. ended: over,
+-- no plan. converted: chose a plan after a trial. none: paid, no trial.
+create or replace function public.org_trial_state(o public.organizations)
+returns text language sql stable as $$
+  select case
+    when o.plan <> 'free' then case when o.trial_started_at is not null then 'converted' else 'none' end
+    when o.trial_started_at is null then 'available'
+    when o.trial_first_match_at is null then 'waiting'
+    when now() < o.trial_ends_at then 'active'
+    else 'ended' end;
 $$;
 
 -- Clean one free-text list from the app: trimmed, non-empty, max 12 x 80.
@@ -225,14 +277,14 @@ declare
   v_id uuid := p_id;
   v_existing public.interests;
   v_used integer;
+  v_state text;
+  v_trial boolean := false;
 begin
   if v_user is null or not public.is_org_member(p_org) then
     raise exception 'not authorized' using errcode = '42501';
   end if;
-  select * into v_org from public.organizations where id = p_org;
-  if public.interest_monthly_limit(v_org.plan) = 0 then
-    raise exception 'Interests are part of the Starter, Growth and Scale plans.' using errcode = '22023';
-  end if;
+  select * into v_org from public.organizations where id = p_org for update;
+  v_state := public.org_trial_state(v_org);
   if v_id is not null then
     select * into v_existing from public.interests where id = v_id;
     if v_existing.id is null or v_existing.owner_user_id <> v_user or v_existing.org_id <> p_org then
@@ -240,8 +292,37 @@ begin
     end if;
   end if;
 
+  if public.interest_monthly_limit(v_org.plan) = 0 then
+    -- Free plan: only the one free-trial interest (section 2b).
+    if v_state = 'available' then
+      if v_existing.id is not null and not v_existing.trial then
+        raise exception 'not authorized' using errcode = '42501';
+      end if;
+      if exists (select 1 from public.trial_claims c where c.user_id = v_user and c.org_id <> p_org) then
+        raise exception 'You have already used a free trial with another company. Choose a plan to continue.'
+          using errcode = '22023';
+      end if;
+      if v_id is null and exists (select 1 from public.interests i
+                                  where i.org_id = p_org and i.trial and i.status <> 'archived') then
+        raise exception 'Your free trial includes one interest. Open the one your company already started.'
+          using errcode = '22023';
+      end if;
+      v_trial := true;
+    elsif v_state in ('waiting', 'active') and v_existing.trial and v_existing.activated_at is not null then
+      if v_org.trial_rewrites >= 1 then
+        raise exception 'Your free trial lets you rewrite your interest once. Choose a plan to add or change interests.'
+          using errcode = '22023';
+      end if;
+      v_trial := true;
+    elsif v_state in ('waiting', 'active') then
+      raise exception 'Your free trial includes one interest. Choose a plan to add more.' using errcode = '22023';
+    elsif v_state = 'ended' then
+      raise exception 'Your free trial has ended. Choose a plan to keep getting opportunities.' using errcode = '22023';
+    else
+      raise exception 'Interests are part of the Starter, Growth and Scale plans.' using errcode = '22023';
+    end if;
   -- Approving a never-active interest uses one of this month's allowance.
-  if p_activate and (v_existing.id is null or v_existing.activated_at is null) then
+  elsif p_activate and (v_existing.id is null or v_existing.activated_at is null) then
     select used_this_month into v_used from public.interest_allowance(p_org);
     if v_used >= public.interest_monthly_limit(v_org.plan) then
       raise exception 'Your company has used this month''s % new interests. You can add more on the 1st, or pause/edit an existing one.',
@@ -250,8 +331,8 @@ begin
   end if;
 
   if v_id is null then
-    insert into public.interests (org_id, owner_user_id, title, raw_text)
-    values (p_org, v_user, left(trim(coalesce(p->>'title', '')), 120), left(trim(coalesce(p->>'raw_text', '')), 2000))
+    insert into public.interests (org_id, owner_user_id, title, raw_text, trial)
+    values (p_org, v_user, left(trim(coalesce(p->>'title', '')), 120), left(trim(coalesce(p->>'raw_text', '')), 2000), v_trial)
     returning id into v_id;
   end if;
 
@@ -274,6 +355,17 @@ begin
     activated_at = case when p_activate and activated_at is null then now() else activated_at end,
     last_activity_at = now()
   where id = v_id;
+
+  -- Free trial: starting it (first approval) or its one rewrite shows the
+  -- first matches straight away.
+  if v_trial and p_activate and v_existing.activated_at is null then
+    update public.organizations set trial_started_at = now() where id = p_org;
+    insert into public.trial_claims (user_id, org_id) values (v_user, p_org) on conflict (user_id) do nothing;
+    perform public.trial_first_look(v_id);
+  elsif v_trial and v_existing.activated_at is not null then
+    update public.organizations set trial_rewrites = trial_rewrites + 1 where id = p_org;
+    perform public.trial_first_look(v_id);
+  end if;
   return v_id;
 end;
 $$;
@@ -369,6 +461,7 @@ create table if not exists public.opportunities (
   score_parts jsonb not null default '{}'::jsonb,
   reason text,
   reason_by_ai boolean not null default false,
+  locked boolean not null default false,          -- free trial: found, shown only as a count
   status text not null default 'new',
   visible_from timestamptz,
   seen_at timestamptz,
@@ -376,7 +469,7 @@ create table if not exists public.opportunities (
   updated_at timestamptz not null default now(),
   constraint opportunities_status_check check (status in (
     'new', 'saved', 'reviewing', 'contacted', 'interested', 'meeting', 'negotiation', 'won', 'lost', 'dismissed')),
-  constraint opportunities_source_check check (source in ('weekly', 'instant', 'chat', 'manual')),
+  constraint opportunities_source_check check (source in ('weekly', 'instant', 'chat', 'manual', 'trial')),
   unique (interest_id, company_org_id)
 );
 create index if not exists opportunities_org_idx on public.opportunities (org_id, visible_from);
@@ -406,7 +499,8 @@ revoke all on public.opportunities, public.opportunity_notes, public.opportunity
 grant select on public.opportunities, public.opportunity_notes, public.opportunity_events to authenticated;
 drop policy if exists opportunities_select on public.opportunities;
 create policy opportunities_select on public.opportunities for select to authenticated
-  using ((visible_from is not null and visible_from <= now() and (select public.can_see_interest(interest_id)))
+  using ((visible_from is not null and visible_from <= now() and not locked
+          and (select public.can_see_interest(interest_id)))
          or (select public.is_admin()));
 drop policy if exists opportunity_notes_select on public.opportunity_notes;
 create policy opportunity_notes_select on public.opportunity_notes for select to authenticated
@@ -416,6 +510,65 @@ drop policy if exists opportunity_events_select on public.opportunity_events;
 create policy opportunity_events_select on public.opportunity_events for select to authenticated
   using (exists (select 1 from public.opportunities o where o.id = opportunity_id
                  and (select public.can_see_interest(o.interest_id))));
+
+-- Free trial: up to 3 matches straight away (never more than 6 visible in
+-- the whole trial). Starts the 14 days at the first match. Internal only.
+create or replace function public.trial_first_look(p_interest uuid)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  v_int public.interests;
+  v_org public.organizations;
+  v_visible integer;
+  v_n integer := 0;
+  c record;
+begin
+  select * into v_int from public.interests where id = p_interest;
+  select * into v_org from public.organizations where id = v_int.org_id for update;
+  if v_int.id is null or not v_int.trial or public.org_trial_state(v_org) not in ('waiting', 'active') then
+    return 0;
+  end if;
+  select count(*) into v_visible from public.opportunities where interest_id = p_interest and not locked;
+  for c in select * from public.interest_candidates(p_interest, least(3, greatest(0, 6 - v_visible)), 0.45) loop
+    insert into public.opportunities (interest_id, org_id, company_org_id, source, score, score_parts, reason, visible_from)
+    values (p_interest, v_int.org_id, c.company_org_id, 'trial', c.score,
+            jsonb_build_object('keyword', c.keyword, 'structured', c.structured, 'mutual', c.mutual,
+                               'quality', c.quality, 'freshness', c.freshness,
+                               'regions', c.matched_regions, 'terms', c.matched_terms),
+            public.opportunity_reason_template(c.matched_regions, c.matched_terms, c.mutual), now())
+    on conflict (interest_id, company_org_id) do nothing;
+    if found then v_n := v_n + 1; end if;
+  end loop;
+  if v_n > 0 and v_org.trial_first_match_at is null then
+    update public.organizations set trial_first_match_at = now(), trial_ends_at = now() + interval '14 days'
+    where id = v_org.id;
+  end if;
+  return v_n;
+end;
+$$;
+
+-- What the app shows about the trial (members of the company).
+create or replace function public.trial_info(p_org uuid)
+returns table (state text, started_at timestamptz, first_match_at timestamptz, ends_at timestamptz,
+               visible_count integer, locked_count integer, rewrites_left integer, bonus_until timestamptz,
+               bonus_month boolean, used_elsewhere boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.is_org_member(p_org) or public.is_admin()) then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  return query
+    select public.org_trial_state(o), o.trial_started_at, o.trial_first_match_at, o.trial_ends_at,
+      (select count(*)::integer from public.opportunities op join public.interests i on i.id = op.interest_id
+        where op.org_id = o.id and i.trial and not op.locked and op.visible_from <= now()),
+      (select count(*)::integer from public.opportunities op
+        where op.org_id = o.id and op.locked and op.visible_from <= now()),
+      greatest(0, 1 - o.trial_rewrites),
+      o.trial_ends_at + interval '7 days',
+      o.bonus_month,
+      exists (select 1 from public.trial_claims c where c.user_id = auth.uid() and c.org_id <> o.id)
+    from public.organizations o where o.id = p_org;
+end;
+$$;
 
 -- Interests with no match in Pivotroom yet: the team looks for companies
 -- outside the app by hand. One row per interest.
@@ -552,7 +705,11 @@ create or replace function public.weekly_run_interests(p_paid_only boolean)
 returns setof public.interests language sql stable security definer set search_path = public as $$
   select i.* from public.interests i join public.organizations o on o.id = i.org_id
   where i.status = 'active' and o.suspended_at is null
-    and (not p_paid_only or o.plan in ('starter', 'growth', 'scale'));
+    and (o.plan in ('starter', 'growth', 'scale')
+         -- free trial: until its Monday matches and the locked teaser are done
+         or (i.trial and public.org_trial_state(o) in ('waiting', 'active')
+             and not (o.trial_weekly_done and o.trial_teaser_done))
+         or (not p_paid_only and not i.trial));
 $$;
 
 -- Preview numbers (database only, no AI cost).
@@ -634,6 +791,12 @@ declare
   v_pairs integer := 0;
   v_new integer := 0;
   v_unmet integer := 0;
+  v_org public.organizations;
+  v_visible integer;
+  v_cap integer;
+  v_lock boolean;
+  v_added integer;
+  v_monday timestamptz;
 begin
   if auth.uid() is not null and not public.is_admin() then
     raise exception 'not authorized' using errcode = '42501';
@@ -641,12 +804,52 @@ begin
   select * into v_run from public.weekly_runs where id = p_run for update;
   if v_run.status <> 'running' then return 0; end if;
 
+  v_monday := greatest(now(), ((v_run.week_start + 2)::timestamp + time '08:00') at time zone 'Africa/Addis_Ababa');
   for r in
-    select i.id, i.org_id from public.weekly_run_interests(v_run.paid_only) i
+    select i.id, i.org_id, i.trial, o.plan from public.weekly_run_interests(v_run.paid_only) i
+    join public.organizations o on o.id = i.org_id
     where i.last_run_id is distinct from p_run
     order by i.id limit p_batch
   loop
     v_pairs := v_pairs + (select count(*) from public.organizations o where public.org_is_matchable(o) and o.id <> r.org_id);
+
+    -- Free trial: first Monday up to 3 visible (6 in the whole trial); the
+    -- Monday after, up to 5 found but locked. No manual search.
+    if r.trial and r.plan = 'free' then
+      select * into v_org from public.organizations where id = r.org_id for update;
+      if not v_org.trial_weekly_done then
+        select count(*) into v_visible from public.opportunities where interest_id = r.id and not locked;
+        v_cap := least(3, greatest(0, 6 - v_visible));
+        v_lock := false;
+      else
+        v_cap := 5;
+        v_lock := true;
+      end if;
+      v_added := 0;
+      for c in select * from public.interest_candidates(r.id, v_cap, 0.45) loop
+        insert into public.opportunities (interest_id, org_id, company_org_id, run_id, score, score_parts, reason, locked)
+        values (r.id, r.org_id, c.company_org_id, p_run, c.score,
+                jsonb_build_object('keyword', c.keyword, 'structured', c.structured, 'mutual', c.mutual,
+                                   'quality', c.quality, 'freshness', c.freshness,
+                                   'regions', c.matched_regions, 'terms', c.matched_terms),
+                public.opportunity_reason_template(c.matched_regions, c.matched_terms, c.mutual), v_lock)
+        on conflict (interest_id, company_org_id) do nothing;
+        if found then v_added := v_added + 1; end if;
+      end loop;
+      if not v_lock and (v_added > 0 or v_cap = 0) then
+        update public.organizations set trial_weekly_done = true,
+          trial_first_match_at = coalesce(trial_first_match_at, v_monday),
+          trial_ends_at = coalesce(trial_ends_at, v_monday + interval '14 days')
+        where id = r.org_id;
+      elsif v_lock and v_added > 0 then
+        update public.organizations set trial_teaser_done = true where id = r.org_id;
+      end if;
+      v_new := v_new + v_added;
+      update public.interests set last_run_id = p_run where id = r.id;
+      v_done := v_done + 1;
+      continue;
+    end if;
+
     for c in select * from public.interest_candidates(r.id, 5, 0.45) loop
       insert into public.opportunities (interest_id, org_id, company_org_id, run_id, score, score_parts, reason)
       values (r.id, r.org_id, c.company_org_id, p_run, c.score,
@@ -755,7 +958,7 @@ language sql stable security definer set search_path = public as $$
   from public.opportunities op
   join public.interests i on i.id = op.interest_id
   join public.organizations co on co.id = op.company_org_id
-  where op.org_id = p_org and op.visible_from is not null and op.visible_from <= now()
+  where op.org_id = p_org and op.visible_from is not null and op.visible_from <= now() and not op.locked
     and public.can_see_interest(op.interest_id)
   order by op.visible_from desc, op.score desc;
 $$;
@@ -917,7 +1120,9 @@ begin
     'my_interest_followups(uuid)',
     'admin_unmet_interests(text)',
     'admin_update_followup(uuid, text, text)',
-    'admin_add_opportunity(uuid, uuid, text)'
+    'admin_add_opportunity(uuid, uuid, text)',
+    'org_trial_state(public.organizations)',
+    'trial_info(uuid)'
   ]
   loop
     execute format('revoke execute on function public.%s from public, anon', f);
@@ -932,3 +1137,5 @@ revoke execute on function public.weekly_run_interests(boolean) from public, ano
 grant execute on function public.weekly_run_interests(boolean) to service_role;
 revoke execute on function public.pause_stale_interests() from public, anon, authenticated;
 grant execute on function public.pause_stale_interests() to service_role;
+revoke execute on function public.trial_first_look(uuid) from public, anon, authenticated;
+grant execute on function public.trial_first_look(uuid) to service_role;

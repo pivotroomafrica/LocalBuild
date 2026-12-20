@@ -127,7 +127,7 @@ const en: LandingCopy = {
       { name: "Growth", price: "60,000 ETB", features: ["15 team seats", "8 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "600 SMS alerts a month"] },
       { name: "Scale", price: "120,000 ETB", features: ["40 team seats", "16 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "1,500 SMS alerts a month"] },
     ],
-    free: "A free company profile lets other companies find you. Interests and weekly opportunities need a plan.",
+    free: "Try it free first: one interest, up to 3 matching companies straight away and up to 3 more next Monday. No payment details needed. A free company profile also lets other companies find you.",
     taglines: ["For small teams starting to look for partners", "For growing companies with several teams", "For large companies sourcing across many teams"],
     monthly: ["About 1,250 ETB a month", "About 5,000 ETB a month", "About 10,000 ETB a month"],
   },
@@ -140,7 +140,8 @@ const en: LandingCopy = {
     title: "Questions",
     items: [
       { q: "What is an interest?", a: "Something your company is looking for — distributors, suppliers, buyers, financing. You write it in your own words; Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
-      { q: "What if there's no good match?", a: "We never force one. We note the need, our team looks for suitable companies outside the app, and we bring them to you once they join and are verified." },
+      { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12. No payment details needed to start." },
+      { q: "What if there's no good match?", a: "We never force one. On a paid plan, we note the need, our team looks for suitable companies outside the app, and we bring them to you once they join and are verified." },
       { q: "Who can see our interests?", a: "You choose for each one: only you, you and your company admins (the default), or the whole company." },
       { q: "Do matched companies know we were looking?", a: "No. They never see your interest text. They only hear from you if you decide to reach out." },
       { q: "Is AI use limited?", a: "Weekly opportunities never use your allowance. AI search in the app is included with fair use for each plan." },
@@ -273,7 +274,7 @@ const en: LandingCopy = {
   },
   finalCta: {
     title: "Start finding the right partners",
-    text: "Set up your company workspace, invite your team and save your first interest.",
+    text: "Set up your company workspace and start with a free trial — your first matches can arrive the same day.",
   },
   langLabel: "Language",
 };
@@ -340,7 +341,7 @@ const am: LandingCopy = {
       { name: "እድገት", price: "60,000 ብር", features: ["15 የቡድን መቀመጫዎች", "በወር 8 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 600 የSMS ማሳወቂያዎች"] },
       { name: "ልኬት", price: "120,000 ብር", features: ["40 የቡድን መቀመጫዎች", "በወር 16 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 1,500 የSMS ማሳወቂያዎች"] },
     ],
-    free: "ነፃ የድርጅት መገለጫ ሌሎች ድርጅቶች እንዲያገኙዎት ያስችላል። ፍላጎቶችና ሳምንታዊ ዕድሎች ዕቅድ ያስፈልጋቸዋል።",
+    free: "መጀመሪያ በነፃ ይሞክሩ፦ አንድ ፍላጎት፣ ወዲያውኑ እስከ 3 የሚስማሙ ድርጅቶች፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ። የክፍያ መረጃ አያስፈልግም። ነፃ የድርጅት መገለጫም ሌሎች ድርጅቶች እንዲያገኙዎት ያስችላል።",
     taglines: ["አጋሮችን መፈለግ ለሚጀምሩ ትናንሽ ቡድኖች", "ብዙ ቡድኖች ላሏቸው እያደጉ ላሉ ድርጅቶች", "በብዙ ቡድኖች ለሚፈልጉ ትላልቅ ድርጅቶች"],
     monthly: ["በወር 1,250 ብር ገደማ", "በወር 5,000 ብር ገደማ", "በወር 10,000 ብር ገደማ"],
   },
@@ -353,7 +354,8 @@ const am: LandingCopy = {
     title: "ጥያቄዎች",
     items: [
       { q: "ፍላጎት ምንድን ነው?", a: "ድርጅትዎ የሚፈልገው ነገር — አከፋፋዮች፣ አቅራቢዎች፣ ገዢዎች፣ ፋይናንስ። በራስዎ ቃላት ይጽፉታል፤ ፒቮትሩም በየሳምንቱ ከተረጋገጡ ድርጅቶች ጋር ያዛምደዋል። ጀማሪ በወር 2፣ እድገት 8፣ ልኬት 16 አዳዲስ ፍላጎቶችን ያካትታሉ።" },
-      { q: "ጥሩ ተዛማጅ ከሌለስ?", a: "በግድ አናዛምድም። ፍላጎቱን እንመዘግባለን፣ ቡድናችን ከመተግበሪያው ውጭ ተስማሚ ድርጅቶችን ይፈልጋል፣ ሲቀላቀሉና ሲረጋገጡም ወደ እርስዎ እናመጣቸዋለን።" },
+      { q: "ነፃ ሙከራ አለ?", a: "አዎ። አንድ ፍላጎት ይጻፉ፤ ወዲያውኑ የሚስማሙ እስከ 3 የተረጋገጡ ድርጅቶችን፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ ያገኛሉ። ከዚያ በኋላ ስንት ተጨማሪ እንዳገኘን እናሳይዎታለን። በ14 ቀኑ ሙከራ ውስጥ ወይም ካለቀ በኋላ በ7 ቀናት ውስጥ ዕቅድ ከመረጡ 13 ወራትን በ12 ወራት ዋጋ ያገኛሉ። ለመጀመር የክፍያ መረጃ አያስፈልግም።" },
+      { q: "ጥሩ ተዛማጅ ከሌለስ?", a: "በግድ አናዛምድም። በክፍያ ዕቅድ ላይ ከሆኑ ፍላጎቱን እንመዘግባለን፣ ቡድናችን ከመተግበሪያው ውጭ ተስማሚ ድርጅቶችን ይፈልጋል፣ ሲቀላቀሉና ሲረጋገጡም ወደ እርስዎ እናመጣቸዋለን።" },
       { q: "ፍላጎቶቻችንን ማን ማየት ይችላል?", a: "ለእያንዳንዱ እርስዎ ይመርጣሉ፦ እርስዎ ብቻ፣ እርስዎና የድርጅትዎ አስተዳዳሪዎች (ነባሪ)፣ ወይም መላው ድርጅት።" },
       { q: "የተዛመዱን ድርጅቶች እንደፈለግናቸው ያውቃሉ?", a: "አይ። የፍላጎትዎን ጽሑፍ በፍጹም አያዩም። ከእርስዎ የሚሰሙት እርስዎ ለማግኘት ከወሰኑ ብቻ ነው።" },
       { q: "የAI አጠቃቀም የተገደበ ነው?", a: "ሳምንታዊ ዕድሎች ከድርሻዎ አይቀንሱም። በመተግበሪያው ውስጥ ያለው የAI ፍለጋ ለእያንዳንዱ ዕቅድ በፍትሐዊ አጠቃቀም ተካትቷል።" },
@@ -486,7 +488,7 @@ const am: LandingCopy = {
   },
   finalCta: {
     title: "ትክክለኛ አጋሮችን ማግኘት ይጀምሩ",
-    text: "የድርጅትዎን የሥራ ቦታ ያዘጋጁ፣ ቡድንዎን ይጋብዙ፣ የመጀመሪያ ፍላጎትዎንም ያስቀምጡ።",
+    text: "የድርጅትዎን የሥራ ቦታ ያዘጋጁና በነፃ ሙከራ ይጀምሩ — የመጀመሪያ ተዛማጆችዎ በዚያው ቀን ሊደርሱ ይችላሉ።",
   },
   langLabel: "ቋንቋ",
 };

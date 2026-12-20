@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
-import { INTEREST_COLUMNS, getAllowance, toBrief, type InterestRow } from "@/lib/interests/data";
+import { INTEREST_COLUMNS, getAllowance, getTrial, toBrief, type InterestRow } from "@/lib/interests/data";
 import { InterestComposer } from "@/components/app/InterestComposer";
 
 export const metadata = { title: "Interest — Pivotroom" };
@@ -21,6 +21,13 @@ export default async function EditInterestPage({ params }: PageProps<"/app/inter
   // Only the person who wrote it edits it.
   if (!interest || interest.owner_user_id !== userId || interest.status === "archived") notFound();
   const allowance = await getAllowance(current.id);
+  // Free trial: approving the draft starts it; after that, one rewrite.
+  const trial = interest.trial && allowance.limit === 0 ? await getTrial(current.id) : null;
+  const trialProp = !trial
+    ? undefined
+    : interest.activated_at
+      ? { kind: "rewrite" as const, rewritesLeft: trial.state === "ended" ? 0 : trial.rewritesLeft }
+      : { kind: "start" as const };
 
   return (
     <div className="app-page">
@@ -36,8 +43,9 @@ export default async function EditInterestPage({ params }: PageProps<"/app/inter
       <section className="app-card">
         <InterestComposer
           orgId={current.id}
-          allowanceLeft={allowance.left}
-          monthlyLimit={allowance.limit}
+          allowanceLeft={trialProp?.kind === "start" ? 1 : allowance.left}
+          monthlyLimit={trialProp?.kind === "start" ? 1 : allowance.limit}
+          trial={trialProp}
           initial={{
             id: interest.id,
             rawText: interest.raw_text,

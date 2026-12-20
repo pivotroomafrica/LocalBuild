@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
 import { addOpportunityNoteAction } from "@/lib/interests/actions";
-import { getAllowance } from "@/lib/interests/data";
+import { getAllowance, getTrial } from "@/lib/interests/data";
+import { LockedMatches, TrialBanner } from "@/components/app/TrialBanner";
 import { NOTED_TEXT } from "@/lib/interests/constants";
 import { OpportunityStatus } from "@/components/app/OpportunityStatus";
 import type { Database } from "@/types/database";
@@ -21,8 +22,10 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short
 
 export default async function OpportunitiesPage({ searchParams }: PageProps<"/app/opportunities">) {
   const { current, userId } = await requireOrg();
-  const { interest: interestFilter, view } = await searchParams;
+  const { interest: interestFilter, view, trial: trialFlag } = await searchParams;
   const allowance = await getAllowance(current.id);
+  const trial = allowance.limit === 0 ? await getTrial(current.id) : null;
+  const onTrial = trial !== null && ["waiting", "active", "ended"].includes(trial.state);
   const supabase = await createClient();
   const { data } = await supabase.rpc("my_opportunities", { p_org: current.id });
   let all: Opportunity[] = data ?? [];
@@ -42,6 +45,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
     supabase.from("interests").select("id, title").eq("org_id", current.id).neq("status", "archived"),
   ]);
   const titles = new Map((notedInterests ?? []).map((i) => [i.id, i.title]));
+  const trialTitle = onTrial ? (notedInterests ?? [])[0]?.title : undefined;
   const noted = (followups ?? [])
     .filter((f) => titles.has(f.interest_id) && (typeof interestFilter !== "string" || f.interest_id === interestFilter))
     .map((f) => ({ id: f.interest_id, title: titles.get(f.interest_id)! }));
@@ -76,6 +80,20 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
         ) : null}
       </p>
 
+      {trialFlag === "started" || trialFlag === "rewritten" ? (
+        <p className="notice ok" role="status">
+          {trial?.visibleCount
+            ? trialFlag === "started"
+              ? `Your free trial has started. Here ${trial.visibleCount === 1 ? "is the company" : `are ${trial.visibleCount} companies`} that fit — more arrive Monday at 8:00.`
+              : "Saved. Any new companies that fit are below."
+            : "Saved. No company fits well enough yet — we look again every week and tell you on Monday."}
+        </p>
+      ) : null}
+      {trial && onTrial ? <TrialBanner trial={trial} interestTitle={trialTitle} /> : null}
+      {trial && onTrial && tab !== "pipeline" ? (
+        <LockedMatches count={trial.lockedCount} interestTitle={trialTitle} />
+      ) : null}
+
       <nav className="opp-tabs" aria-label="Opportunity views">
         <Link href={`/app/opportunities${base}view=week`} aria-current={tab === "week" ? "page" : undefined}>
           This week ({thisWeek.length})
@@ -102,7 +120,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
 
       {!shown.length && !(noted.length && tab !== "pipeline") ? (
         <section className="app-card">
-          {allowance.limit === 0 ? (
+          {allowance.limit === 0 && !onTrial ? (
             <p className="muted" style={{ margin: 0 }}>
               Weekly opportunities are part of the Starter, Growth and Scale plans.
             </p>

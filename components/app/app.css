@@ -696,3 +696,63 @@
 .pr .opp-noted p {
   margin: 0;
 }
+
+/* ---------- Free trial ---------- */
+.trial-banner {
+  border-color: var(--pr-blue, #2f5bea);
+}
+.trial-banner.ended {
+  border-color: var(--pr-line);
+  background: var(--pr-mist);
+}
+.trial-banner h2 {
+  margin: 0 0 6px;
+}
+.trial-banner p.muted {
+  margin: 0 0 14px;
+}
+.trial-kicker {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pr-blue, #2f5bea);
+}
+.trial-locked {
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  background: var(--pr-mist);
+}
+.trial-locked > .ms {
+  font-size: 28px;
+  color: var(--pr-slate);
+}
+.trial-locked > div {
+  flex: 1;
+  min-width: 220px;
+}
+.trial-locked h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.trial-locked p {
+  margin: 0;
+}
+.trial-offer ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.trial-offer li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.trial-offer li .ms {
+  color: var(--pr-blue, #2f5bea);
+  font-size: 20px;
+}
