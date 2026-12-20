@@ -309,6 +309,7 @@ export function Landing({
                 <strong className="num">{plan.price}</strong> <span>{copy.pricing.perYear}</span>
               </p>
               <p className="ld-plan-month">{copy.pricing.monthly[index]}</p>
+              <p className="ld-plan-six">{copy.pricing.sixMonth[index]}</p>
               <ul>
                 {plan.features.map((feature) => (
                   <li key={feature}>

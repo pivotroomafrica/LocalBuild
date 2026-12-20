@@ -43,7 +43,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
     slug: string;
     approved_at: string | null;
   } | null = null;
-  let adminCounts = { applications: 0, payments: 0, receipts: 0, unmet: 0 };
+  let adminCounts = { applications: 0, payments: 0, receipts: 0, unmet: 0, plans: 0 };
 
   if (user) {
     const [{ data: profile }, { data: expertProfile }] = await Promise.all([
@@ -61,7 +61,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
     expert = expertProfile;
 
     if (area === "admin" && isAdmin) {
-      const [{ count: applications }, { count: payments }, { count: receipts }, { count: unmet }] = await Promise.all([
+      const [{ count: applications }, { count: payments }, { count: receipts }, { count: unmet }, { count: plans }] = await Promise.all([
         supabase
           .from("expert_profiles")
           .select("id", { count: "exact", head: true })
@@ -72,8 +72,18 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
           .in("payment_status", ["pending_verification", "requires_review"]),
         supabase.from("receipt_requests").select("id", { count: "exact", head: true }).eq("status", "requested"),
         supabase.from("interest_followups").select("interest_id", { count: "exact", head: true }).eq("status", "open"),
+        supabase
+          .from("plan_orders")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["pending_review", "requires_review"]),
       ]);
-      adminCounts = { applications: applications ?? 0, payments: payments ?? 0, receipts: receipts ?? 0, unmet: unmet ?? 0 };
+      adminCounts = {
+        applications: applications ?? 0,
+        payments: payments ?? 0,
+        receipts: receipts ?? 0,
+        unmet: unmet ?? 0,
+        plans: plans ?? 0,
+      };
     }
   }
 
@@ -92,6 +102,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
       { href: "/admin/receipts", label: "Receipts", icon: "receipt_long", badge: adminCounts.receipts },
       { href: "/admin/people", label: "Clients & experts", icon: "group" },
       { href: "/admin/companies", label: "Companies", icon: "domain" },
+      { href: "/admin/plans", label: "Plan payments", icon: "credit_card", badge: adminCounts.plans },
       { href: "/admin/weekly", label: "Weekly matching", icon: "event_repeat" },
       { href: "/admin/unmet", label: "Unmet interests", icon: "person_search", badge: adminCounts.unmet },
       { href: "/admin/ngos", label: "NGOs", icon: "volunteer_activism" },

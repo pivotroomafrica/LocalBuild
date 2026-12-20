@@ -18,12 +18,14 @@ export type ChapaMockScenario =
   | "wrong_tx_ref"
   | "init_error";
 
-let currentScenario: ChapaMockScenario = "success";
+// Kept on globalThis so the scenario route and the pages/actions that call
+// the mock share it even when the dev server loads them as separate bundles.
+const g = globalThis as unknown as { __chapaMockScenario?: ChapaMockScenario };
 
 export function setChapaMockScenario(scenario: ChapaMockScenario) {
-  currentScenario = scenario;
+  g.__chapaMockScenario = scenario;
 }
 
 export function getChapaMockScenario(): ChapaMockScenario {
-  return currentScenario;
+  return g.__chapaMockScenario ?? "success";
 }

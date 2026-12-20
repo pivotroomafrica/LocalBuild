@@ -33,6 +33,7 @@ export async function AppShell({
     { href: "/app/team", label: "Team", icon: "group" },
   ];
   const footerItems: AppNavItem[] = [
+    { href: "/app/billing", label: "Plan & billing", icon: "credit_card" },
     { href: "/app/settings", label: "Company settings", icon: "settings" },
     ...(expert
       ? [

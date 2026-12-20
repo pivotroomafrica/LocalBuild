@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyChapaWebhookSignature } from "@/lib/chapa/signature";
 import { verifyAndFinalizeChapaTransaction } from "@/lib/chapa/verify";
+import { isPlanTxRef, verifyAndFinalizePlanOrder } from "@/lib/billing/verify";
 
 /**
  * Chapa webhook (spec section 18) -- public, but "public does not mean
@@ -77,6 +78,17 @@ export async function GET(request: NextRequest) {
 }
 
 async function finalizeAndRespond(txRef: string, source: string): Promise<NextResponse> {
+  // Company plan payments (081) use their own tx_ref prefix and table.
+  if (isPlanTxRef(txRef)) {
+    const plan = await verifyAndFinalizePlanOrder(txRef);
+    if (plan.error) {
+      console.error("Chapa webhook: plan order finalize failed", { txRef, source, error: plan.error });
+      return NextResponse.json({ error: "processing failed, will retry" }, { status: 502 });
+    }
+    console.info("Chapa webhook processed plan order", { txRef, source, status: plan.status, newlyPaid: plan.newlyPaid });
+    return NextResponse.json({ received: true, status: plan.status }, { status: 200 });
+  }
+
   const outcome = await verifyAndFinalizeChapaTransaction(txRef);
 
   if (outcome.error) {

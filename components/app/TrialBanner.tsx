@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TRIAL, daysLeft, nowMs, trialDate, type TrialInfo } from "@/lib/interests/trial";
 
-const PLANS_HREF = "/#pricing";
+const PLANS_HREF = "/app/billing";
 
 /**
  * Free-trial status for a free company: what's happening now and what a

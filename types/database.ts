@@ -1369,6 +1369,9 @@ export type Database = {
           trial_rewrites: number
           trial_converted_at: string | null
           bonus_month: boolean
+          plan_period: string | null
+          plan_started_at: string | null
+          plan_expires_at: string | null
         }
         Insert: {
           city?: string | null
@@ -1523,6 +1526,36 @@ export type Database = {
           first_unmet_at: string
           updated_at: string
           handled_by: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      plan_orders: {
+        Row: {
+          id: string
+          org_id: string
+          created_by: string | null
+          plan: string
+          period: string
+          amount: number
+          currency: string
+          method: string
+          status: string
+          tx_ref: string
+          bank_reference: string | null
+          provider_reference: string | null
+          provider_status: string | null
+          provider_mode: string | null
+          review_note: string | null
+          reviewed_by: string | null
+          bonus_days: number
+          credit_days: number
+          period_start: string | null
+          period_end: string | null
+          paid_at: string | null
+          created_at: string
+          updated_at: string
         }
         Insert: Record<string, never>
         Update: Record<string, never>
@@ -1845,6 +1878,27 @@ export type Database = {
           used_elsewhere: boolean
         }[]
       }
+      plan_price: { Args: { p_plan: string; p_period: string }; Returns: number }
+      create_plan_order: {
+        Args: { p_org: string; p_plan: string; p_period: string; p_method: string; p_provider_mode?: string }
+        Returns: { order_id: string; tx_ref: string; amount: number; currency: string }[]
+      }
+      mark_plan_order_failed: { Args: { p_order: string; p_reason: string }; Returns: undefined }
+      submit_plan_bank_reference: { Args: { p_order: string; p_reference: string }; Returns: undefined }
+      finalize_plan_order: {
+        Args: {
+          p_tx_ref: string
+          p_verified_status: string
+          p_verified_amount: number | null
+          p_verified_currency: string | null
+          p_verified_tx_ref?: string
+          p_provider_reference?: string
+          p_provider_mode?: string
+        }
+        Returns: { final_status: string; org_id: string; newly_paid: boolean }[]
+      }
+      admin_review_plan_order: { Args: { p_order: string; p_approve: boolean; p_note?: string }; Returns: string }
+      expire_plans: { Args: Record<PropertyKey, never>; Returns: number }
       save_interest: { Args: { p_org: string; p: Json; p_activate?: boolean; p_id?: string }; Returns: string }
       set_interest_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
       weekly_preview: { Args: { p_paid_only?: boolean }; Returns: Json }

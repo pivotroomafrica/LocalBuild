@@ -30,6 +30,8 @@ export type LandingCopy = {
     taglines: string[];
     /** One line per plan: the yearly price divided by 12. */
     monthly: string[];
+    /** One line per plan: the 6-month price (half the yearly price + 10%). */
+    sixMonth: string[];
   };
   /** Short promises under the hero buttons (icons are fixed in the page). */
   trust: string[];
@@ -118,7 +120,7 @@ const en: LandingCopy = {
   },
   pricing: {
     title: "Plans for companies",
-    lead: "One yearly plan for your whole team. Expert sessions are paid per booking.",
+    lead: "One plan for your whole team, paid for 12 months or 6 months. Expert sessions are paid per booking.",
     perYear: "per year",
     choose: "Choose",
     popular: "Most popular",
@@ -130,6 +132,7 @@ const en: LandingCopy = {
     free: "Try it free first: one interest, up to 3 matching companies straight away and up to 3 more next Monday. No payment details needed. A free company profile also lets other companies find you.",
     taglines: ["For small teams starting to look for partners", "For growing companies with several teams", "For large companies sourcing across many teams"],
     monthly: ["About 1,250 ETB a month", "About 5,000 ETB a month", "About 10,000 ETB a month"],
+    sixMonth: ["Or 8,250 ETB for 6 months", "Or 33,000 ETB for 6 months", "Or 66,000 ETB for 6 months"],
   },
   forExperts: {
     title: "Are you an expert?",
@@ -140,14 +143,14 @@ const en: LandingCopy = {
     title: "Questions",
     items: [
       { q: "What is an interest?", a: "Something your company is looking for — distributors, suppliers, buyers, financing. You write it in your own words; Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
-      { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12. No payment details needed to start." },
+      { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12 (or 2 extra weeks on a 6-month plan). No payment details needed to start." },
       { q: "What if there's no good match?", a: "We never force one. On a paid plan, we note the need, our team looks for suitable companies outside the app, and we bring them to you once they join and are verified." },
       { q: "Who can see our interests?", a: "You choose for each one: only you, you and your company admins (the default), or the whole company." },
       { q: "Do matched companies know we were looking?", a: "No. They never see your interest text. They only hear from you if you decide to reach out." },
       { q: "Is AI use limited?", a: "Weekly opportunities never use your allowance. AI search in the app is included with fair use for each plan." },
       { q: "Can my whole team use it?", a: "Yes. Invite colleagues by email or phone. Everyone shares your company's requests, saved experts and sessions." },
       { q: "How are companies checked?", a: "Companies are verified with their business licence or TIN, and need a complete profile, before they appear in anyone's results." },
-      { q: "How do I pay?", a: "By Chapa or bank transfer, once a year." },
+      { q: "How do I pay?", a: "With Chapa (telebirr, CBE Birr or a bank card) or by bank transfer, for 12 or 6 months at a time. Paying for 12 months costs about 9% less. Plans don't renew automatically." },
     ],
   },
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
@@ -267,6 +270,7 @@ const en: LandingCopy = {
         title: "Billing",
         rows: [
           { label: "Price per year", values: ["Free", "15,000 ETB", "60,000 ETB", "120,000 ETB"] },
+          { label: "Price for 6 months", values: ["Free", "8,250 ETB", "33,000 ETB", "66,000 ETB"] },
           { label: "Payment", values: ["n", "Chapa or bank", "Chapa or bank", "Chapa or bank"] },
         ],
       },
@@ -332,7 +336,7 @@ const am: LandingCopy = {
   },
   pricing: {
     title: "ለድርጅቶች የሚሆኑ ዕቅዶች",
-    lead: "ለመላው ቡድንዎ አንድ ዓመታዊ ዕቅድ። የባለሙያ ክፍለ ጊዜዎች በእያንዳንዱ ቀጠሮ ይከፈላሉ።",
+    lead: "ለመላው ቡድንዎ አንድ ዕቅድ፣ ለ12 ወይም ለ6 ወራት የሚከፈል። የባለሙያ ክፍለ ጊዜዎች በእያንዳንዱ ቀጠሮ ይከፈላሉ።",
     perYear: "በዓመት",
     choose: "ይምረጡ",
     popular: "በብዛት የሚመረጥ",
@@ -344,6 +348,7 @@ const am: LandingCopy = {
     free: "መጀመሪያ በነፃ ይሞክሩ፦ አንድ ፍላጎት፣ ወዲያውኑ እስከ 3 የሚስማሙ ድርጅቶች፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ። የክፍያ መረጃ አያስፈልግም። ነፃ የድርጅት መገለጫም ሌሎች ድርጅቶች እንዲያገኙዎት ያስችላል።",
     taglines: ["አጋሮችን መፈለግ ለሚጀምሩ ትናንሽ ቡድኖች", "ብዙ ቡድኖች ላሏቸው እያደጉ ላሉ ድርጅቶች", "በብዙ ቡድኖች ለሚፈልጉ ትላልቅ ድርጅቶች"],
     monthly: ["በወር 1,250 ብር ገደማ", "በወር 5,000 ብር ገደማ", "በወር 10,000 ብር ገደማ"],
+    sixMonth: ["ወይም ለ6 ወራት 8,250 ብር", "ወይም ለ6 ወራት 33,000 ብር", "ወይም ለ6 ወራት 66,000 ብር"],
   },
   forExperts: {
     title: "ባለሙያ ነዎት?",
@@ -354,14 +359,14 @@ const am: LandingCopy = {
     title: "ጥያቄዎች",
     items: [
       { q: "ፍላጎት ምንድን ነው?", a: "ድርጅትዎ የሚፈልገው ነገር — አከፋፋዮች፣ አቅራቢዎች፣ ገዢዎች፣ ፋይናንስ። በራስዎ ቃላት ይጽፉታል፤ ፒቮትሩም በየሳምንቱ ከተረጋገጡ ድርጅቶች ጋር ያዛምደዋል። ጀማሪ በወር 2፣ እድገት 8፣ ልኬት 16 አዳዲስ ፍላጎቶችን ያካትታሉ።" },
-      { q: "ነፃ ሙከራ አለ?", a: "አዎ። አንድ ፍላጎት ይጻፉ፤ ወዲያውኑ የሚስማሙ እስከ 3 የተረጋገጡ ድርጅቶችን፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ ያገኛሉ። ከዚያ በኋላ ስንት ተጨማሪ እንዳገኘን እናሳይዎታለን። በ14 ቀኑ ሙከራ ውስጥ ወይም ካለቀ በኋላ በ7 ቀናት ውስጥ ዕቅድ ከመረጡ 13 ወራትን በ12 ወራት ዋጋ ያገኛሉ። ለመጀመር የክፍያ መረጃ አያስፈልግም።" },
+      { q: "ነፃ ሙከራ አለ?", a: "አዎ። አንድ ፍላጎት ይጻፉ፤ ወዲያውኑ የሚስማሙ እስከ 3 የተረጋገጡ ድርጅቶችን፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ ያገኛሉ። ከዚያ በኋላ ስንት ተጨማሪ እንዳገኘን እናሳይዎታለን። በ14 ቀኑ ሙከራ ውስጥ ወይም ካለቀ በኋላ በ7 ቀናት ውስጥ ዕቅድ ከመረጡ 13 ወራትን በ12 ወራት ዋጋ ያገኛሉ (ለ6 ወራት ዕቅድ ደግሞ 2 ተጨማሪ ሳምንታት)። ለመጀመር የክፍያ መረጃ አያስፈልግም።" },
       { q: "ጥሩ ተዛማጅ ከሌለስ?", a: "በግድ አናዛምድም። በክፍያ ዕቅድ ላይ ከሆኑ ፍላጎቱን እንመዘግባለን፣ ቡድናችን ከመተግበሪያው ውጭ ተስማሚ ድርጅቶችን ይፈልጋል፣ ሲቀላቀሉና ሲረጋገጡም ወደ እርስዎ እናመጣቸዋለን።" },
       { q: "ፍላጎቶቻችንን ማን ማየት ይችላል?", a: "ለእያንዳንዱ እርስዎ ይመርጣሉ፦ እርስዎ ብቻ፣ እርስዎና የድርጅትዎ አስተዳዳሪዎች (ነባሪ)፣ ወይም መላው ድርጅት።" },
       { q: "የተዛመዱን ድርጅቶች እንደፈለግናቸው ያውቃሉ?", a: "አይ። የፍላጎትዎን ጽሑፍ በፍጹም አያዩም። ከእርስዎ የሚሰሙት እርስዎ ለማግኘት ከወሰኑ ብቻ ነው።" },
       { q: "የAI አጠቃቀም የተገደበ ነው?", a: "ሳምንታዊ ዕድሎች ከድርሻዎ አይቀንሱም። በመተግበሪያው ውስጥ ያለው የAI ፍለጋ ለእያንዳንዱ ዕቅድ በፍትሐዊ አጠቃቀም ተካትቷል።" },
       { q: "መላው ቡድኔ ሊጠቀምበት ይችላል?", a: "አዎ። የሥራ ባልደረቦችዎን በኢሜል ወይም በስልክ ይጋብዙ። ሁሉም የድርጅትዎን ጥያቄዎች፣ የተቀመጡ ባለሙያዎችንና ክፍለ ጊዜዎችን ይጋራሉ።" },
       { q: "ድርጅቶች እንዴት ይረጋገጣሉ?", a: "ድርጅቶች በማንም ውጤት ውስጥ ከመታየታቸው በፊት በንግድ ፈቃዳቸው ወይም በTIN ይረጋገጣሉ፤ የተሟላ መገለጫም ያስፈልጋቸዋል።" },
-      { q: "እንዴት እከፍላለሁ?", a: "በቻፓ ወይም በባንክ ማስተላለፍ፣ በዓመት አንድ ጊዜ።" },
+      { q: "እንዴት እከፍላለሁ?", a: "በቻፓ (ቴሌብር፣ ሲቢኢ ብር ወይም የባንክ ካርድ) ወይም በባንክ ማስተላለፍ፣ ለ12 ወይም ለ6 ወራት። ለ12 ወራት መክፈል 9% ገደማ ያነሰ ያስከፍላል። ዕቅዶች በራሳቸው አይታደሱም።" },
     ],
   },
   trust: ["የተረጋገጡ ድርጅቶች ብቻ", "ግንኙነት በፈቃድ ብቻ", "በእንግሊዝኛና በአማርኛ"],
@@ -481,6 +486,7 @@ const am: LandingCopy = {
         title: "ክፍያ",
         rows: [
           { label: "ዋጋ በዓመት", values: ["ነፃ", "15,000 ብር", "60,000 ብር", "120,000 ብር"] },
+          { label: "ዋጋ ለ6 ወራት", values: ["ነፃ", "8,250 ብር", "33,000 ብር", "66,000 ብር"] },
           { label: "የክፍያ መንገድ", values: ["n", "ቻፓ ወይም ባንክ", "ቻፓ ወይም ባንክ", "ቻፓ ወይም ባንክ"] },
         ],
       },

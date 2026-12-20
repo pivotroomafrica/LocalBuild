@@ -96,7 +96,7 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
               ? " You have already used a free trial with another company."
               : ""}
           </p>
-          <Link href="/#pricing" className="btn btn-ink md">
+          <Link href="/app/billing" className="btn btn-ink md">
             Choose a plan to start
           </Link>
         </section>

@@ -1,0 +1,54 @@
+# Company plans: paying with Chapa or bank transfer
+
+Migration `081_plan_billing.sql` (needs 080). Not applied anywhere yet — apply
+it with 078–080 when Pivotroom's Supabase project is reconnected.
+
+## Prices (ETB, owner decision 2026-12-20)
+
+| Plan    | 12 months | 6 months (half + 10%) |
+|---------|-----------|-----------------------|
+| Starter | 15,000    | 8,250                 |
+| Growth  | 60,000    | 33,000                |
+| Scale   | 120,000   | 66,000                |
+
+The prices live in `plan_price()` (SQL) and `lib/billing/plans.ts` (app);
+keep them the same. Landing copy is in `lib/i18n/landing.ts`.
+
+## Free-trial reward
+
+Paying during the free trial or within 7 days after it ends adds
+**1 month** to a 12-month plan or **14 days** to a 6-month plan.
+
+## How it works
+
+- Company owners/admins pay on **Plan & billing** (`/app/billing`).
+- **Chapa:** `create_plan_order` makes an order with a `PR-PL-XXXXXXXX`
+  reference; the app starts the Chapa checkout with it. When the customer
+  returns, and when Chapa calls `/api/payments/chapa/webhook`, the server asks
+  Chapa's Verify API and calls `finalize_plan_order` (service role only). The
+  plan starts only if amount, currency (ETB) and reference all match;
+  otherwise the order waits in **Admin → Plan payments** as "Being checked".
+- **Bank transfer:** the customer sees the CBE account and the order code to
+  write in the description, then sends their transfer reference. An admin
+  confirms it in **Admin → Plan payments**.
+- **Renewing the same plan** adds the time to the current end date.
+  **Switching plan** starts the new plan now; the unused days of the old one
+  are converted into days of the new one by value.
+- Plans set by hand in Admin → Companies have no end date.
+- No automatic renewals.
+
+## Daily expiry (pg_cron)
+
+Run once in the Supabase SQL editor of the **Pivotroom** project, after the
+migration is applied:
+
+```sql
+select cron.schedule('pivotroom-expire-plans', '5 21 * * *', $$select public.expire_plans()$$);
+```
+
+(21:05 UTC = 00:05 Addis Ababa.) Expired plans go back to the free profile.
+
+## Before taking real money
+
+- Chapa stays on **test keys** until the owner says to go live.
+- Receipt/VAT wording on payments is still to be decided.

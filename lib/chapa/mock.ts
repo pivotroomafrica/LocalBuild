@@ -19,6 +19,12 @@ import { getAppUrl } from "./config";
  * provider_tx_ref and routes a mismatch into requires_review, the same as
  * an amount/currency mismatch, instead of confirming.
  */
+// Plan orders (081) have several prices, so the mock remembers the amount
+// each PR-PL- transaction was started with and reports it back on success.
+// Bookings keep the fixed amount their tests expect.
+const g = globalThis as unknown as { __mockChapaAmounts?: Map<string, string> };
+const mockAmounts = (g.__mockChapaAmounts ??= new Map<string, string>());
+
 export class MockChapaClient implements ChapaClient {
   async initializeTransaction(params: ChapaInitializeParams): Promise<ChapaInitializeResult> {
     const scenario = getChapaMockScenario();
@@ -30,6 +36,7 @@ export class MockChapaClient implements ChapaClient {
     // build/maintain; what this integration actually needs to exercise
     // is the initialize -> redirect -> return -> verify -> finalize
     // boundary, which this round trip already covers.
+    if (params.txRef.startsWith("PR-PL-")) mockAmounts.set(params.txRef, params.amount);
     const checkoutUrl = `${getAppUrl()}/api/test/chapa-mock/checkout?tx_ref=${encodeURIComponent(params.txRef)}&return_url=${encodeURIComponent(params.returnUrl)}`;
     return { ok: true, checkoutUrl };
   }
@@ -44,7 +51,7 @@ export class MockChapaClient implements ChapaClient {
           status: "success",
           rawStatus: "success",
           txRef,
-          amount: "25000.00",
+          amount: mockAmounts.get(txRef) ?? "25000.00",
           currency: "ETB",
           reference: `mock-ref-${txRef}`,
         };
