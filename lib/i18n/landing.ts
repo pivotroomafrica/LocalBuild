@@ -124,8 +124,8 @@ const en: LandingCopy = {
     popular: "Most popular",
     plans: [
       { name: "Starter", price: "15,000 ETB", features: ["3 team seats", "2 new interests a month", "Weekly opportunities every Monday", "AI search for experts and companies", "200 SMS alerts a month"] },
-      { name: "Growth", price: "60,000 ETB", features: ["10 team seats", "5 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "600 SMS alerts a month"] },
-      { name: "Scale", price: "120,000 ETB", features: ["25 team seats", "10 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "1,500 SMS alerts a month"] },
+      { name: "Growth", price: "60,000 ETB", features: ["15 team seats", "8 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "600 SMS alerts a month"] },
+      { name: "Scale", price: "120,000 ETB", features: ["40 team seats", "16 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "1,500 SMS alerts a month"] },
     ],
     free: "A free company profile lets other companies find you. Interests and weekly opportunities need a plan.",
     taglines: ["For small teams starting to look for partners", "For growing companies with several teams", "For large companies sourcing across many teams"],
@@ -139,7 +139,7 @@ const en: LandingCopy = {
   faq: {
     title: "Questions",
     items: [
-      { q: "What is an interest?", a: "Something your company is looking for — distributors, suppliers, buyers, financing. You write it in your own words; Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 5 and Scale 10." },
+      { q: "What is an interest?", a: "Something your company is looking for — distributors, suppliers, buyers, financing. You write it in your own words; Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
       { q: "What if there's no good match?", a: "We never force one. We note the need, our team looks for suitable companies outside the app, and we bring them to you once they join and are verified." },
       { q: "Who can see our interests?", a: "You choose for each one: only you, you and your company admins (the default), or the whole company." },
       { q: "Do matched companies know we were looking?", a: "No. They never see your interest text. They only hear from you if you decide to reach out." },
@@ -231,14 +231,14 @@ const en: LandingCopy = {
       {
         title: "Team",
         rows: [
-          { label: "Team seats", values: ["1", "3", "10", "25"] },
+          { label: "Team seats", values: ["1", "3", "15", "40"] },
           { label: "Invite colleagues, roles", values: ["n", "y", "y", "y"] },
         ],
       },
       {
         title: "Opportunities",
         rows: [
-          { label: "New interests a month", values: ["n", "2", "5", "10"] },
+          { label: "New interests a month", values: ["n", "2", "8", "16"] },
           { label: "Weekly opportunities every Monday", values: ["n", "y", "y", "y"] },
           { label: "We search outside the app when there's no match", values: ["n", "y", "y", "y"] },
           { label: "Opportunity pipeline and notes", values: ["n", "y", "y", "y"] },
@@ -337,8 +337,8 @@ const am: LandingCopy = {
     popular: "በብዛት የሚመረጥ",
     plans: [
       { name: "ጀማሪ", price: "15,000 ብር", features: ["3 የቡድን መቀመጫዎች", "በወር 2 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "ለባለሙያዎችና ለድርጅቶች የAI ፍለጋ", "በወር 200 የSMS ማሳወቂያዎች"] },
-      { name: "እድገት", price: "60,000 ብር", features: ["10 የቡድን መቀመጫዎች", "በወር 5 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 600 የSMS ማሳወቂያዎች"] },
-      { name: "ልኬት", price: "120,000 ብር", features: ["25 የቡድን መቀመጫዎች", "በወር 10 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 1,500 የSMS ማሳወቂያዎች"] },
+      { name: "እድገት", price: "60,000 ብር", features: ["15 የቡድን መቀመጫዎች", "በወር 8 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 600 የSMS ማሳወቂያዎች"] },
+      { name: "ልኬት", price: "120,000 ብር", features: ["40 የቡድን መቀመጫዎች", "በወር 16 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 1,500 የSMS ማሳወቂያዎች"] },
     ],
     free: "ነፃ የድርጅት መገለጫ ሌሎች ድርጅቶች እንዲያገኙዎት ያስችላል። ፍላጎቶችና ሳምንታዊ ዕድሎች ዕቅድ ያስፈልጋቸዋል።",
     taglines: ["አጋሮችን መፈለግ ለሚጀምሩ ትናንሽ ቡድኖች", "ብዙ ቡድኖች ላሏቸው እያደጉ ላሉ ድርጅቶች", "በብዙ ቡድኖች ለሚፈልጉ ትላልቅ ድርጅቶች"],
@@ -352,7 +352,7 @@ const am: LandingCopy = {
   faq: {
     title: "ጥያቄዎች",
     items: [
-      { q: "ፍላጎት ምንድን ነው?", a: "ድርጅትዎ የሚፈልገው ነገር — አከፋፋዮች፣ አቅራቢዎች፣ ገዢዎች፣ ፋይናንስ። በራስዎ ቃላት ይጽፉታል፤ ፒቮትሩም በየሳምንቱ ከተረጋገጡ ድርጅቶች ጋር ያዛምደዋል። ጀማሪ በወር 2፣ እድገት 5፣ ልኬት 10 አዳዲስ ፍላጎቶችን ያካትታሉ።" },
+      { q: "ፍላጎት ምንድን ነው?", a: "ድርጅትዎ የሚፈልገው ነገር — አከፋፋዮች፣ አቅራቢዎች፣ ገዢዎች፣ ፋይናንስ። በራስዎ ቃላት ይጽፉታል፤ ፒቮትሩም በየሳምንቱ ከተረጋገጡ ድርጅቶች ጋር ያዛምደዋል። ጀማሪ በወር 2፣ እድገት 8፣ ልኬት 16 አዳዲስ ፍላጎቶችን ያካትታሉ።" },
       { q: "ጥሩ ተዛማጅ ከሌለስ?", a: "በግድ አናዛምድም። ፍላጎቱን እንመዘግባለን፣ ቡድናችን ከመተግበሪያው ውጭ ተስማሚ ድርጅቶችን ይፈልጋል፣ ሲቀላቀሉና ሲረጋገጡም ወደ እርስዎ እናመጣቸዋለን።" },
       { q: "ፍላጎቶቻችንን ማን ማየት ይችላል?", a: "ለእያንዳንዱ እርስዎ ይመርጣሉ፦ እርስዎ ብቻ፣ እርስዎና የድርጅትዎ አስተዳዳሪዎች (ነባሪ)፣ ወይም መላው ድርጅት።" },
       { q: "የተዛመዱን ድርጅቶች እንደፈለግናቸው ያውቃሉ?", a: "አይ። የፍላጎትዎን ጽሑፍ በፍጹም አያዩም። ከእርስዎ የሚሰሙት እርስዎ ለማግኘት ከወሰኑ ብቻ ነው።" },
@@ -444,14 +444,14 @@ const am: LandingCopy = {
       {
         title: "ቡድን",
         rows: [
-          { label: "የቡድን መቀመጫዎች", values: ["1", "3", "10", "25"] },
+          { label: "የቡድን መቀመጫዎች", values: ["1", "3", "15", "40"] },
           { label: "ባልደረቦችን መጋበዝ፣ ሚናዎች", values: ["n", "y", "y", "y"] },
         ],
       },
       {
         title: "ዕድሎች",
         rows: [
-          { label: "በወር አዳዲስ ፍላጎቶች", values: ["n", "2", "5", "10"] },
+          { label: "በወር አዳዲስ ፍላጎቶች", values: ["n", "2", "8", "16"] },
           { label: "በየሰኞ ሳምንታዊ ዕድሎች", values: ["n", "y", "y", "y"] },
           { label: "ተዛማጅ ከሌለ ከመተግበሪያው ውጭ እንፈልጋለን", values: ["n", "y", "y", "y"] },
           { label: "የዕድሎች መከታተያና ማስታወሻዎች", values: ["n", "y", "y", "y"] },

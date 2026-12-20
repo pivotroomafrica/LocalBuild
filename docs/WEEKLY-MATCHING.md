@@ -56,6 +56,6 @@ To remove it: `select cron.unschedule('pivotroom-weekly-prepare');`
 
 ## Plans
 
-Free: no interests. Starter 2, Growth 5, Scale 10 new interests per company
+Free: no interests. Starter 2, Growth 8, Scale 16 new interests per company
 per month (Addis calendar month). Reactivating a paused interest doesn't use
 allowance. Until billing exists, an admin sets the plan in Admin → Companies.

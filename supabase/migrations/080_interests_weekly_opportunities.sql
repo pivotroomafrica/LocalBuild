@@ -9,7 +9,7 @@
 -- Monday 08:00 (or straight away if released later). Opportunities then
 -- move through a simple pipeline with notes.
 --
--- Plans: free (no interests), starter 2 / growth 5 / scale 10 new interests
+-- Plans: free (no interests), starter 2 / growth 8 / scale 16 new interests
 -- per company per month; interests pause after 90 days without activity.
 -- Requires 079. Non-destructive: new columns, tables and functions only.
 
@@ -185,7 +185,7 @@ create policy interests_select on public.interests for select to authenticated
 -- New interests per company per calendar month (Addis time).
 create or replace function public.interest_monthly_limit(p_plan text)
 returns integer language sql immutable as $$
-  select case p_plan when 'starter' then 2 when 'growth' then 5 when 'scale' then 10 else 0 end;
+  select case p_plan when 'starter' then 2 when 'growth' then 8 when 'scale' then 16 else 0 end;
 $$;
 
 create or replace function public.interest_allowance(p_org uuid)

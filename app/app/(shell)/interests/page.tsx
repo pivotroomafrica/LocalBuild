@@ -27,7 +27,7 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
             <li>Every Monday at 8:00 you get verified companies that match, with the reason why.</li>
           </ol>
           <p className="muted">
-            Interests are part of the Starter (2 a month), Growth (5) and Scale (10) plans. Your company is on the{" "}
+            Interests are part of the Starter (2 a month), Growth (8) and Scale (16) plans. Your company is on the{" "}
             {PLAN_LABEL[allowance.plan] ?? allowance.plan}. Other companies can still find you.
           </p>
           <Link href="/#pricing" className="btn btn-ink md">
