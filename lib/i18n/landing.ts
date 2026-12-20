@@ -25,6 +25,9 @@ export type LandingCopy = {
     choose: string;
     popular: string;
     plans: { name: string; price: string; features: string[] }[];
+    /** The free card shown before the paid plans. */
+    freePlan: { name: string; price: string; per: string; tagline: string; features: string[]; cta: string };
+    /** Note under the cards. */
     free: string;
     /** One line per plan: who it is for. */
     taglines: string[];
@@ -129,7 +132,21 @@ const en: LandingCopy = {
       { name: "Growth", price: "60,000 ETB", features: ["15 team seats", "8 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "600 SMS alerts a month"] },
       { name: "Scale", price: "120,000 ETB", features: ["40 team seats", "16 new interests a month", "Weekly opportunities every Monday", "AI search, including Deep mode", "1,500 SMS alerts a month"] },
     ],
-    free: "Try it free first: one interest, up to 3 matching companies straight away and up to 3 more next Monday. No payment details needed. A free company profile also lets other companies find you.",
+    freePlan: {
+      name: "Free",
+      price: "0 ETB",
+      per: "no payment details",
+      tagline: "Try Pivotroom and let other companies find you",
+      features: [
+        "1 seat",
+        "Free trial: 1 interest, up to 3 matching companies straight away",
+        "Up to 3 more next Monday (14 days from the first match)",
+        "Company profile other companies can find",
+        "Search and book experts (paid per session)",
+      ],
+      cta: "Start free",
+    },
+    free: "Choose a plan during the free trial or within 7 days after: 13 months for the price of 12, or 2 extra weeks on a 6-month plan.",
     taglines: ["For small teams starting to look for partners", "For growing companies with several teams", "For large companies sourcing across many teams"],
     monthly: ["About 1,250 ETB a month", "About 5,000 ETB a month", "About 10,000 ETB a month"],
     sixMonth: ["Or 8,250 ETB for 6 months", "Or 33,000 ETB for 6 months", "Or 66,000 ETB for 6 months"],
@@ -345,7 +362,21 @@ const am: LandingCopy = {
       { name: "እድገት", price: "60,000 ብር", features: ["15 የቡድን መቀመጫዎች", "በወር 8 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 600 የSMS ማሳወቂያዎች"] },
       { name: "ልኬት", price: "120,000 ብር", features: ["40 የቡድን መቀመጫዎች", "በወር 16 አዳዲስ ፍላጎቶች", "በየሰኞ ሳምንታዊ ዕድሎች", "የAI ፍለጋ፣ ጥልቅ ሁነታን ጨምሮ", "በወር 1,500 የSMS ማሳወቂያዎች"] },
     ],
-    free: "መጀመሪያ በነፃ ይሞክሩ፦ አንድ ፍላጎት፣ ወዲያውኑ እስከ 3 የሚስማሙ ድርጅቶች፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ። የክፍያ መረጃ አያስፈልግም። ነፃ የድርጅት መገለጫም ሌሎች ድርጅቶች እንዲያገኙዎት ያስችላል።",
+    freePlan: {
+      name: "ነፃ",
+      price: "0 ብር",
+      per: "የክፍያ መረጃ አያስፈልግም",
+      tagline: "Pivotroomን ይሞክሩ፣ ሌሎች ድርጅቶችም ያግኙዎት",
+      features: [
+        "1 መቀመጫ",
+        "ነፃ ሙከራ፦ 1 ፍላጎት፣ ወዲያውኑ እስከ 3 የሚስማሙ ድርጅቶች",
+        "በሚቀጥለው ሰኞ እስከ 3 ተጨማሪ (ከመጀመሪያው ተዛማጅ 14 ቀናት)",
+        "ሌሎች ድርጅቶች የሚያገኙት የድርጅት መገለጫ",
+        "ባለሙያዎችን ይፈልጉ፣ ቀጠሮ ይያዙ (በክፍለ ጊዜ ይከፈላል)",
+      ],
+      cta: "በነፃ ይጀምሩ",
+    },
+    free: "በነፃ ሙከራው ወቅት ወይም ካለቀ በኋላ በ7 ቀናት ውስጥ ዕቅድ ከመረጡ 13 ወራትን በ12 ወራት ዋጋ ያገኛሉ፤ ለ6 ወራት ዕቅድ ደግሞ 2 ተጨማሪ ሳምንታት።",
     taglines: ["አጋሮችን መፈለግ ለሚጀምሩ ትናንሽ ቡድኖች", "ብዙ ቡድኖች ላሏቸው እያደጉ ላሉ ድርጅቶች", "በብዙ ቡድኖች ለሚፈልጉ ትላልቅ ድርጅቶች"],
     monthly: ["በወር 1,250 ብር ገደማ", "በወር 5,000 ብር ገደማ", "በወር 10,000 ብር ገደማ"],
     sixMonth: ["ወይም ለ6 ወራት 8,250 ብር", "ወይም ለ6 ወራት 33,000 ብር", "ወይም ለ6 ወራት 66,000 ብር"],

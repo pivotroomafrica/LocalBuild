@@ -300,6 +300,26 @@ export function Landing({
         <h2 className="ld-h2">{copy.pricing.title}</h2>
         <p className="ld-sub">{copy.pricing.lead}</p>
         <div className="ld-plans">
+          <div className="ld-plan ld-plan-free">
+            <h3>{copy.pricing.freePlan.name}</h3>
+            <p className="ld-plan-for">{copy.pricing.freePlan.tagline}</p>
+            <p className="ld-price">
+              <strong className="num">{copy.pricing.freePlan.price}</strong> <span>{copy.pricing.freePlan.per}</span>
+            </p>
+            <ul>
+              {copy.pricing.freePlan.features.map((feature) => (
+                <li key={feature}>
+                  <span className="ms" aria-hidden="true">
+                    check
+                  </span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <Link href={startHref} className="btn btn-line md">
+              {waitlistOn ? copy.nav.waitlist : copy.pricing.freePlan.cta}
+            </Link>
+          </div>
           {copy.pricing.plans.map((plan, index) => (
             <div key={plan.name} className={`ld-plan${index === 1 ? " popular" : ""}`}>
               {index === 1 ? <span className="ld-plan-tag">{copy.pricing.popular}</span> : null}
