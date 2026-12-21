@@ -62,7 +62,8 @@ export default async function AdminWeeklyPage() {
         <p className="muted" style={{ margin: 0 }}>
           Every Saturday at 20:00 (Addis) this week&apos;s run is prepared. Matching only starts when you click{" "}
           <strong>Start matching</strong>. Check a sample on Sunday, then release: companies see results Monday at 8:00.
-          If nobody starts it, results are delayed until it runs. <Link href="/admin/companies">Company plans &amp; verification</Link>
+          If nobody starts it by Sunday 18:00, it starts by itself (paid plans, template reasons, no AI), and a
+          finished run nobody released is released Monday 07:55. <Link href="/admin/companies">Company plans &amp; verification</Link>
         </p>
       </div>
 
@@ -71,7 +72,12 @@ export default async function AdminWeeklyPage() {
           <h2 className="ws-h2">
             {open ? `Week of ${fmtDate.format(new Date(open.week_start))}` : "This week"}
           </h2>
-          {open ? <span className={`wk-status wk-${open.status}`}>{STATUS[open.status]}</span> : null}
+          {open ? (
+            <span className={`wk-status wk-${open.status}`}>
+              {STATUS[open.status]}
+              {open.auto_started ? " · started automatically" : ""}
+            </span>
+          ) : null}
         </div>
 
         {preview ? (
@@ -103,7 +109,8 @@ export default async function AdminWeeklyPage() {
         ) : open.status === "prepared" ? (
           <>
             <p className="muted" style={{ margin: 0 }}>
-              Prepared {fmtTime.format(new Date(open.prepared_at))}. Numbers above are live.
+              Prepared {fmtTime.format(new Date(open.prepared_at))}. Numbers above are live. If nobody starts it, it
+              starts by itself on Sunday at 18:00 with paid plans only.
             </p>
             <StartControls runId={open.id} />
           </>
@@ -194,6 +201,13 @@ export default async function AdminWeeklyPage() {
                     <td data-label="Week">{fmtDate.format(new Date(run.week_start))}</td>
                     <td data-label="Status">
                       {STATUS[run.status]}
+                      {run.auto_started || run.auto_released ? (
+                        <span className="muted">
+                          {" "}
+                          ({[run.auto_started && "started", run.auto_released && "released"].filter(Boolean).join(" and ")}{" "}
+                          automatically)
+                        </span>
+                      ) : null}
                       {run.skip_reason ? <span className="muted"> — {run.skip_reason}</span> : null}
                     </td>
                     <td data-label="Interests">{n(run.interests_done)}</td>

@@ -1493,6 +1493,8 @@ export type Database = {
           ran_out_interests: number
           resurfaced: number
           cost_etb: number
+          auto_started: boolean
+          auto_released: boolean
         }
         Insert: Record<string, never>
         Update: Record<string, never>

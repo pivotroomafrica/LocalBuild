@@ -11,11 +11,14 @@ verification: **Admin → Companies** (`/admin/companies`).
 | Saturday 20:00 | Run is **prepared** with a preview (counts, pairs, estimated AI cost). Interests with no activity for 90 days are paused. Nothing is matched yet. | pg_cron (below) or the **Prepare** button |
 | Any time after | **Start matching** (optionally only paid plans). Batches of 50 interests run while the page is open; it resumes if reloaded. A second start is refused. | Pivotroom admin |
 | Sunday | Check the random sample, optionally **Write AI explanations**, then **Release**. | Pivotroom admin |
+| Sunday 18:00 | **If nobody has started it**, the run starts by itself (paid plans only, template reasons, no AI) and every batch runs in the database. A run an admin started but left half-way is finished. | pg_cron (`weekly_auto_run`) |
+| Monday 07:55 | A finished run **nobody released** is released, so results still show at 08:00. | pg_cron (`weekly_auto_run(true)`) |
 | Monday 08:00 | Released results become visible in each company's **Opportunities** page. If released later, they show at once. | automatic |
 
-If nobody starts the run, nothing is delivered that week until someone
-does (owner decision: delay, no auto-start). **Skip this week** records a
-reason instead.
+Owner decision (2026-12-21): if nobody starts the run by Sunday 18:00 it
+starts by itself; Admin → Weekly matching shows "started automatically".
+**Skip this week** records a reason instead, and a skipped week is never
+started or released automatically.
 
 ## No match? Never force one
 
@@ -62,7 +65,18 @@ enabled under Database → Extensions). 17:00 UTC = 20:00 Addis.
 select cron.schedule('pivotroom-weekly-prepare', '0 17 * * 6', $$select public.weekly_prepare()$$);
 ```
 
-To remove it: `select cron.unschedule('pivotroom-weekly-prepare');`
+After migration 082, also add the Sunday auto-start (15:00 UTC = 18:00
+Addis) and the Monday auto-release (04:55 UTC = 07:55 Addis):
+
+```sql
+select cron.schedule('pivotroom-weekly-autostart', '0 15 * * 0', $$select public.weekly_auto_run(false)$$);
+select cron.schedule('pivotroom-weekly-autorelease', '55 4 * * 1', $$select public.weekly_auto_run(true)$$);
+```
+
+To remove them: `select cron.unschedule('pivotroom-weekly-prepare');` (and
+the same for `pivotroom-weekly-autostart` and `pivotroom-weekly-autorelease`).
+The result of each run is in `cron.job_run_details` (e.g. "started,
+matched 42 interests" or "nothing to do (released)").
 
 ## Matching rules (database only, no AI)
 
