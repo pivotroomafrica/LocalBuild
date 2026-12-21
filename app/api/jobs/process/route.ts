@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getWorkerSecret } from "@/lib/jobs/config";
 import { runDueJobs } from "@/lib/jobs/worker";
+import { dispatchNotifications } from "@/lib/notify/dispatch";
 
 /**
  * Protected job-processing endpoint (spec sections 90, 91). Never called
@@ -21,7 +22,8 @@ export async function POST(request: NextRequest) {
   }
 
   const summary = await runDueJobs();
-  return NextResponse.json(summary, { status: 200 });
+  const notifications = await dispatchNotifications();
+  return NextResponse.json({ ...summary, notifications }, { status: 200 });
 }
 
 function isValidSecret(provided: string | null): boolean {

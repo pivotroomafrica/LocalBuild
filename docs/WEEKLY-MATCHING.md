@@ -20,6 +20,17 @@ starts by itself; Admin → Weekly matching shows "started automatically".
 **Skip this week** records a reason instead, and a skipped week is never
 started or released automatically.
 
+## Notifications (migration 084)
+
+- **Saturday, when the run is prepared:** every Pivotroom admin gets "This
+  week's matching is ready" (in the app and on their phone).
+- **Monday 08:00, after release:** each employee whose interests got new or
+  updated opportunities gets one notification, e.g. "5 new opportunities —
+  for 2 of your interests". A free trial with only locked matches gets "2
+  more companies fit — choose a plan to see them".
+- Shown under **Notifications** in the company app (badge with the unread
+  count); push follows the person's phone setting and quiet hours.
+
 ## No match? Never force one
 
 An interest with no match at all after a run goes to **Admin → Unmet

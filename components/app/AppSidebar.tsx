@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SiteLogo } from "@/components/site/SiteChrome";
 
-export type AppNavItem = { href: string; label: string; icon: string; exact?: boolean };
+export type AppNavItem = { href: string; label: string; icon: string; exact?: boolean; badge?: number };
 export type AppOrgOption = { id: string; name: string };
 
 /**
@@ -44,6 +44,11 @@ export function AppSidebar({
         {item.icon}
       </span>
       {item.label}
+      {item.badge ? (
+        <span className="app-nav-badge" aria-label={`${item.badge} new`}>
+          {item.badge > 99 ? "99+" : item.badge}
+        </span>
+      ) : null}
     </Link>
   );
 

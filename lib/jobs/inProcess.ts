@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { runDueJobs } from "./worker";
+import { dispatchNotifications } from "@/lib/notify/dispatch";
 import { isProductionSite } from "@/lib/site";
 
 /**
@@ -26,6 +27,7 @@ const state = globalThis as typeof globalThis & { __pivotroomJobLoop?: ReturnTyp
 async function runQuietly() {
   try {
     await runDueJobs();
+    await dispatchNotifications();
   } catch (error) {
     console.error("job runner:", error instanceof Error ? error.message : error);
   }

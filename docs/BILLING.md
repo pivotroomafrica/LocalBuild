@@ -63,3 +63,19 @@ why; the database refuses `org_add_or_invite` too. Nobody is removed after
 a downgrade or an expired plan: the company keeps its people, can't add
 more until it is under the limit, and pending invites wait for a free seat
 (`claim_my_org_invites` skips them until then).
+
+## Plan expiry reminders (migration 084)
+
+30, 7 and 1 days before a paid plan ends, the owner and admins get a
+notification (in the app under Notifications, and on their phone if they
+turned notifications on). The 1-day reminder is also sent by SMS to a
+confirmed Ethiopian phone number (SMSEthiopia, Pivotroom pays). Run daily at
+09:00 Addis (06:00 UTC) in the Pivotroom project's SQL editor, once:
+
+```sql
+select cron.schedule('pivotroom-plan-reminders', '0 6 * * *', $$select public.plan_expiry_reminders()$$);
+```
+
+Push and SMS are sent by the app's job loop every minute (and by
+`/api/jobs/process`), never between 21:00 and 07:00 Addis (SMS from 08:00).
+Each reminder is sent once, however often the job runs.

@@ -1471,6 +1471,28 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      app_notifications: {
+        Row: {
+          id: string
+          user_id: string
+          org_id: string | null
+          kind: string
+          title: string
+          body: string
+          url: string
+          deliver_at: string
+          read_at: string | null
+          push_sent_at: string | null
+          sms_to: string | null
+          sms_text: string | null
+          sms_sent_at: string | null
+          dedupe_key: string
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       weekly_runs: {
         Row: {
           id: string
@@ -1871,6 +1893,13 @@ export type Database = {
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
       free_appearance_info: { Args: { p_org: string }; Returns: Json }
       org_seats: { Args: { p_org: string }; Returns: Json }
+      my_unread_notifications: { Args: Record<string, never>; Returns: number }
+      mark_my_notifications_read: { Args: Record<string, never>; Returns: number }
+      claim_due_pushes: {
+        Args: { p_limit?: number }
+        Returns: { id: string; user_id: string; title: string; body: string; url: string; kind: string }[]
+      }
+      claim_due_sms: { Args: { p_limit?: number }; Returns: { id: string; sms_to: string; sms_text: string }[] }
       admin_set_launch_date: { Args: { p_date: string | null }; Returns: undefined }
       admin_set_org_verification: { Args: { p_org: string; p_status: string }; Returns: undefined }
       interest_allowance: {
