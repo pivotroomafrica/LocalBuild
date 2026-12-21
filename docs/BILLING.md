@@ -3,7 +3,7 @@
 Migration `081_plan_billing.sql` (needs 080). Not applied anywhere yet — apply
 it with 078–080 when Pivotroom's Supabase project is reconnected.
 
-## Prices (ETB, owner decision 2026-12-20)
+## Prices (ETB, owner decision 2026-12-20; VAT-inclusive, decided 2026-12-21)
 
 | Plan    | 12 months | 6 months (half + 10%) |
 |---------|-----------|-----------------------|
@@ -11,6 +11,8 @@ it with 078–080 when Pivotroom's Supabase project is reconnected.
 | Growth  | 60,000    | 33,000                |
 | Scale   | 120,000   | 66,000                |
 
+All prices **include 15% VAT** (e.g. 60,000 ETB = 52,173.91 + 7,826.09 VAT).
+The app shows the VAT part on checkout, bank details and payment history.
 The prices live in `plan_price()` (SQL) and `lib/billing/plans.ts` (app);
 keep them the same. Landing copy is in `lib/i18n/landing.ts`.
 
@@ -51,4 +53,4 @@ select cron.schedule('pivotroom-expire-plans', '5 21 * * *', $$select public.exp
 ## Before taking real money
 
 - Chapa stays on **test keys** until the owner says to go live.
-- Receipt/VAT wording on payments is still to be decided.
+- VAT receipts are sent by email on request for now (hello@pivotroom.africa).

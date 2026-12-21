@@ -123,8 +123,8 @@ const en: LandingCopy = {
   },
   pricing: {
     title: "Plans for companies",
-    lead: "One plan for your whole team, paid for 12 months or 6 months. Expert sessions are paid per booking.",
-    perYear: "per year",
+    lead: "One plan for your whole team, paid for 12 months or 6 months. All prices include 15% VAT. Expert sessions are paid per booking.",
+    perYear: "per year, incl. VAT",
     choose: "Choose",
     popular: "Most popular",
     plans: [
@@ -167,7 +167,7 @@ const en: LandingCopy = {
       { q: "Is AI use limited?", a: "Weekly opportunities never use your allowance. AI search in the app is included with fair use for each plan." },
       { q: "Can my whole team use it?", a: "Yes. Invite colleagues by email or phone. Everyone shares your company's requests, saved experts and sessions." },
       { q: "How are companies checked?", a: "Companies are verified with their business licence or TIN, and need a complete profile, before they appear in anyone's results." },
-      { q: "How do I pay?", a: "With Chapa (telebirr, CBE Birr or a bank card) or by bank transfer, for 12 or 6 months at a time. Paying for 12 months costs about 9% less. Plans don't renew automatically." },
+      { q: "How do I pay?", a: "With Chapa (telebirr, CBE Birr or a bank card) or by bank transfer, for 12 or 6 months at a time. Paying for 12 months costs about 9% less. All prices include 15% VAT, and you get a VAT receipt. Plans don't renew automatically." },
     ],
   },
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
@@ -286,8 +286,8 @@ const en: LandingCopy = {
       {
         title: "Billing",
         rows: [
-          { label: "Price per year", values: ["Free", "15,000 ETB", "60,000 ETB", "120,000 ETB"] },
-          { label: "Price for 6 months", values: ["Free", "8,250 ETB", "33,000 ETB", "66,000 ETB"] },
+          { label: "Price per year (incl. VAT)", values: ["Free", "15,000 ETB", "60,000 ETB", "120,000 ETB"] },
+          { label: "Price for 6 months (incl. VAT)", values: ["Free", "8,250 ETB", "33,000 ETB", "66,000 ETB"] },
           { label: "Payment", values: ["n", "Chapa or bank", "Chapa or bank", "Chapa or bank"] },
         ],
       },
@@ -353,8 +353,8 @@ const am: LandingCopy = {
   },
   pricing: {
     title: "ለድርጅቶች የሚሆኑ ዕቅዶች",
-    lead: "ለመላው ቡድንዎ አንድ ዕቅድ፣ ለ12 ወይም ለ6 ወራት የሚከፈል። የባለሙያ ክፍለ ጊዜዎች በእያንዳንዱ ቀጠሮ ይከፈላሉ።",
-    perYear: "በዓመት",
+    lead: "ለመላው ቡድንዎ አንድ ዕቅድ፣ ለ12 ወይም ለ6 ወራት የሚከፈል። ሁሉም ዋጋዎች 15% ቫትን ያካትታሉ። የባለሙያ ክፍለ ጊዜዎች በእያንዳንዱ ቀጠሮ ይከፈላሉ።",
+    perYear: "በዓመት፣ ቫትን ጨምሮ",
     choose: "ይምረጡ",
     popular: "በብዛት የሚመረጥ",
     plans: [
@@ -397,7 +397,7 @@ const am: LandingCopy = {
       { q: "የAI አጠቃቀም የተገደበ ነው?", a: "ሳምንታዊ ዕድሎች ከድርሻዎ አይቀንሱም። በመተግበሪያው ውስጥ ያለው የAI ፍለጋ ለእያንዳንዱ ዕቅድ በፍትሐዊ አጠቃቀም ተካትቷል።" },
       { q: "መላው ቡድኔ ሊጠቀምበት ይችላል?", a: "አዎ። የሥራ ባልደረቦችዎን በኢሜል ወይም በስልክ ይጋብዙ። ሁሉም የድርጅትዎን ጥያቄዎች፣ የተቀመጡ ባለሙያዎችንና ክፍለ ጊዜዎችን ይጋራሉ።" },
       { q: "ድርጅቶች እንዴት ይረጋገጣሉ?", a: "ድርጅቶች በማንም ውጤት ውስጥ ከመታየታቸው በፊት በንግድ ፈቃዳቸው ወይም በTIN ይረጋገጣሉ፤ የተሟላ መገለጫም ያስፈልጋቸዋል።" },
-      { q: "እንዴት እከፍላለሁ?", a: "በቻፓ (ቴሌብር፣ ሲቢኢ ብር ወይም የባንክ ካርድ) ወይም በባንክ ማስተላለፍ፣ ለ12 ወይም ለ6 ወራት። ለ12 ወራት መክፈል 9% ገደማ ያነሰ ያስከፍላል። ዕቅዶች በራሳቸው አይታደሱም።" },
+      { q: "እንዴት እከፍላለሁ?", a: "በቻፓ (ቴሌብር፣ ሲቢኢ ብር ወይም የባንክ ካርድ) ወይም በባንክ ማስተላለፍ፣ ለ12 ወይም ለ6 ወራት። ለ12 ወራት መክፈል 9% ገደማ ያነሰ ያስከፍላል። ሁሉም ዋጋዎች 15% ቫትን ያካትታሉ፤ የቫት ደረሰኝም ያገኛሉ። ዕቅዶች በራሳቸው አይታደሱም።" },
     ],
   },
   trust: ["የተረጋገጡ ድርጅቶች ብቻ", "ግንኙነት በፈቃድ ብቻ", "በእንግሊዝኛና በአማርኛ"],
@@ -516,8 +516,8 @@ const am: LandingCopy = {
       {
         title: "ክፍያ",
         rows: [
-          { label: "ዋጋ በዓመት", values: ["ነፃ", "15,000 ብር", "60,000 ብር", "120,000 ብር"] },
-          { label: "ዋጋ ለ6 ወራት", values: ["ነፃ", "8,250 ብር", "33,000 ብር", "66,000 ብር"] },
+          { label: "ዋጋ በዓመት (ቫትን ጨምሮ)", values: ["ነፃ", "15,000 ብር", "60,000 ብር", "120,000 ብር"] },
+          { label: "ዋጋ ለ6 ወራት (ቫትን ጨምሮ)", values: ["ነፃ", "8,250 ብር", "33,000 ብር", "66,000 ብር"] },
           { label: "የክፍያ መንገድ", values: ["n", "ቻፓ ወይም ባንክ", "ቻፓ ወይም ባንክ", "ቻፓ ወይም ባንክ"] },
         ],
       },

@@ -10,6 +10,8 @@ import {
   PLAN_PRICES,
   TRIAL_BONUS_LABEL,
   formatEtb,
+  formatEtbCents,
+  vatOf,
   type PaidPlan,
   type PlanPeriod,
 } from "@/lib/billing/plans";
@@ -140,6 +142,7 @@ export function PlanPicker({
           <span className="muted">
             {PLAN_INFO[plan].name}, {PERIOD_LABEL[period]} · about {formatEtb(monthly)} a month
           </span>
+          <span className="muted bill-vat">Includes 15% VAT ({formatEtbCents(vatOf(price))})</span>
         </div>
         <button type="submit" className="btn btn-ink md" disabled={pending}>
           {pending ? "Starting…" : method === "chapa" ? "Pay with Chapa" : "Get bank details"}

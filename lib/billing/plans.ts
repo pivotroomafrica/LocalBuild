@@ -47,6 +47,18 @@ export function isPeriod(v: unknown): v is PlanPeriod {
   return v === "6m" || v === "12m";
 }
 
+/** Ethiopian VAT. Plan prices INCLUDE it (owner decision 2026-12-21). */
+export const VAT_RATE = 0.15;
+
+/** The VAT part of a VAT-inclusive price, rounded to cents. */
+export function vatOf(inclusive: number): number {
+  return Math.round((inclusive - inclusive / (1 + VAT_RATE)) * 100) / 100;
+}
+
+export function formatEtbCents(n: number): string {
+  return `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ETB`;
+}
+
 export function formatEtb(n: number): string {
   return `${Math.round(n).toLocaleString("en-US")} ETB`;
 }

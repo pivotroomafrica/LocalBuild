@@ -5,7 +5,16 @@ import { nowMs } from "@/lib/interests/trial";
 import { isChapaConfigured } from "@/lib/chapa/config";
 import { getBankConfig } from "@/lib/payment/bankConfig";
 import { isPlanTxRef, verifyAndFinalizePlanOrder } from "@/lib/billing/verify";
-import { ORDER_STATUS_LABEL, PERIOD_LABEL, PLAN_INFO, formatEtb, isPaidPlan, isPeriod } from "@/lib/billing/plans";
+import {
+  ORDER_STATUS_LABEL,
+  PERIOD_LABEL,
+  PLAN_INFO,
+  formatEtb,
+  formatEtbCents,
+  isPaidPlan,
+  isPeriod,
+  vatOf,
+} from "@/lib/billing/plans";
 import { PLAN_LABEL } from "@/lib/interests/constants";
 import { BankReferenceForm, PlanPicker } from "@/components/app/BillingForms";
 
@@ -77,7 +86,9 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
   return (
     <div className="app-page">
       <h1 className="app-h1">Plan &amp; billing</h1>
-      <p className="app-sub">Pay for 6 or 12 months with Chapa or by bank transfer. No automatic renewals.</p>
+      <p className="app-sub">
+        Pay for 6 or 12 months with Chapa or by bank transfer. Prices include 15% VAT. No automatic renewals.
+      </p>
 
       {returned ? (
         returned.status === "paid" ? (
@@ -149,7 +160,8 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
                 </dd>
                 <dt>Amount</dt>
                 <dd>
-                  <strong>{formatEtb(bankOrder.amount)}</strong>
+                  <strong>{formatEtb(bankOrder.amount)}</strong>{" "}
+                  <span className="muted">(includes {formatEtbCents(vatOf(bankOrder.amount))} VAT)</span>
                 </dd>
                 <dt>Write in the description</dt>
                 <dd>
@@ -193,13 +205,14 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
                 </span>
                 <span className="bill-amount">
                   {formatEtb(o.amount)}
+                  <span className="bill-status">incl. {formatEtbCents(vatOf(o.amount))} VAT</span>
                   <span className={`bill-status s-${o.status}`}>{ORDER_STATUS_LABEL[o.status] ?? o.status}</span>
                 </span>
               </li>
             ))}
           </ul>
           <p className="muted" style={{ margin: "12px 0 0", fontSize: 14 }}>
-            Need a receipt for a payment? Email <a href="mailto:hello@pivotroom.africa">hello@pivotroom.africa</a> with
+            Need a VAT receipt for a payment? Email <a href="mailto:hello@pivotroom.africa">hello@pivotroom.africa</a> with
             the payment code.
           </p>
         </section>
