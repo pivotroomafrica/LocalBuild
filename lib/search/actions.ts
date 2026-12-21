@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createServiceRoleClient } from "@/lib/supabase/service";
-import { describeSupabaseError } from "@/lib/supabase/errors";
-import { openAIJson } from "@/lib/ai/openai";
+import { logAiUsage } from "@/lib/ai/usage";
+import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
+import { writeOutreachDraft } from "@/lib/outreach/draft";
 import { requireOrg } from "@/lib/org/context";
 import { getDirectoryForRequest } from "@/lib/public/cached";
 import type { Json } from "@/types/database";
-import { buildResult, deepRerank, findExperts, plainTerms, understand, type AiUse } from "./engine";
+import { deepRerank, findExperts, understand, type AiUse } from "./engine";
+import { buildResult, plainTerms } from "./rank";
 import { getAllowance } from "./data";
 import type { SearchCompany } from "./types";
 
@@ -19,32 +20,9 @@ export type SearchFormState = { error?: string };
 export type DirectState = { error?: string };
 export type DirectDraft = { ok: true; text: string; byAi: boolean } | { ok: false; error: string };
 
-const GENERIC = "That didn't work. Please try again.";
-const AI_DRAFTS_PER_DAY = 20; // per company, shared with outreach from opportunities
-
-function friendly(error: { message?: string; code?: string } | null): string {
-  if (error?.code === "22023" && error.message) return error.message;
-  if (error?.code === "42501") return "You can't do this here.";
-  return GENERIC;
-}
 
 async function logUse(userId: string, orgId: string, use: AiUse | null) {
-  if (!use) return;
-  try {
-    const service = createServiceRoleClient();
-    const r = use.result;
-    await service.from("interest_ai_requests").insert({
-      user_id: userId,
-      org_id: orgId,
-      outcome: use.outcome,
-      model: r.model,
-      input_tokens: r.ok ? r.inputTokens : null,
-      output_tokens: r.ok ? r.outputTokens : null,
-      estimated_cost_usd: r.ok ? r.costUsd : null,
-    });
-  } catch (error) {
-    console.error("search: could not log AI use", error);
-  }
+  if (use) await logAiUsage(userId, orgId, use.outcome, use.result);
 }
 
 /** Runs a search, saves it and opens it. Free companies (no trial) get the
@@ -112,7 +90,7 @@ export async function runSearchAction(_prev: SearchFormState, formData: FormData
   });
   if (error || !id) {
     console.error(`runSearchAction save: ${describeSupabaseError(error)}`);
-    return { error: friendly(error) };
+    return { error: messageForPeople(error) };
   }
   revalidatePath("/app", "layout");
   redirect(`/app/search/${id}${wantDeep && !deep ? "?deep=off" : ""}`);
@@ -125,7 +103,7 @@ export async function requestFollowupAction(formData: FormData) {
   const { error } = await supabase.rpc("request_search_followup", { p_search: id });
   if (error) {
     console.error(`requestFollowupAction: ${describeSupabaseError(error)}`);
-    redirect(`/app/search/${id}?followup=${encodeURIComponent(friendly(error))}`);
+    redirect(`/app/search/${id}?followup=${encodeURIComponent(messageForPeople(error))}`);
   }
   revalidatePath(`/app/search/${id}`);
 }
@@ -194,53 +172,17 @@ export async function draftDirectOutreachAction(companyId: string, searchId: str
   const c = await loadDirectContext(companyId, searchId);
   if (!c) return { ok: false, error: "This company isn't available." };
   const allowance = await getAllowance(current.id);
-  if (!allowance.ai || !allowance.left) return { ok: true, text: directTemplate(c), byAi: false };
-
-  let service;
-  try {
-    service = createServiceRoleClient();
-  } catch {
-    return { ok: true, text: directTemplate(c), byAi: false };
-  }
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count } = await service
-    .from("interest_ai_requests")
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", current.id)
-    .eq("outcome", "outreach_ai")
-    .gte("created_at", since);
-  if ((count ?? 0) >= AI_DRAFTS_PER_DAY) return { ok: true, text: directTemplate(c), byAi: false };
-
-  const result = await openAIJson<{ message: string }>({
-    system:
-      "You write the first message from one Ethiopian company to another on a B2B network. Plain, polite, specific, 70-130 words, in English. " +
-      "Say who is writing and what they are looking for, why the other company seems a fit (only from the facts given), and ask for a short call. " +
-      "Never invent facts, numbers, prices or contact details. No subject line, no placeholders in brackets.",
-    user: JSON.stringify({
-      from_person: c.myName || null,
-      from_company: c.myOrg,
-      to_company: c.company,
-      looking_for: c.lookingFor,
-      they_offer: c.offers.slice(0, 8),
-    }),
-    schemaName: "outreach_message",
-    schema: {
-      type: "object",
-      properties: { message: { type: "string" } },
-      required: ["message"],
-      additionalProperties: false,
-    },
-    maxOutputTokens: 600,
-  });
-  await logUse(
-    userId,
-    current.id,
-    result.ok || result.reason !== "no_key" ? { outcome: result.ok ? "outreach_ai" : "outreach_fallback", result } : null,
-  );
-  if (result.ok && result.value.message.trim().length >= 20) {
-    return { ok: true, text: result.value.message.trim().slice(0, 2000), byAi: true };
-  }
-  return { ok: true, text: directTemplate(c), byAi: false };
+  const text =
+    allowance.ai && allowance.left
+      ? await writeOutreachDraft(userId, current.id, {
+          fromPerson: c.myName || null,
+          fromCompany: c.myOrg,
+          toCompany: c.company,
+          lookingFor: c.lookingFor,
+          extra: { they_offer: c.offers.slice(0, 8) },
+        })
+      : null;
+  return text ? { ok: true, text, byAi: true } : { ok: true, text: directTemplate(c), byAi: false };
 }
 
 export async function startDirectOutreachAction(_prev: DirectState, formData: FormData): Promise<DirectState> {
@@ -251,7 +193,7 @@ export async function startDirectOutreachAction(_prev: DirectState, formData: Fo
   const { data, error } = await supabase.rpc("start_direct_outreach", { p_org: current.id, p_company: company, p_body: body });
   if (error || !data) {
     console.error(`startDirectOutreachAction: ${describeSupabaseError(error)}`);
-    return { error: friendly(error) };
+    return { error: messageForPeople(error) };
   }
   revalidatePath("/app/messages");
   redirect(`/app/messages/${data}?sent=1`);

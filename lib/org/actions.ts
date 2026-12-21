@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { describeSupabaseError } from "@/lib/supabase/errors";
+import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
 import { toEthiopianLocal } from "@/lib/sms/smsEthiopia";
 import { ORG_COOKIE } from "@/lib/org/context";
 
@@ -14,11 +14,6 @@ const GENERIC = "That didn't work. Please try again.";
 
 /** Database errors raised on purpose (errcode 22023) carry a message meant
  * for people; anything else gets the generic line. */
-function friendly(error: { message?: string; code?: string } | null): string {
-  if (error?.code === "22023" && error.message) return error.message;
-  return GENERIC;
-}
-
 function text(formData: FormData, key: string, max: number): string {
   return String(formData.get(key) ?? "")
     .trim()
@@ -57,7 +52,7 @@ export async function createOrganizationAction(_prev: OrgFormState, formData: Fo
   });
   if (error || !data) {
     console.error(`createOrganizationAction: ${describeSupabaseError(error)}`);
-    return { error: friendly(error) };
+    return { error: messageForPeople(error, GENERIC, GENERIC) };
   }
   await setCurrentOrg(data);
   return { goTo: "/app" };
@@ -99,7 +94,7 @@ export async function inviteMemberAction(_prev: OrgFormState, formData: FormData
   });
   if (error) {
     console.error(`inviteMemberAction: ${describeSupabaseError(error)}`);
-    return { error: error.code === "42501" ? "Only the owner or an admin can add people." : friendly(error) };
+    return { error: error.code === "42501" ? "Only the owner or an admin can add people." : messageForPeople(error, GENERIC, GENERIC) };
   }
   revalidatePath("/app/team");
   const messages: Record<string, string> = {
@@ -163,7 +158,7 @@ export async function updateOrganizationAction(_prev: OrgFormState, formData: Fo
     .select("id");
   if (error || !data?.length) {
     if (error) console.error(`updateOrganizationAction: ${describeSupabaseError(error)}`);
-    return { error: error ? friendly(error) : "Only the owner or an admin can edit the company." };
+    return { error: error ? messageForPeople(error, GENERIC, GENERIC) : "Only the owner or an admin can edit the company." };
   }
   revalidatePath("/app", "layout");
   return { ok: "Saved." };

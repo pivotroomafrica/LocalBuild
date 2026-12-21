@@ -82,6 +82,22 @@ Storage, RLS).
    ```
 4. Open [http://localhost:3000](http://localhost:3000).
 
+## Checks before every commit
+
+```bash
+npm run check        # typecheck + lint + unit tests (no database needed)
+```
+
+- `npm run test:unit` runs `tests/unit/*.test.ts` with Node's built-in test
+  runner (no extra packages). They cover the pure logic: prices, seats and VAT
+  (and that they match the SQL migrations), search ranking, trial states,
+  and which database errors may be shown to people.
+- Code that unit tests import must not import `server-only` or use the `@/`
+  alias at runtime (type-only imports are fine); keep such logic in files
+  like `lib/search/rank.ts`.
+- End-to-end browser tests: `npm run test:e2e` (Playwright, needs a running
+  app and a test Supabase project).
+
 ## Environment variables
 
 Defined in `.env.local` (gitignored — never commit it). `.env.example`

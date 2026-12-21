@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
-import { describeSupabaseError } from "@/lib/supabase/errors";
+import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
 import { requireAdminForAction } from "@/lib/admin/data";
 import { openAIJson } from "@/lib/ai/openai";
 
@@ -21,12 +21,6 @@ export type ExplainResult = { ok: true; explained: number; remaining: number; co
 const ETB_PER_USD = 195;
 const PAGE = "/admin/weekly";
 
-function friendly(error: { message?: string; code?: string } | null): string {
-  if (error?.code === "22023" && error.message) return error.message;
-  if (error?.code === "42501") return "Not authorized.";
-  return "That didn't work. Please try again.";
-}
-
 async function adminClient() {
   const supabase = await createClient();
   const auth = await requireAdminForAction(supabase);
@@ -39,7 +33,7 @@ export async function prepareWeeklyAction(): Promise<WeeklyActionResult> {
   const { error } = await ctx.supabase.rpc("weekly_prepare");
   if (error) {
     console.error(`prepareWeeklyAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "Not authorized.") };
   }
   revalidatePath(PAGE);
   return { ok: true };
@@ -51,7 +45,7 @@ export async function startWeeklyAction(runId: string, paidOnly: boolean): Promi
   const { error } = await ctx.supabase.rpc("weekly_start", { p_run: runId, p_paid_only: paidOnly });
   if (error) {
     console.error(`startWeeklyAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "Not authorized.") };
   }
   revalidatePath(PAGE);
   return { ok: true };
@@ -64,7 +58,7 @@ export async function processWeeklyBatchAction(runId: string): Promise<BatchResu
   const { data: processed, error } = await ctx.supabase.rpc("weekly_process_batch", { p_run: runId, p_batch: 50 });
   if (error) {
     console.error(`processWeeklyBatchAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "Not authorized.") };
   }
   const { data: run } = await ctx.supabase
     .from("weekly_runs")
@@ -189,7 +183,7 @@ export async function releaseWeeklyAction(runId: string): Promise<WeeklyActionRe
   const { data, error } = await ctx.supabase.rpc("weekly_release", { p_run: runId });
   if (error) {
     console.error(`releaseWeeklyAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "Not authorized.") };
   }
   revalidatePath(PAGE);
   const at = new Intl.DateTimeFormat("en-GB", {
@@ -207,7 +201,7 @@ export async function skipWeeklyAction(runId: string, reason: string): Promise<W
   const ctx = await adminClient();
   if ("error" in ctx) return { ok: false, error: ctx.error! };
   const { error } = await ctx.supabase.rpc("weekly_skip", { p_run: runId, p_reason: reason });
-  if (error) return { ok: false, error: friendly(error) };
+  if (error) return { ok: false, error: messageForPeople(error, "Not authorized.") };
   revalidatePath(PAGE);
   return { ok: true };
 }
@@ -266,7 +260,7 @@ export async function addManualMatchAction(_prev: WeeklyActionResult | null, for
   });
   if (error) {
     console.error(`addManualMatchAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "Not authorized.") };
   }
   revalidatePath("/admin/unmet");
   // The interest moves to the Matched tab, so confirm at page level.

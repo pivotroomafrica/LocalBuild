@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
-import { describeSupabaseError } from "@/lib/supabase/errors";
+import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
 import { requireAdminForAction } from "@/lib/admin/data";
 
 /** Company verification (085): TIN + business licence, reviewed by a
@@ -18,12 +18,6 @@ const TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "applicatio
 
 function cleanName(name: string): string {
   return name.trim().slice(-80).replace(/[^a-zA-Z0-9.\-_]/g, "_") || "licence";
-}
-
-function friendly(error: { message?: string; code?: string } | null): string {
-  if (error?.code === "22023" && error.message) return error.message;
-  if (error?.code === "42501") return "Only the owner or an admin of the company can do this.";
-  return "That didn't work. Please try again.";
 }
 
 export async function requestVerificationAction(_prev: VerifyFormState, formData: FormData): Promise<VerifyFormState> {
@@ -56,7 +50,7 @@ export async function requestVerificationAction(_prev: VerifyFormState, formData
   if (error) {
     await service.storage.from(BUCKET).remove([path]);
     console.error(`requestVerificationAction: ${describeSupabaseError(error)}`);
-    return { error: friendly(error) };
+    return { error: messageForPeople(error, "Only the owner or an admin of the company can do this.") };
   }
   revalidatePath("/app/settings");
   return { ok: "Sent. We usually check within one working day and will let you know." };

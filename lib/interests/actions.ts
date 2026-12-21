@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
-import { describeSupabaseError } from "@/lib/supabase/errors";
+import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
 import { openAIJson, type OpenAIJsonResult } from "@/lib/ai/openai";
 import { COMPANY_TYPES, INTEREST_CATEGORIES } from "@/lib/interests/constants";
 import { TRIAL } from "@/lib/interests/trial";
+import { logAiUsage } from "@/lib/ai/usage";
 import {
   cleanBrief,
   heuristicBrief,
@@ -24,12 +25,6 @@ export type SaveInterestResult = { ok: true; id: string; activated: boolean } | 
 
 const GENERIC = "That didn't work. Please try again.";
 const DAILY_AI_CAP = 30;
-
-function friendly(error: { message?: string; code?: string } | null): string {
-  if (error?.code === "22023" && error.message) return error.message;
-  if (error?.code === "42501") return "You can't change this interest.";
-  return GENERIC;
-}
 
 function serviceClient() {
   try {
@@ -62,22 +57,9 @@ async function underCap(userId: string, trialOrgId: string | null): Promise<bool
 }
 
 async function logUsage(userId: string, orgId: string, result: OpenAIJsonResult<unknown> | "rate_limited") {
-  const service = serviceClient();
-  if (!service) return;
-  const row =
-    result === "rate_limited"
-      ? { outcome: "rate_limited" }
-      : result.ok
-        ? {
-            outcome: "ai",
-            model: result.model,
-            input_tokens: result.inputTokens,
-            output_tokens: result.outputTokens,
-            estimated_cost_usd: result.costUsd,
-          }
-        : { outcome: result.reason === "no_key" ? "fallback_no_key" : "fallback_error", model: result.model };
-  const { error } = await service.from("interest_ai_requests").insert({ user_id: userId, org_id: orgId, ...row });
-  if (error) console.error("interest logUsage: insert failed", error.message);
+  if (result === "rate_limited") return logAiUsage(userId, orgId, "rate_limited");
+  const outcome = result.ok ? "ai" : result.reason === "no_key" ? "fallback_no_key" : "fallback_error";
+  return logAiUsage(userId, orgId, outcome, result);
 }
 
 const BRIEF_SCHEMA = {
@@ -206,7 +188,7 @@ export async function saveInterestAction(input: {
   });
   if (error || !data) {
     console.error(`saveInterestAction: ${describeSupabaseError(error)}`);
-    return { ok: false, error: friendly(error) };
+    return { ok: false, error: messageForPeople(error, "You can't change this interest.") };
   }
   revalidatePath("/app/interests");
   return { ok: true, id: data, activated: input.activate };
