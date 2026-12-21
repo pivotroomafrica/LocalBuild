@@ -19,6 +19,7 @@ import { syncSessionPricing } from "@/lib/expert/pricingSync";
 import type { ExpertProfile } from "@/types/expert";
 import { kickJobs } from "@/lib/jobs/inProcess";
 import { notifyAdminsApplicationSubmitted } from "@/lib/notify/account";
+import { IMAGE_TYPES, detectFileType } from "@/lib/validation/files";
 
 const GENERIC_ERROR = "We couldn't save your changes. Please try again.";
 
@@ -165,7 +166,6 @@ export async function saveOnboardingExpertiseAction(
   redirect(formData.get("intent") === "stay" ? "/expert/application/expertise?saved=1" : "/expert/application/sessions");
 }
 
-const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024; // matches the bucket's file_size_limit
 
 export async function uploadExpertPhotoAction(
@@ -182,17 +182,19 @@ export async function uploadExpertPhotoAction(
   if (!(file instanceof File) || file.size === 0) {
     return { error: "Please choose a photo to upload." };
   }
-  if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-    return { error: "Please upload a JPG, PNG or WebP image." };
-  }
   if (file.size > MAX_PHOTO_BYTES) {
     return { error: "This image is too large. Please choose a smaller image." };
+  }
+  // The real type from the file's first bytes, not the browser's claim.
+  const photoType = await detectFileType(file, IMAGE_TYPES);
+  if (!photoType) {
+    return { error: "Please upload a JPG, PNG or WebP image." };
   }
 
   const path = `${user.id}/profile-photo`;
   const { error: uploadError } = await supabase.storage
     .from("expert-profile-images")
-    .upload(path, file, { upsert: true, contentType: file.type });
+    .upload(path, file, { upsert: true, contentType: photoType });
 
   if (uploadError) return { error: "We couldn't upload your photo. Please try again." };
 

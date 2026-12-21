@@ -4,9 +4,10 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getBookingByReference } from "@/lib/booking/data";
-import { RECEIPT_ALLOWED_TYPES, RECEIPT_MAX_BYTES } from "@/types/payment";
+import { RECEIPT_MAX_BYTES } from "@/types/payment";
 import { kickJobs } from "@/lib/jobs/inProcess";
 import { notifyAdminsManualPayment } from "@/lib/notify/account";
+import { IMAGE_OR_PDF_TYPES, detectFileType } from "@/lib/validation/files";
 
 const GENERIC_ERROR = "We couldn't submit that. Please try again.";
 
@@ -92,17 +93,18 @@ export async function submitManualPaymentAction(
   let receiptPath: string | undefined;
   const file = formData.get("receipt");
   if (file instanceof File && file.size > 0) {
-    if (!RECEIPT_ALLOWED_TYPES.includes(file.type)) {
-      return { error: "Please upload a JPG, PNG, WebP, or PDF file." };
-    }
     if (file.size > RECEIPT_MAX_BYTES) {
       return { error: "This receipt is too large. Please choose a smaller file (max 5 MB)." };
+    }
+    const receiptType = await detectFileType(file, IMAGE_OR_PDF_TYPES);
+    if (!receiptType) {
+      return { error: "Please upload a JPG, PNG, WebP, or PDF file." };
     }
 
     const path = `${user.id}/${booking.id}/${randomUUID()}-${sanitizeFilename(file.name)}`;
     const { error: uploadError } = await supabase.storage
       .from("manual-payment-receipts")
-      .upload(path, file, { contentType: file.type });
+      .upload(path, file, { contentType: receiptType });
     if (uploadError) return { error: "We couldn't upload your receipt. Please try again." };
     receiptPath = path;
   }

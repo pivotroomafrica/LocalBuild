@@ -15,8 +15,16 @@ export async function homePathFor(supabase: SupabaseClient<Database>, userId: st
   return "/dashboard";
 }
 
-/** A same-site path from a `next` parameter, or null when none was given. */
+/**
+ * A same-site path from a `next` parameter, or null when none was given or
+ * it could lead off the site. Browsers treat "\\" like "/", so "/\\evil.com"
+ * would become "//evil.com"; backslashes, spaces and control characters are
+ * refused anywhere in the path, and so is a second leading slash.
+ */
 export function safeNext(value: unknown): string | null {
   const next = typeof value === "string" ? value.trim() : "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : null;
+  if (!next.startsWith("/") || next.startsWith("//")) return null;
+  if (/[\\\s\u0000-\u001f\u007f]/.test(next)) return null;
+  if (next.length > 512) return null;
+  return next;
 }

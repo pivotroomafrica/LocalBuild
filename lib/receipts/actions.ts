@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminForAction } from "@/lib/admin/data";
 import { notifyAdminsReceiptRequested, notifyCustomerReceiptIssued } from "@/lib/notify/account";
+import { IMAGE_OR_PDF_TYPES, detectFileType } from "@/lib/validation/files";
 
 export type ReceiptActionState = { error?: string; success?: boolean };
 
@@ -11,7 +12,6 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024; // matches the issued-receipts bucket li
 const FILE_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
-  "image/jpg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
@@ -82,13 +82,14 @@ export async function issueReceiptAction(_prev: ReceiptActionState, formData: Fo
   let filePath: string | null = null;
   const file = formData.get("file");
   if (file instanceof File && file.size > 0) {
-    const ext = FILE_TYPES[file.type];
-    if (!ext) return { error: "Upload a PDF or an image (JPG, PNG, WebP)." };
     if (file.size > MAX_FILE_BYTES) return { error: "The file must be 5 MB or smaller." };
+    const fileType = await detectFileType(file, IMAGE_OR_PDF_TYPES);
+    const ext = fileType ? FILE_TYPES[fileType] : undefined;
+    if (!fileType || !ext) return { error: "Upload a PDF or an image (JPG, PNG, WebP)." };
     filePath = `${request.booking_id}/${Date.now()}-receipt.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from("issued-receipts")
-      .upload(filePath, file, { contentType: file.type, upsert: false });
+      .upload(filePath, file, { contentType: fileType, upsert: false });
     if (uploadError) return { error: "Couldn't upload the file. Try again." };
   }
 

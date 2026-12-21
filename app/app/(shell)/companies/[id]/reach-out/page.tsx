@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/org/context";
-import { directTemplateFor } from "@/lib/search/actions";
+import { directTemplateFor } from "@/lib/search/direct";
 import { DirectReachOutForm } from "@/components/app/OutreachForms";
 
 export const metadata = { title: "Reach out — Pivotroom" };

@@ -10,6 +10,12 @@ import { getAllowance } from "@/lib/search/data";
 
 export const metadata = { title: "Search — Pivotroom" };
 
+const FOLLOWUP_ERRORS: Record<string, string> = {
+  plan: "Asking our team to look for you comes with a paid plan.",
+  limit: "Your company already has 10 requests with our team. We'll get back to you on those first.",
+  error: "That didn't work. Please try again.",
+};
+
 const MODE_LABEL = { keyword: "Keyword search", standard: "AI search", deep: "Deep search" } as const;
 
 /** A saved search (087): what was asked, experts and verified companies. */
@@ -40,7 +46,7 @@ export default async function SearchResultPage({ params, searchParams }: PagePro
     (threads ?? []).filter((t) => ["pending", "accepted"].includes(t.status)).map((t) => [t.other_org, t.id]),
   );
   const isPaid = allowance.plan !== "free";
-  const followupError = typeof sp.followup === "string" ? sp.followup : null;
+  const followupError = typeof sp.followup === "string" ? (FOLLOWUP_ERRORS[sp.followup] ?? FOLLOWUP_ERRORS.error) : null;
   const nothing = !experts.length && !result.companies.length;
   const showCompanies = result.lookFor !== "experts" || result.companies.length > 0;
   const showExperts = result.lookFor !== "companies" || experts.length > 0;

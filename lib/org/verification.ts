@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { describeSupabaseError, messageForPeople } from "@/lib/supabase/errors";
 import { requireAdminForAction } from "@/lib/admin/data";
+import { IMAGE_OR_PDF_TYPES, detectFileType, isUuid } from "@/lib/validation/files";
 
 /** Company verification (085): TIN + business licence, reviewed by a
  * Pivotroom admin. The licence is stored privately by the server. */
@@ -14,7 +15,6 @@ export type VerifyFormState = { error?: string; ok?: string };
 
 const BUCKET = "company-licences";
 const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "application/pdf"];
 
 function cleanName(name: string): string {
   return name.trim().slice(-80).replace(/[^a-zA-Z0-9.\-_]/g, "_") || "licence";
@@ -26,8 +26,10 @@ export async function requestVerificationAction(_prev: VerifyFormState, formData
   const file = formData.get("licence");
   if (!/^\d{10}$/.test(tin)) return { error: "A TIN has 10 digits." };
   if (!(file instanceof File) || file.size === 0) return { error: "Add a photo or PDF of your business licence." };
-  if (!TYPES.includes(file.type)) return { error: "Use a JPG, PNG, WebP or PDF file." };
+  if (!isUuid(orgId)) return { error: "Only the owner or an admin of the company can do this." };
   if (file.size > MAX_BYTES) return { error: "That file is over 5 MB. Please choose a smaller one." };
+  const fileType = await detectFileType(file, IMAGE_OR_PDF_TYPES);
+  if (!fileType) return { error: "Use a JPG, PNG, WebP or PDF file." };
 
   const supabase = await createClient();
   const { data: isAdmin } = await supabase.rpc("is_org_admin", { p_org: orgId });
@@ -40,7 +42,7 @@ export async function requestVerificationAction(_prev: VerifyFormState, formData
     return { error: "Uploads aren't set up on the server yet. Please try again later." };
   }
   const path = `${orgId}/${randomUUID()}-${cleanName(file.name)}`;
-  const { error: uploadError } = await service.storage.from(BUCKET).upload(path, file, { contentType: file.type });
+  const { error: uploadError } = await service.storage.from(BUCKET).upload(path, file, { contentType: fileType });
   if (uploadError) {
     console.error("requestVerificationAction upload:", uploadError.message);
     return { error: "We couldn't upload the file. Please try again." };

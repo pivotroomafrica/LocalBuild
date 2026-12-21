@@ -134,11 +134,19 @@ begin
       where user_id = auth.uid() and created_at > now() - interval '1 day') >= 60 then
     raise exception 'You''ve run 60 searches today. Please try again tomorrow.' using errcode = '22023';
   end if;
+  if p_mode not in ('keyword', 'standard', 'deep') then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  -- The app saves at most 9 companies and 9 experts with short reasons;
+  -- anything much bigger didn't come from the app.
+  if pg_column_size(coalesce(p_result, '{}'::jsonb)) > 32768 or jsonb_typeof(coalesce(p_result, '{}'::jsonb)) <> 'object' then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
   if p_mode = 'deep' and not exists (select 1 from public.organizations where id = p_org and plan in ('growth', 'scale')) then
     raise exception 'Deep mode comes with the Growth and Scale plans.' using errcode = '22023';
   end if;
   insert into public.app_searches (org_id, user_id, query, mode, used_ai, summary, result)
-  values (p_org, auth.uid(), v_query, coalesce(p_mode, 'standard'), coalesce(p_used_ai, false),
+  values (p_org, auth.uid(), v_query, p_mode, coalesce(p_used_ai, false),
           left(nullif(trim(coalesce(p_summary, '')), ''), 400),
           coalesce(p_result, '{}'::jsonb))
   returning id into v_id;
