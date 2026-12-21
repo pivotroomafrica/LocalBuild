@@ -22,11 +22,15 @@ export type InterestRow = {
   trial: boolean;
   activated_at: string | null;
   last_activity_at: string;
+  /** Companies that fit and haven't been shown yet; 0 = ran out for now. */
+  remaining_count: number | null;
+  ran_out_at: string | null;
 };
 
 export const INTEREST_COLUMNS =
   "id, owner_user_id, title, raw_text, objective, category, industries, company_types, needs, regions, " +
-  "commercial_terms, qualifications, timeframe, constraints_text, status, visibility, trial, activated_at, last_activity_at";
+  "commercial_terms, qualifications, timeframe, constraints_text, status, visibility, trial, activated_at, last_activity_at, " +
+  "remaining_count, ran_out_at";
 
 export function toBrief(row: InterestRow): InterestBrief {
   return {

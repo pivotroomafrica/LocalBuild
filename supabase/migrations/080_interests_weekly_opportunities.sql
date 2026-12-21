@@ -152,6 +152,10 @@ create table if not exists public.interests (
   last_activity_at timestamptz not null default now(),
   matching_updated_at timestamptz not null default now(),
   last_run_id uuid,
+  -- Companies that still fit and haven't been shown (after the last run);
+  -- 0 = the interest has run out of matches for now. Null = not known yet.
+  remaining_count integer,
+  ran_out_at timestamptz,
   constraint interests_status_check check (status in ('draft', 'active', 'paused', 'archived')),
   constraint interests_visibility_check check (visibility in ('me', 'admins', 'company')),
   constraint interests_category_check check (category in (
@@ -181,6 +185,8 @@ begin
      or new.industries is distinct from old.industries or new.regions is distinct from old.regions
      or new.raw_text is distinct from old.raw_text or new.category is distinct from old.category then
     new.matching_updated_at := now();
+    new.remaining_count := null;
+    new.ran_out_at := null;
   end if;
   return new;
 end;
@@ -441,6 +447,8 @@ create table if not exists public.weekly_runs (
   opportunities_created integer not null default 0,
   explanations integer not null default 0,
   unmet_interests integer not null default 0,
+  ran_out_interests integer not null default 0,
+  resurfaced integer not null default 0,
   cost_etb numeric(10, 2) not null default 0,
   constraint weekly_runs_status_check check (status in ('prepared', 'running', 'done', 'released', 'skipped'))
 );
@@ -465,6 +473,11 @@ create table if not exists public.opportunities (
   status text not null default 'new',
   visible_from timestamptz,
   seen_at timestamptz,
+  -- Shown again because the company changed in a way that matters to this
+  -- interest (a new region or product). Set in a run, shown at release.
+  resurface_run_id uuid references public.weekly_runs (id) on delete set null,
+  resurfaced_at timestamptz,
+  update_note text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint opportunities_status_check check (status in (
@@ -576,11 +589,14 @@ create table if not exists public.interest_followups (
   interest_id uuid primary key references public.interests (id) on delete cascade,
   run_id uuid references public.weekly_runs (id) on delete set null,
   status text not null default 'open',
+  -- no_match: never had a match. ran_out: has seen every company that fits.
+  kind text not null default 'no_match',
   admin_note text,
   first_unmet_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   handled_by uuid references auth.users (id) on delete set null,
   constraint interest_followups_status_check check (status in ('open', 'searching', 'matched', 'closed')),
+  constraint interest_followups_kind_check check (kind in ('no_match', 'ran_out')),
   constraint interest_followups_note_length check (admin_note is null or char_length(admin_note) <= 2000)
 );
 create index if not exists interest_followups_status_idx on public.interest_followups (status, first_unmet_at);
@@ -612,15 +628,35 @@ $$;
 -- relevant) + 0.10 quality + 0.05 freshness; then x0.6 when the interest
 -- names regions the company doesn't serve and x0.7 when it names company
 -- types the company isn't. A "need" counts as matched only as a whole phrase.
-create or replace function public.interest_candidates(p_interest uuid, p_limit integer default 5, p_threshold numeric default 0.45)
+--
+-- p_override (jsonb with regions / company_types / needs / industries
+-- arrays) scores the interest as if those fields were different: used to
+-- count how many more companies a wider interest would find.
+-- p_shown = false: companies not shown yet for this interest;
+-- p_shown = true: only companies already shown (to spot ones that changed).
+create or replace function public.interest_scored(p_interest uuid, p_override jsonb default null,
+                                                  p_shown boolean default false, p_threshold numeric default 0.45)
 returns table (company_org_id uuid, score numeric, keyword numeric, structured numeric, mutual numeric,
                quality numeric, freshness numeric, matched_regions text[], matched_terms text[])
 language sql stable security definer set search_path = public as $$
-  with i as (
-    select it.*, public.interest_or_query(it.query_doc) as q, public.lower_list(it.regions) as lregions,
-           public.lower_list(it.company_types) as ltypes, public.lower_list(it.industries) as linds,
-           (select o.offers || o.products_services from public.organizations o where o.id = it.org_id) as my_offers
+  with i0 as (
+    select it.id, it.org_id, it.title, it.objective, it.raw_text,
+           case when p_override ? 'regions' then public.clean_text_list(p_override->'regions') else it.regions end as regions,
+           case when p_override ? 'company_types' then public.clean_text_list(p_override->'company_types') else it.company_types end as company_types,
+           case when p_override ? 'needs' then public.clean_text_list(p_override->'needs') else it.needs end as needs,
+           case when p_override ? 'industries' then public.clean_text_list(p_override->'industries') else it.industries end as industries
     from public.interests it where it.id = p_interest
+  ),
+  i as (
+    -- Same text weighting as interests_query_doc().
+    select i0.*, public.interest_or_query(
+             setweight(to_tsvector('english', array_to_string(i0.needs, ' ') || ' ' || array_to_string(i0.company_types, ' ')), 'A')
+             || setweight(to_tsvector('english', array_to_string(i0.industries, ' ') || ' ' || coalesce(i0.title, '')), 'B')
+             || setweight(to_tsvector('english', coalesce(i0.objective, '') || ' ' || coalesce(i0.raw_text, '')), 'C')) as q,
+           public.lower_list(i0.regions) as lregions,
+           public.lower_list(i0.company_types) as ltypes, public.lower_list(i0.industries) as linds,
+           (select o.offers || o.products_services from public.organizations o where o.id = i0.org_id) as my_offers
+    from i0
   ),
   c as (
     select o.id, o.search_doc, o.verification_status, o.matching_updated_at, o.needs,
@@ -629,7 +665,7 @@ language sql stable security definer set search_path = public as $$
            lower(coalesce(o.company_type, '')) as ltype, lower(coalesce(o.industry, '')) as lind
     from public.organizations o, i
     where public.org_is_matchable(o) and o.id <> i.org_id
-      and not exists (select 1 from public.opportunities op where op.interest_id = i.id and op.company_org_id = o.id)
+      and exists (select 1 from public.opportunities op where op.interest_id = i.id and op.company_org_id = o.id) = p_shown
   ),
   s as (
     select c.id,
@@ -683,8 +719,130 @@ language sql stable security definer set search_path = public as $$
          f.matched_regions, f.matched_terms
   from f
   where (f.kw > 0 or f.structured >= 0.75) and f.total >= p_threshold
-  order by 2 desc
-  limit p_limit;
+  order by 2 desc;
+$$;
+
+-- Top new candidates for one interest (not shown before).
+create or replace function public.interest_candidates(p_interest uuid, p_limit integer default 5, p_threshold numeric default 0.45)
+returns table (company_org_id uuid, score numeric, keyword numeric, structured numeric, mutual numeric,
+               quality numeric, freshness numeric, matched_regions text[], matched_terms text[])
+language sql stable security definer set search_path = public as $$
+  select * from public.interest_scored(p_interest, null, false, p_threshold) s order by s.score desc limit p_limit;
+$$;
+
+-- Ways to widen an interest that has run out, with how many more companies
+-- each would find (database only, no AI). Best first, at most 4.
+create or replace function public.interest_widen_options(p_interest uuid)
+returns table (kind text, value text, label text, gain integer)
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v public.interests;
+  v_base integer;
+begin
+  select * into v from public.interests where id = p_interest;
+  if v.id is null or not public.can_see_interest(v.id) then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  if v.trial then return; end if;
+  select count(*) into v_base from public.interest_scored(v.id, null, false, 0.45);
+  return query
+    with opts as (
+      -- Ethiopia's regions are offered before cities that companies list.
+      select 'add_region'::text as k, r.name as val, 'Add ' || r.name as lbl,
+             jsonb_build_object('regions', to_jsonb(v.regions || r.name)) as ov, r.pri
+      from (select min(x) as name, count(*) as n,
+                   case when lower(trim(min(x))) = any (array['addis ababa', 'afar', 'amhara', 'benishangul-gumuz',
+                     'central ethiopia', 'dire dawa', 'gambela', 'harari', 'oromia', 'sidama', 'somali',
+                     'south ethiopia', 'south west ethiopia', 'tigray']) then 0 else 1 end as pri
+            from public.organizations o, unnest(o.regions_served) x
+            where public.org_is_matchable(o) and o.id <> v.org_id and trim(x) <> ''
+              and not (lower(trim(x)) = any (public.lower_list(v.regions)))
+            group by lower(trim(x)) order by pri, n desc limit 4) r
+      where cardinality(v.regions) > 0
+      union all
+      select 'any_region', '', 'Look in every region', jsonb_build_object('regions', '[]'::jsonb), 2
+      where cardinality(v.regions) > 0
+      union all
+      select 'add_type', t.name, 'Also accept: ' || t.name,
+             jsonb_build_object('company_types', to_jsonb(v.company_types || t.name)), 1
+      from (select min(o.company_type) as name, count(*) as n
+            from public.organizations o
+            where public.org_is_matchable(o) and o.id <> v.org_id and coalesce(trim(o.company_type), '') <> ''
+              and not (lower(trim(o.company_type)) = any (public.lower_list(v.company_types)))
+            group by lower(trim(o.company_type)) order by n desc limit 3) t
+      where cardinality(v.company_types) > 0
+      union all
+      select 'any_type', '', 'Accept any type of company', jsonb_build_object('company_types', '[]'::jsonb), 2
+      where cardinality(v.company_types) > 0
+      union all
+      select 'drop_need', n, 'Drop “' || n || '”', jsonb_build_object('needs', to_jsonb(array_remove(v.needs, n))), 1
+      from unnest(v.needs) n
+      where cardinality(v.needs) >= 2
+    ),
+    scored as (
+      select opts.k, opts.val, opts.lbl, opts.pri,
+             ((select count(*) from public.interest_scored(v.id, opts.ov, false, 0.45)) - v_base)::integer as g
+      from opts
+    ),
+    ranked as (
+      -- At most two "Add <region>" options.
+      select scored.*, row_number() over (partition by scored.k order by scored.g desc, scored.pri) as rn
+      from scored where scored.g > 0
+    )
+    select ranked.k, ranked.val, ranked.lbl, ranked.g from ranked
+    where ranked.k <> 'add_region' or ranked.rn <= 2
+    order by ranked.g desc, ranked.pri, ranked.k
+    limit 4;
+end;
+$$;
+
+-- The owner widens an interest in one tap (an edit: it doesn't use the
+-- monthly allowance). Returns how many companies now fit and are new.
+create or replace function public.widen_interest(p_interest uuid, p_kind text, p_value text default null)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  v public.interests;
+  v_val text := left(trim(coalesce(p_value, '')), 80);
+  v_left integer;
+begin
+  select * into v from public.interests where id = p_interest for update;
+  if v.id is null or v.owner_user_id is distinct from auth.uid() then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  if v.trial or v.status not in ('active', 'paused') then
+    raise exception 'This interest can''t be widened.' using errcode = '22023';
+  end if;
+  if p_kind in ('add_region', 'add_type', 'drop_need') and v_val = '' then
+    raise exception 'Choose what to change.' using errcode = '22023';
+  end if;
+  if p_kind = 'add_region' then
+    if lower(v_val) = any (public.lower_list(v.regions)) then return v.remaining_count; end if;
+    if cardinality(v.regions) >= 12 then raise exception 'This interest already lists 12 regions.' using errcode = '22023'; end if;
+    update public.interests set regions = regions || v_val, last_activity_at = now() where id = v.id;
+  elsif p_kind = 'any_region' then
+    update public.interests set regions = '{}', last_activity_at = now() where id = v.id;
+  elsif p_kind = 'add_type' then
+    if lower(v_val) = any (public.lower_list(v.company_types)) then return v.remaining_count; end if;
+    if cardinality(v.company_types) >= 12 then raise exception 'This interest already lists 12 company types.' using errcode = '22023'; end if;
+    update public.interests set company_types = company_types || v_val, last_activity_at = now() where id = v.id;
+  elsif p_kind = 'any_type' then
+    update public.interests set company_types = '{}', last_activity_at = now() where id = v.id;
+  elsif p_kind = 'drop_need' then
+    if cardinality(v.needs) < 2 then raise exception 'Keep at least one thing you need.' using errcode = '22023'; end if;
+    update public.interests set needs = array_remove(needs, v_val), last_activity_at = now() where id = v.id;
+  else
+    raise exception 'invalid change' using errcode = '22023';
+  end if;
+  select count(*) into v_left from public.interest_scored(v.id, null, false, 0.45);
+  update public.interests set remaining_count = v_left,
+         ran_out_at = case when v_left = 0 then now() end
+  where id = v.id;
+  if v_left > 0 then
+    update public.interest_followups set status = 'matched', updated_at = now()
+    where interest_id = v.id and kind = 'ran_out' and status in ('open', 'searching');
+  end if;
+  return v_left;
+end;
 $$;
 
 -- Plain-language reason from the score parts (used when no AI is available).
@@ -797,6 +955,11 @@ declare
   v_lock boolean;
   v_added integer;
   v_monday timestamptz;
+  v_left integer;
+  v_ran_out integer := 0;
+  v_resurfaced integer := 0;
+  v_new_regions text[];
+  v_new_terms text[];
 begin
   if auth.uid() is not null and not public.is_admin() then
     raise exception 'not authorized' using errcode = '42501';
@@ -850,6 +1013,37 @@ begin
       continue;
     end if;
 
+    -- Companies already shown that changed in a way that matters now (a new
+    -- region or product this interest asks for): show them again, once per
+    -- change. Not for ones marked "Not relevant" or already being worked on.
+    for c in
+      select s.*, op.id as opp_id, op.score_parts as parts
+      from public.interest_scored(r.id, null, true, 0.45) s
+      join public.opportunities op on op.interest_id = r.id and op.company_org_id = s.company_org_id
+      join public.organizations co on co.id = s.company_org_id
+      where op.status in ('new', 'saved', 'reviewing') and not op.locked and op.source <> 'manual'
+        and op.visible_from is not null
+        and co.matching_updated_at > coalesce(op.resurfaced_at, op.visible_from)
+        and op.resurface_run_id is distinct from p_run
+    loop
+      v_new_regions := array(select x from unnest(c.matched_regions) x
+                             where not (x = any (array(select jsonb_array_elements_text(coalesce(c.parts->'regions', '[]'::jsonb))))));
+      v_new_terms := array(select x from unnest(c.matched_terms) x
+                           where not (x = any (array(select jsonb_array_elements_text(coalesce(c.parts->'terms', '[]'::jsonb))))));
+      if cardinality(v_new_regions) + cardinality(v_new_terms) > 0 then
+        update public.opportunities set
+          resurface_run_id = p_run, score = c.score, updated_at = now(),
+          score_parts = jsonb_build_object('keyword', c.keyword, 'structured', c.structured, 'mutual', c.mutual,
+                                           'quality', c.quality, 'freshness', c.freshness,
+                                           'regions', c.matched_regions, 'terms', c.matched_terms),
+          update_note = trim(concat_ws(' ',
+            case when cardinality(v_new_regions) > 0 then 'Now also works in ' || array_to_string(v_new_regions, ', ') || '.' end,
+            case when cardinality(v_new_terms) > 0 then 'Now also offers ' || array_to_string(v_new_terms, ', ') || '.' end))
+        where id = c.opp_id;
+        v_resurfaced := v_resurfaced + 1;
+      end if;
+    end loop;
+
     for c in select * from public.interest_candidates(r.id, 5, 0.45) loop
       insert into public.opportunities (interest_id, org_id, company_org_id, run_id, score, score_parts, reason)
       values (r.id, r.org_id, c.company_org_id, p_run, c.score,
@@ -860,14 +1054,31 @@ begin
       on conflict (interest_id, company_org_id) do nothing;
       if found then v_new := v_new + 1; end if;
     end loop;
+    -- How many companies that fit are still left to show (0 = ran out).
+    select count(*) into v_left from public.interest_scored(r.id, null, false, 0.45);
+    update public.interests set remaining_count = v_left,
+           ran_out_at = case when v_left = 0 then coalesce(ran_out_at, now()) end
+    where id = r.id;
+
     -- No match at all for this interest yet: never force one; note it for
     -- the Pivotroom team to look outside the app (Admin -> Unmet interests).
     if not exists (select 1 from public.opportunities op where op.interest_id = r.id) then
-      insert into public.interest_followups (interest_id, run_id) values (r.id, p_run)
+      insert into public.interest_followups (interest_id, run_id, kind) values (r.id, p_run, 'no_match')
       on conflict (interest_id) do update
-        set run_id = excluded.run_id, updated_at = now(),
+        set run_id = excluded.run_id, updated_at = now(), kind = 'no_match',
             status = case when public.interest_followups.status = 'matched' then 'open' else public.interest_followups.status end;
       v_unmet := v_unmet + 1;
+    -- Every company that fits has been shown: same promise — the team looks
+    -- outside the app — and the employee is offered ways to widen it. A
+    -- follow-up the team closed stays closed.
+    elsif v_left = 0 then
+      insert into public.interest_followups (interest_id, run_id, kind) values (r.id, p_run, 'ran_out')
+      on conflict (interest_id) do update
+        set run_id = excluded.run_id, updated_at = now(), kind = 'ran_out',
+            first_unmet_at = case when public.interest_followups.status = 'matched' then now()
+                                  else public.interest_followups.first_unmet_at end,
+            status = case when public.interest_followups.status = 'matched' then 'open' else public.interest_followups.status end;
+      v_ran_out := v_ran_out + 1;
     else
       update public.interest_followups set status = 'matched', updated_at = now()
       where interest_id = r.id and status in ('open', 'searching');
@@ -880,6 +1091,8 @@ begin
     set interests_done = interests_done + v_done, pairs_scored = pairs_scored + v_pairs,
         opportunities_created = opportunities_created + v_new,
         unmet_interests = unmet_interests + v_unmet,
+        ran_out_interests = ran_out_interests + v_ran_out,
+        resurfaced = resurfaced + v_resurfaced,
         status = case when v_done = 0 then 'done' else status end,
         finished_at = case when v_done = 0 then now() else finished_at end
     where id = p_run;
@@ -909,6 +1122,7 @@ begin
   if v_run.status <> 'done' then raise exception 'Only a finished run can be released.' using errcode = '22023'; end if;
   v_at := greatest(now(), ((v_run.week_start + 2)::timestamp + time '08:00') at time zone 'Africa/Addis_Ababa');
   update public.opportunities set visible_from = v_at where run_id = p_run and visible_from is null;
+  update public.opportunities set resurfaced_at = v_at, seen_at = null where resurface_run_id = p_run;
   update public.weekly_runs set status = 'released', released_at = now(), released_by = auth.uid() where id = p_run;
   return v_at;
 end;
@@ -942,25 +1156,36 @@ $$;
 -- ---------------------------------------------------------------------
 -- 6. Employee side: opportunities, pipeline, notes
 -- ---------------------------------------------------------------------
+-- Output columns changed while this migration was in review; drop older shapes.
+drop function if exists public.my_opportunities(uuid);
+drop function if exists public.my_interest_followups(uuid);
+drop function if exists public.admin_unmet_interests(text);
+
 create or replace function public.my_opportunities(p_org uuid)
 returns table (
   id uuid, interest_id uuid, interest_title text, status text, score numeric, reason text, visible_from timestamptz,
   seen_at timestamptz, company_name text, company_city text, company_industry text, company_type text,
   company_offers text[], company_regions text[], company_description text, company_verified boolean,
-  mutual boolean, note_count integer
+  mutual boolean, note_count integer, resurfaced boolean, update_note text
 )
 language sql stable security definer set search_path = public as $$
-  select op.id, op.interest_id, i.title, op.status, op.score, op.reason, op.visible_from, op.seen_at,
+  -- visible_from is when the card was last shown: first time, or again
+  -- after the company changed (resurfaced).
+  select op.id, op.interest_id, i.title, op.status, op.score, op.reason,
+         case when op.resurfaced_at <= now() then greatest(op.visible_from, op.resurfaced_at) else op.visible_from end,
+         op.seen_at,
          co.name, co.city, co.industry, co.company_type, co.offers || co.products_services, co.regions_served,
          co.description, co.verification_status = 'verified',
          coalesce((op.score_parts->>'mutual')::numeric, 0) >= 0.3,
-         (select count(*)::integer from public.opportunity_notes n where n.opportunity_id = op.id)
+         (select count(*)::integer from public.opportunity_notes n where n.opportunity_id = op.id),
+         coalesce(op.resurfaced_at <= now(), false),
+         case when op.resurfaced_at <= now() then op.update_note end
   from public.opportunities op
   join public.interests i on i.id = op.interest_id
   join public.organizations co on co.id = op.company_org_id
   where op.org_id = p_org and op.visible_from is not null and op.visible_from <= now() and not op.locked
     and public.can_see_interest(op.interest_id)
-  order by op.visible_from desc, op.score desc;
+  order by 7 desc, op.score desc;
 $$;
 
 create or replace function public.set_opportunity_status(p_id uuid, p_status text)
@@ -1006,9 +1231,9 @@ $$;
 -- What employees see: interests noted for the team, once that week's run
 -- is released (or the team has already started looking).
 create or replace function public.my_interest_followups(p_org uuid)
-returns table (interest_id uuid, status text, first_unmet_at timestamptz)
+returns table (interest_id uuid, status text, first_unmet_at timestamptz, kind text)
 language sql stable security definer set search_path = public as $$
-  select f.interest_id, f.status, f.first_unmet_at
+  select f.interest_id, f.status, f.first_unmet_at, f.kind
   from public.interest_followups f
   join public.interests i on i.id = f.interest_id
   left join public.weekly_runs w on w.id = f.run_id
@@ -1023,7 +1248,7 @@ returns table (
   interest_id uuid, status text, admin_note text, first_unmet_at timestamptz, updated_at timestamptz,
   title text, raw_text text, category text, needs text[], regions text[], company_types text[], industries text[],
   timeframe text, commercial_terms text, qualifications text, interest_status text,
-  org_name text, org_plan text, org_city text, owner_name text
+  org_name text, org_plan text, org_city text, owner_name text, kind text, shown_count integer
 )
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -1032,7 +1257,8 @@ begin
     select f.interest_id, f.status, f.admin_note, f.first_unmet_at, f.updated_at,
            i.title, i.raw_text, i.category, i.needs, i.regions, i.company_types, i.industries,
            i.timeframe, i.commercial_terms, i.qualifications, i.status,
-           o.name, o.plan, o.city, p.full_name
+           o.name, o.plan, o.city, p.full_name, f.kind,
+           (select count(*)::integer from public.opportunities op where op.interest_id = f.interest_id and not op.locked)
     from public.interest_followups f
     join public.interests i on i.id = f.interest_id
     join public.organizations o on o.id = i.org_id
@@ -1122,7 +1348,9 @@ begin
     'admin_update_followup(uuid, text, text)',
     'admin_add_opportunity(uuid, uuid, text)',
     'org_trial_state(public.organizations)',
-    'trial_info(uuid)'
+    'trial_info(uuid)',
+    'interest_widen_options(uuid)',
+    'widen_interest(uuid, text, text)'
   ]
   loop
     execute format('revoke execute on function public.%s from public, anon', f);
@@ -1131,6 +1359,8 @@ begin
 end $$;
 
 -- Internal-only (no app caller): scoring helpers and housekeeping.
+revoke execute on function public.interest_scored(uuid, jsonb, boolean, numeric) from public, anon, authenticated;
+grant execute on function public.interest_scored(uuid, jsonb, boolean, numeric) to service_role;
 revoke execute on function public.interest_candidates(uuid, integer, numeric) from public, anon, authenticated;
 grant execute on function public.interest_candidates(uuid, integer, numeric) to service_role;
 revoke execute on function public.weekly_run_interests(boolean) from public, anon, authenticated;

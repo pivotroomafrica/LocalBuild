@@ -36,9 +36,10 @@ export default async function AdminUnmetPage({ searchParams }: PageProps<"/admin
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="ws-h1">Unmet interests</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Interests with no match in Pivotroom after weekly matching. We never force a weak match: the employee is told
-          we&apos;ve noted the need and are looking outside the app. Find companies, invite them to join, then add them
-          here as a match once they are verified.
+          Interests with no match in Pivotroom after weekly matching, and interests that have{" "}
+          <strong>run out</strong> — the employee has already seen every company that fits. We never force a weak
+          match: the employee is told we&apos;re looking outside the app. Find companies, invite them to join, then add
+          them here as a match once they are verified.
         </p>
       </div>
       {added ? (
@@ -71,11 +72,15 @@ export default async function AdminUnmetPage({ searchParams }: PageProps<"/admin
               </h2>
               <p className="muted" style={{ margin: "4px 0 0" }}>
                 {row.org_name} · {PLAN_LABEL[row.org_plan] ?? row.org_plan}
-                {row.owner_name ? ` · ${row.owner_name}` : ""} · no match since {fmt.format(new Date(row.first_unmet_at))}
+                {row.owner_name ? ` · ${row.owner_name}` : ""} ·{" "}
+                {row.kind === "ran_out"
+                  ? `ran out after ${row.shown_count} ${row.shown_count === 1 ? "match" : "matches"} on ${fmt.format(new Date(row.first_unmet_at))}`
+                  : `no match since ${fmt.format(new Date(row.first_unmet_at))}`}
                 {row.interest_status !== "active" ? ` · interest ${row.interest_status}` : ""}
               </p>
             </div>
             <span className={`wk-status wk-${row.status === "open" ? "prepared" : row.status === "searching" ? "running" : "released"}`}>
+              {row.kind === "ran_out" ? "ran out · " : ""}
               {row.status}
             </span>
           </div>

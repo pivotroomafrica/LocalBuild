@@ -111,3 +111,8 @@ export const PLAN_LABEL: Record<string, string> = {
  * force a weak match; the Pivotroom team looks outside the app. */
 export const NOTED_TEXT =
   "No match in Pivotroom yet. We've taken note of this need, and our team is now looking for potential matches outside the app. Please wait — we'll let you know.";
+
+/** An interest that has seen every company that fits (weekly matching). */
+export function ranOutText(shown: number): string {
+  return `You've seen all ${shown} ${shown === 1 ? "company" : "companies"} that fit so far. We'll show you new ones as soon as they join, and our team is also looking outside the app.`;
+}

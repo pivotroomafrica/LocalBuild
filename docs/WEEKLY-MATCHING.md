@@ -31,6 +31,28 @@ delivers it to the employee at once with the team's reason, and the interest
 moves to Matched. If a later weekly run finds a match on its own, it moves to
 Matched automatically.
 
+## When an interest runs out (narrow interests)
+
+A narrow interest (e.g. juice distributors in one region) can see every
+company that fits within a few Mondays, because a company is never shown
+twice for the same interest. After each run the database counts how many
+companies that fit are still left to show (`interests.remaining_count`).
+
+- **0 left → "ran out".** The interest goes to Admin → Unmet interests,
+  marked "ran out" (same promise as no match: the team looks outside the
+  app). A follow-up the team closed stays closed.
+- **The employee is told honestly** on Interests and Opportunities: "You've
+  seen all N companies that fit so far", with one-tap ways to find more on
+  the interest's page — add a region, also accept another company type,
+  look in every region, or drop one need — each showing the real number of
+  extra companies (`interest_widen_options`). Widening is an edit: it
+  doesn't use the monthly allowance. New companies arrive the next Monday.
+- **Companies that change come back once.** A company already shown that
+  adds a region or product the interest asks for is shown again, marked
+  "Updated: Now also works in Amhara." Not if the employee marked it "Not
+  relevant" or is already working with it (contacted and later).
+- We never lower the quality bar to fill an empty Monday.
+
 ## Scheduling the Saturday prepare (once, after migration 080)
 
 Run in the Supabase SQL editor of the **Pivotroom** project (pg_cron must be

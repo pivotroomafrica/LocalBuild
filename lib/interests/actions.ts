@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service";
 import { describeSupabaseError } from "@/lib/supabase/errors";
@@ -243,4 +244,25 @@ export async function addOpportunityNoteAction(formData: FormData) {
   });
   if (error) console.error(`addOpportunityNoteAction: ${describeSupabaseError(error)}`);
   revalidatePath("/app/opportunities");
+}
+
+/** One-tap widening of an interest that has run out (owner only). */
+export async function widenInterestAction(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const kind = String(formData.get("kind") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  if (!["add_region", "any_region", "add_type", "any_type", "drop_need"].includes(kind)) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("widen_interest", {
+    p_interest: id,
+    p_kind: kind,
+    p_value: String(formData.get("value") ?? ""),
+  });
+  if (error) {
+    console.error(`widenInterestAction: ${describeSupabaseError(error)}`);
+    redirect(`/app/interests/${id}?widened=error`);
+  }
+  revalidatePath("/app/interests");
+  revalidatePath("/app/opportunities");
+  redirect(`/app/interests/${id}?widened=${Number(data ?? 0)}`);
 }

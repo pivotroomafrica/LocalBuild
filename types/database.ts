@@ -1439,6 +1439,8 @@ export type Database = {
           last_activity_at: string
           matching_updated_at: string
           last_run_id: string | null
+          remaining_count: number | null
+          ran_out_at: string | null
         }
         Insert: Record<string, never>
         Update: Record<string, never>
@@ -1488,6 +1490,8 @@ export type Database = {
           opportunities_created: number
           explanations: number
           unmet_interests: number
+          ran_out_interests: number
+          resurfaced: number
           cost_etb: number
         }
         Insert: Record<string, never>
@@ -1510,6 +1514,9 @@ export type Database = {
           status: string
           visible_from: string | null
           seen_at: string | null
+          resurface_run_id: string | null
+          resurfaced_at: string | null
+          update_note: string | null
           created_at: string
           updated_at: string
         }
@@ -1522,6 +1529,7 @@ export type Database = {
           interest_id: string
           run_id: string | null
           status: string
+          kind: string
           admin_note: string | null
           first_unmet_at: string
           updated_at: string
@@ -1940,12 +1948,19 @@ export type Database = {
           company_verified: boolean
           mutual: boolean
           note_count: number
+          resurfaced: boolean
+          update_note: string | null
         }[]
       }
       my_interest_followups: {
         Args: { p_org: string }
-        Returns: { interest_id: string; status: string; first_unmet_at: string }[]
+        Returns: { interest_id: string; status: string; first_unmet_at: string; kind: string }[]
       }
+      interest_widen_options: {
+        Args: { p_interest: string }
+        Returns: { kind: string; value: string; label: string; gain: number }[]
+      }
+      widen_interest: { Args: { p_interest: string; p_kind: string; p_value?: string }; Returns: number }
       admin_unmet_interests: {
         Args: { p_status?: string }
         Returns: {
@@ -1969,6 +1984,8 @@ export type Database = {
           org_plan: string
           org_city: string | null
           owner_name: string | null
+          kind: string
+          shown_count: number
         }[]
       }
       admin_update_followup: { Args: { p_interest: string; p_status: string; p_note: string }; Returns: undefined }

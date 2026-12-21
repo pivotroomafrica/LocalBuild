@@ -6,6 +6,7 @@ import { CATEGORY_LABEL, NOTED_TEXT, PLAN_LABEL, VISIBILITY_OPTIONS } from "@/li
 import { INTEREST_COLUMNS, canStartTrial, getAllowance, getTrial, type InterestRow } from "@/lib/interests/data";
 import { TRIAL } from "@/lib/interests/trial";
 import { TrialBanner } from "@/components/app/TrialBanner";
+import { RanOutLine } from "@/components/app/RanOut";
 
 export const metadata = { title: "Interests — Pivotroom" };
 
@@ -120,7 +121,8 @@ export default async function InterestsPage({ searchParams }: PageProps<"/app/in
       : Promise.resolve({ data: [] as { interest_id: string }[] }),
     supabase.rpc("my_interest_followups", { p_org: current.id }),
   ]);
-  const noted = new Set((followups ?? []).map((f) => f.interest_id));
+  // "No match yet" notes only; interests that ran out show their own line.
+  const noted = new Set((followups ?? []).filter((f) => f.kind === "no_match").map((f) => f.interest_id));
   const counts = new Map<string, number>();
   for (const o of opps ?? []) counts.set(o.interest_id, (counts.get(o.interest_id) ?? 0) + 1);
 
@@ -232,6 +234,9 @@ function InterestItem({
           {own ? `${count || (interest.status === "active" && !noted) ? " · " : ""}Visible to: ${visibility}` : ""}
         </p>
         {noted ? <p className="int-noted">{NOTED_TEXT}</p> : null}
+        {!noted && !interest.trial && interest.status === "active" && interest.remaining_count === 0 && count > 0 ? (
+          <RanOutLine interestId={interest.id} shown={count} own={own} />
+        ) : null}
       </div>
       {own ? (
         <div className="int-item-actions">

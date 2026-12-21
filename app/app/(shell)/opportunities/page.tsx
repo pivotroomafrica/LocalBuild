@@ -4,7 +4,7 @@ import { requireOrg } from "@/lib/org/context";
 import { addOpportunityNoteAction } from "@/lib/interests/actions";
 import { getAllowance, getTrial } from "@/lib/interests/data";
 import { LockedMatches, TrialBanner } from "@/components/app/TrialBanner";
-import { NOTED_TEXT } from "@/lib/interests/constants";
+import { NOTED_TEXT, ranOutText } from "@/lib/interests/constants";
 import { OpportunityStatus } from "@/components/app/OpportunityStatus";
 import type { Database } from "@/types/database";
 
@@ -42,12 +42,21 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
       : Promise.resolve({ data: [] as Note[] }),
     supabase.rpc("org_team", { p_org: current.id }),
     supabase.rpc("my_interest_followups", { p_org: current.id }),
-    supabase.from("interests").select("id, title").eq("org_id", current.id).neq("status", "archived"),
+    supabase
+      .from("interests")
+      .select("id, title, owner_user_id, status, trial, remaining_count")
+      .eq("org_id", current.id)
+      .neq("status", "archived"),
   ]);
   const titles = new Map((notedInterests ?? []).map((i) => [i.id, i.title]));
   const trialTitle = onTrial ? (notedInterests ?? [])[0]?.title : undefined;
   const noted = (followups ?? [])
-    .filter((f) => titles.has(f.interest_id) && (typeof interestFilter !== "string" || f.interest_id === interestFilter))
+    .filter(
+      (f) =>
+        f.kind === "no_match" &&
+        titles.has(f.interest_id) &&
+        (typeof interestFilter !== "string" || f.interest_id === interestFilter),
+    )
     .map((f) => ({ id: f.interest_id, title: titles.get(f.interest_id)! }));
   const names = new Map((team ?? []).map((m) => [m.user_id, m.full_name ?? "A colleague"]));
   const notes = new Map<string, Note[]>();
@@ -57,6 +66,19 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
   const thisWeek = all.filter((o) => isThisWeek(o.visible_from) && o.status !== "dismissed");
   const pipeline = all.filter((o) => !["new", "dismissed"].includes(o.status));
   const shown = tab === "week" ? thisWeek : tab === "pipeline" ? pipeline : all;
+
+  // Interests that have seen every company that fits (and had matches).
+  const shownCount = new Map<string, number>();
+  for (const o of all) shownCount.set(o.interest_id, (shownCount.get(o.interest_id) ?? 0) + 1);
+  const ranOut = new Map(
+    (notedInterests ?? [])
+      .filter((i) => !i.trial && i.status === "active" && i.remaining_count === 0 && (shownCount.get(i.id) ?? 0) > 0)
+      .map((i) => [i.id, i]),
+  );
+  const weekIds = new Set(thisWeek.map((o) => o.interest_id));
+  const updatedThisWeek = new Set(thisWeek.filter((o) => o.resurfaced).map((o) => o.id));
+  // Ran-out interests with nothing new this week get their own card.
+  const ranOutQuiet = tab === "week" ? [...ranOut.values()].filter((i) => !weekIds.has(i.id)) : [];
 
   const groups = new Map<string, { title: string; items: Opportunity[] }>();
   for (const o of shown) {
@@ -118,7 +140,19 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
         </section>
       ) : null}
 
-      {!shown.length && !(noted.length && tab !== "pipeline") ? (
+      {ranOutQuiet.map((i) => (
+        <section key={i.id} className="app-card ranout" role="status">
+          <p className="trial-kicker">No new companies this week</p>
+          <p style={{ margin: 0 }}>
+            <strong>{i.title}</strong>
+            <br />
+            {ranOutText(shownCount.get(i.id) ?? 0)}{" "}
+            {i.owner_user_id === userId ? <Link href={`/app/interests/${i.id}`}>See ways to find more →</Link> : null}
+          </p>
+        </section>
+      ))}
+
+      {!shown.length && !(noted.length && tab !== "pipeline") && !ranOutQuiet.length ? (
         <section className="app-card">
           {allowance.limit === 0 && !onTrial ? (
             <p className="muted" style={{ margin: 0 }}>
@@ -147,6 +181,16 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
           <h2 className="opp-group-title">
             For <Link href={`/app/opportunities?interest=${interestId}`}>{group.title}</Link>
           </h2>
+          {tab === "week" && ranOut.has(interestId) ? (
+            <p className="muted opp-group-note">
+              That&apos;s everyone who fits for now.{" "}
+              {ranOut.get(interestId)?.owner_user_id === userId ? (
+                <Link href={`/app/interests/${interestId}`}>See ways to find more →</Link>
+              ) : (
+                "We'll show you new companies as they join."
+              )}
+            </p>
+          ) : null}
           {group.items.map((o) => (
             <article key={o.id} className={`app-card opp-card${o.status === "dismissed" ? " is-dismissed" : ""}`}>
               <div className="opp-card-head">
@@ -160,10 +204,12 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
                   </p>
                 </div>
                 <div className="opp-badges">
-                  {o.status === "new" ? <span className="app-badge opp-new">New</span> : null}
+                  {updatedThisWeek.has(o.id) ? <span className="app-badge opp-new">Updated</span> : null}
+                  {o.status === "new" && !updatedThisWeek.has(o.id) ? <span className="app-badge opp-new">New</span> : null}
                   {o.mutual ? <span className="app-badge opp-mutual">Mutual fit</span> : null}
                 </div>
               </div>
+              {o.update_note ? <p className="opp-updated">{o.update_note}</p> : null}
               {o.reason ? <p className="opp-reason">{o.reason}</p> : null}
               {o.company_description ? <p className="opp-desc">{o.company_description}</p> : null}
               <dl className="opp-facts">
@@ -182,7 +228,9 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
               </dl>
               <div className="opp-actions">
                 <OpportunityStatus id={o.id} status={o.status} />
-                <span className="muted opp-date">Shown {dateFmt.format(new Date(o.visible_from))}</span>
+                <span className="muted opp-date">
+                  {o.resurfaced ? "Updated" : "Shown"} {dateFmt.format(new Date(o.visible_from))}
+                </span>
               </div>
               <details className="opp-notes">
                 <summary>Notes ({notes.get(o.id)?.length ?? 0})</summary>

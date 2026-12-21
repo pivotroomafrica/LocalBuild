@@ -123,6 +123,19 @@ export default async function AdminWeeklyPage() {
                 are told we&apos;re looking outside the app.
               </p>
             ) : null}
+            {open.ran_out_interests ? (
+              <p style={{ margin: 0 }}>
+                {n(open.ran_out_interests)} {open.ran_out_interests === 1 ? "interest has" : "interests have"} now seen
+                every company that fits — also in <Link href="/admin/unmet">Unmet interests</Link> (marked &ldquo;Ran
+                out&rdquo;). Recruiting companies like these gives them new matches.
+              </p>
+            ) : null}
+            {open.resurfaced ? (
+              <p style={{ margin: 0 }}>
+                {n(open.resurfaced)} {open.resurfaced === 1 ? "company was" : "companies were"} shown again because they
+                added a region or product an interest asks for.
+              </p>
+            ) : null}
             {sample?.length ? (
               <div className="wk-sample wk-stack">
                 <h3>Check a sample ({sample.length})</h3>
