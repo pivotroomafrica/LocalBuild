@@ -8,7 +8,7 @@ export const LANG_COOKIE = "pr-lang";
 
 export type LandingCopy = {
   nav: { signIn: string; start: string; waitlist: string };
-  hero: { kicker: string; title: string; lead: string; ctaStart: string; ctaWaitlist: string; ctaExperts: string };
+  hero: { kicker: string; title: string; /** Second part of the headline, shown in blue. */ titleAccent?: string; lead: string; ctaStart: string; ctaWaitlist: string; ctaExperts: string };
   preview: { request: string; q1: string; q1a: string; q2: string; q2a: string; experts: string; companies: string };
   how: { title: string; steps: { title: string; text: string }[] };
   weekly: {
@@ -75,9 +75,10 @@ export type LandingCopy = {
 const en: LandingCopy = {
   nav: { signIn: "Sign in", start: "Get started", waitlist: "Join the waitlist" },
   hero: {
-    kicker: "For companies in Ethiopia and across Africa",
-    title: "Tell us what your business needs. We find the experts and companies.",
-    lead: "Describe your goal in plain words. Pivotroom asks a few quick questions, then shows senior experts you can book and verified companies that fit — partners, buyers, suppliers and more. Save it as an interest and new matches arrive every Monday.",
+    kicker: "For companies in Ethiopia and East Africa",
+    title: "Tell us who you need to meet.",
+    titleAccent: "We'll find them.",
+    lead: "A distributor, a supplier, a buyer, a bank, or an adviser who has done it before. Describe the need in plain words. Pivotroom finds the verified companies and vetted experts who fit, tells you why, and brings new matches every Monday.",
     ctaStart: "Create your company workspace",
     ctaWaitlist: "Join the waitlist",
     ctaExperts: "I'm an expert",
@@ -92,21 +93,21 @@ const en: LandingCopy = {
     companies: "Companies that fit",
   },
   how: {
-    title: "How it works",
+    title: "Three steps to the right introduction",
     steps: [
-      { title: "Describe what you need", text: "A goal, a problem or a partner you're looking for — in your own words." },
-      { title: "Answer a few quick questions", text: "Tap an answer. Pivotroom only asks what changes who you should meet." },
-      { title: "Meet the right people", text: "Book a senior expert, or reach out to matched companies inside the app." },
+      { title: "Say what you need", text: "A partner, a buyer, a supplier, an answer. In your own words, in English or Amharic." },
+      { title: "Answer three questions at most", text: "Tap an answer. We only ask what changes who you should meet." },
+      { title: "Meet them", text: "Book a senior expert, or reach out to a matched company inside the app." },
     ],
   },
   weekly: {
-    title: "Tell us once. Get opportunities every Monday.",
-    lead: "Save what your company is looking for as an interest. Pivotroom keeps looking in its verified company network and brings you new matches every week.",
+    title: "Tell us once. New matches every Monday.",
+    lead: "Save what you're looking for as an interest. Pivotroom keeps looking while you work, and every Monday at 8:00 it brings you the verified companies that fit.",
     points: [
-      { icon: "edit_note", title: "In your own words", text: "\"We need distributors in Oromia for our new juice.\" Pivotroom turns it into a short brief you check and approve." },
-      { icon: "event_repeat", title: "Every Monday at 8:00", text: "New matches for each interest, with the reason they fit. Only strong matches — never filler." },
-      { icon: "verified", title: "Verified companies only", text: "Every company is checked with its licence or TIN. No scraped lists, no contact details shown without consent." },
-      { icon: "person_search", title: "No match? We look for you", text: "We note the need and our team searches outside the app, then brings the companies we find to you." },
+      { icon: "edit_note", title: "In your own words", text: "\"We need distributors in Oromia for our new juice.\" That's enough. We turn it into a short brief for you to approve." },
+      { icon: "event_repeat", title: "Every Monday at 8:00", text: "New matches for each interest, each with the reason it fits. Strong matches only. Some weeks, none." },
+      { icon: "verified", title: "Verified companies only", text: "Every company is checked by licence or TIN. No scraped lists. No contact details without consent." },
+      { icon: "person_search", title: "No match? We go looking", text: "We note the need, our team searches outside the app, and we bring you the companies we find." },
     ],
     demo: {
       when: "Monday, 8:00",
@@ -117,15 +118,15 @@ const en: LandingCopy = {
     },
   },
   teaser: {
-    title: "Who you'll find",
+    title: "Who you'll meet",
     experts: "vetted experts",
     fields: "fields",
     companies: "verified companies",
     note: "Profiles open after you sign in.",
   },
   pricing: {
-    title: "Plans for companies",
-    lead: "One plan for your whole team, paid for 12 months or 6 months. All prices include 15% VAT. Expert sessions are paid per booking.",
+    title: "One plan for the whole team",
+    lead: "Paid for 12 or 6 months. Every price includes 15% VAT. Expert sessions are paid per booking.",
     perYear: "per year, incl. VAT",
     choose: "Choose",
     popular: "Most popular",
@@ -154,27 +155,27 @@ const en: LandingCopy = {
     sixMonth: ["Or 8,250 ETB for 6 months", "Or 33,000 ETB for 6 months", "Or 66,000 ETB for 6 months"],
   },
   bookExperts: {
-    title: "Need advice? Book an expert for it.",
-    lead: "Some needs are best answered by a person who has done it. Alongside partner companies, Pivotroom connects you with vetted Ethiopian founders, executives and professionals — for exporting, financing, hiring, entering a new region and more.",
+    title: "Need advice? Book someone who has done it.",
+    lead: "Exporting for the first time. Raising a loan. Opening in a new region. Someone in Ethiopia has already done it, and you can book time with them.",
     items: [
-      { icon: "person_search", title: "Describe it, we suggest them", text: "Write what you need help with. AI search suggests the experts whose experience fits, and says why." },
-      { icon: "verified_user", title: "Vetted, senior people", text: "Founders, executives and professionals, reviewed by our team before they appear." },
-      { icon: "schedule", title: "15 to 90 minutes, your way", text: "Online on Google Meet or in person, at a time that suits you." },
-      { icon: "payments", title: "Pay per session", text: "The price is shown up front and includes 15% VAT. No company plan needed to book." },
+      { icon: "person_search", title: "Describe it. We suggest them.", text: "Write what you need help with. AI search suggests the experts whose experience fits, and tells you why." },
+      { icon: "verified_user", title: "Vetted, senior people", text: "Founders, executives and professionals. Our team reviews every one before they are listed." },
+      { icon: "schedule", title: "15 to 90 minutes", text: "On Google Meet or in person, at a time that suits you." },
+      { icon: "payments", title: "Pay per session", text: "You see the price before you book, VAT included. No company plan needed." },
     ],
     cta: "Find an expert",
   },
   forExperts: {
-    title: "Are you an expert?",
-    text: "Share what you know with companies that need it, and get paid for your time. It takes about 3 minutes, mostly tapping.",
+    title: "Are you the person others should meet?",
+    text: "Companies are looking for what you know. Share it, and get paid for your time. Applying takes about 3 minutes, mostly tapping.",
     cta: "Become an expert",
   },
   faq: {
-    title: "Questions",
+    title: "Questions, answered",
     items: [
-      { q: "What is an interest?", a: "Something your company is looking for — distributors, suppliers, buyers, financing. You write it in your own words; Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
+      { q: "What is an interest?", a: "Something your company is looking for: distributors, suppliers, buyers, financing. You write it in your own words. Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
       { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12 (or 2 extra weeks on a 6-month plan). No payment details needed to start." },
-      { q: "What if there's no good match?", a: "We never force one. On a paid plan, we note the need, our team looks for suitable companies outside the app, and we bring them to you once they join and are verified." },
+      { q: "What if there's no good match?", a: "We never force one. On a paid plan, we note the need and our team looks outside the app. When a suitable company joins and is verified, we bring it to you." },
       { q: "Who can see our interests?", a: "You choose for each one: only you, you and your company admins (the default), or the whole company." },
       { q: "Do matched companies know we were looking?", a: "No. They never see your interest text. They only hear from you if you decide to reach out." },
       { q: "Is AI use limited?", a: "Weekly opportunities never use your allowance. AI search in the app is included with fair use for each plan." },
@@ -185,13 +186,13 @@ const en: LandingCopy = {
   },
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
   features: {
-    title: "Everything your team needs to find new business",
-    lead: "One workspace to find partners, buyers, suppliers and experts — and turn them into real relationships.",
+    title: "One workspace for every introduction",
+    lead: "Find partners, buyers, suppliers and experts. Then turn them into real relationships.",
     soon: "Coming soon",
     items: [
-      { icon: "edit_note", title: "Interests in plain words", text: "Write what you're looking for the way you'd tell a colleague. Pivotroom turns it into a clear brief you approve." },
+      { icon: "edit_note", title: "Interests in plain words", text: "Write it the way you'd tell a colleague. Pivotroom turns it into a clear brief you approve." },
       { icon: "event_repeat", title: "Weekly opportunities", text: "Every Monday at 8:00: new verified companies that fit each interest, with the reason they fit." },
-      { icon: "view_kanban", title: "Opportunity pipeline", text: "Move each match from Saved to Contacted, Meeting and Won. Add notes so the whole team stays in sync." },
+      { icon: "view_kanban", title: "Opportunity pipeline", text: "Move each match from Saved to Contacted, Meeting and Won. Notes keep the whole team in step." },
       { icon: "person_search", title: "Senior experts on demand", text: "Search vetted experts by field and book a paid session whenever you need advice." },
       { icon: "groups", title: "Team workspace", text: "Invite colleagues by email or phone, with owner, admin and member roles." },
       { icon: "lock", title: "Private by default", text: "Choose who sees each interest: only you, you and your admins, or the whole company." },
@@ -201,8 +202,8 @@ const en: LandingCopy = {
     ],
   },
   pipeline: {
-    title: "From match to deal — tracked",
-    lead: "A recommendation is only the start. Every opportunity sits in a simple pipeline, so you can see which ones turned into real business.",
+    title: "A match is a start. A deal is the point.",
+    lead: "Every opportunity sits in a simple pipeline, so you can see which introductions turned into business.",
     stages: ["New", "Saved", "Reviewing", "Contacted", "Interested", "Meeting", "Negotiation", "Won"],
     card: {
       tag: "Example",
@@ -220,8 +221,8 @@ const en: LandingCopy = {
     ],
   },
   teams: {
-    title: "Built for the teams that grow your business",
-    lead: "Each team writes its own interests. They might look like this:",
+    title: "Every team has someone it needs to meet",
+    lead: "Each team writes its own interests. For example:",
     items: [
       { icon: "storefront", title: "Sales and distribution", example: "“Distributors with their own trucks in Amhara and Tigray.”" },
       { icon: "inventory_2", title: "Procurement", example: "“Local suppliers of food-grade packaging, 50,000 units a month.”" },
@@ -232,8 +233,8 @@ const en: LandingCopy = {
     ],
   },
   safety: {
-    title: "Trust, built in",
-    lead: "Business relationships need trust. These rules apply to every company on Pivotroom.",
+    title: "An introduction is only as good as the trust behind it",
+    lead: "These rules apply to every company on Pivotroom. No exceptions.",
     items: [
       { icon: "verified", title: "Every company verified", text: "Checked with a business licence or TIN, with a complete profile, before it appears in any results." },
       { icon: "visibility_off", title: "Your interests stay private", text: "Companies you're matched with never see your interest text or who was looking." },
@@ -242,8 +243,8 @@ const en: LandingCopy = {
     ],
   },
   compare: {
-    title: "Why companies choose Pivotroom",
-    lead: "How Pivotroom compares with the usual ways of finding business partners.",
+    title: "Why not just ask around?",
+    lead: "Asking around works, if you already know the right people. Here is how Pivotroom compares with the usual ways.",
     cols: ["Pivotroom", "Business directories", "Cold calls and social media"],
     legend: { yes: "Yes", part: "Partly", no: "No" },
     rows: [
@@ -307,8 +308,8 @@ const en: LandingCopy = {
     ],
   },
   finalCta: {
-    title: "Start finding the right partners",
-    text: "Set up your company workspace and start with a free trial — your first matches can arrive the same day.",
+    title: "Find out who you should meet.",
+    text: "Create your company workspace and write your first interest. Your first matches can arrive the same day.",
   },
   langLabel: "Language",
 };

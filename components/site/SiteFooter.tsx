@@ -12,7 +12,7 @@ export function SiteFooter() {
         <div className="top">
           <div className="brand">
             <SiteLogo tone="white" label="Pivotroom.Africa" />
-            <span>Tell us what your business needs. We keep finding the right companies and experts.</span>
+            <span>Tell us who you need to meet. We&apos;ll find them, in a verified network.</span>
             <InstallAppButton className="on-ink" />
             <ThemeSwitch className="on-ink" />
           </div>

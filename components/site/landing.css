@@ -52,6 +52,10 @@
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
+.pr .ld-accent {
+  white-space: nowrap;
+  color: var(--pr-blue);
+}
 .pr .ld-lead {
   max-width: 680px;
   margin: 0 auto 26px;

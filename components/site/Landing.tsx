@@ -36,7 +36,15 @@ export function Landing({
           <p className="ld-kicker">{copy.hero.kicker}</p>
           <LanguageSwitch lang={lang} label={copy.langLabel} />
         </div>
-        <h1 className="ld-title">{copy.hero.title}</h1>
+        <h1 className="ld-title">
+          {copy.hero.title}
+          {copy.hero.titleAccent ? (
+            <>
+              {" "}
+              <span className="ld-accent">{copy.hero.titleAccent}</span>
+            </>
+          ) : null}
+        </h1>
         <p className="ld-lead">{copy.hero.lead}</p>
         <div className="ld-ctas">
           <Link href={startHref} className="btn btn-ink lg">
