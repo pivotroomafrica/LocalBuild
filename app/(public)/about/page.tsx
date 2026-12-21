@@ -108,13 +108,13 @@ export default async function AboutPage() {
               About Pivotroom
             </span>
             <h1 id="about-title" className="d ah-h">
-              East Africa&apos;s best business connections were never written down.{" "}
-              <span style={{ color: "var(--pr-blue)" }}>Now you can find them.</span>
+              In East Africa, business runs on who you know.{" "}
+              <span style={{ color: "var(--pr-blue)" }}>We&apos;ll introduce you.</span>
             </h1>
             <p className="ah-p">
-              They live with people who already know the right distributor, supplier, buyer or adviser. Pivotroom
-              brings them into one verified network: tell it what your business needs, and it finds the companies and
-              senior experts that fit, and keeps bringing new matches every Monday.
+              Most companies aren&apos;t connected to the right distributor, supplier, buyer or adviser. Tell Pivotroom
+              what you need. It finds them in a verified network, tells you why each one fits, and brings new matches
+              every Monday.
             </p>
           </div>
           <div className="ah-map">
