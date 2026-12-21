@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg, canManageOrg } from "@/lib/org/context";
 import { InviteForm } from "@/components/app/OrgForms";
@@ -9,7 +10,7 @@ export default async function TeamPage() {
   const { current, userId } = await requireOrg();
   const supabase = await createClient();
   const manage = canManageOrg(current);
-  const [{ data: team }, { data: invites }] = await Promise.all([
+  const [{ data: team }, { data: invites }, { data: seatsRaw }] = await Promise.all([
     supabase.rpc("org_team", { p_org: current.id }),
     manage
       ? supabase
@@ -19,17 +20,43 @@ export default async function TeamPage() {
           .eq("status", "pending")
           .order("created_at", { ascending: false })
       : Promise.resolve({ data: [] as { id: string; email: string | null; phone: string | null; role: string; created_at: string }[] }),
+    supabase.rpc("org_seats", { p_org: current.id }),
   ]);
+  const seats = seatsRaw as { limit: number; members: number; invites: number } | null;
+  const used = seats ? seats.members + seats.invites : 0;
+  const full = seats ? used >= seats.limit : false;
 
   return (
     <div className="app-page">
       <h1 className="app-h1">Team</h1>
-      <p className="app-sub">Everyone here shares {current.name}&apos;s requests, saved experts and sessions.</p>
+      <p className="app-sub">
+        Everyone here shares {current.name}&apos;s requests, saved experts and sessions.
+        {seats ? (
+          <>
+            {" "}
+            <strong>
+              {used > seats.limit
+                ? `${used} people on a ${seats.limit}-seat plan`
+                : `${used} of ${seats.limit} ${seats.limit === 1 ? "seat" : "seats"} used`}
+            </strong>
+            {seats.invites ? ` (${seats.invites} waiting to join)` : ""}.
+          </>
+        ) : null}
+      </p>
 
       {manage ? (
         <section className="app-card">
           <h2>Add a teammate</h2>
-          <InviteForm orgId={current.id} />
+          {full ? (
+            <p className="muted" style={{ margin: 0 }}>
+              {used > (seats?.limit ?? 0)
+                ? `Your plan has ${seats?.limit} ${seats?.limit === 1 ? "seat" : "seats"} and your team is bigger, so everyone stays but nobody new can be added. `
+                : "Every seat on your plan is used. Cancel an invite or remove someone to free a seat, or "}
+              <Link href="/app/billing">{used > (seats?.limit ?? 0) ? "Choose a bigger plan" : "choose a bigger plan"}</Link>.
+            </p>
+          ) : (
+            <InviteForm orgId={current.id} />
+          )}
         </section>
       ) : null}
 

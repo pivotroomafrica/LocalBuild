@@ -1870,6 +1870,7 @@ export type Database = {
       is_org_member: { Args: { p_org: string }; Returns: boolean }
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
       free_appearance_info: { Args: { p_org: string }; Returns: Json }
+      org_seats: { Args: { p_org: string }; Returns: Json }
       admin_set_launch_date: { Args: { p_date: string | null }; Returns: undefined }
       admin_set_org_verification: { Args: { p_org: string; p_status: string }; Returns: undefined }
       interest_allowance: {

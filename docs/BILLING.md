@@ -54,3 +54,12 @@ select cron.schedule('pivotroom-expire-plans', '5 21 * * *', $$select public.exp
 
 - Chapa stays on **test keys** until the owner says to go live.
 - VAT receipts are sent by email on request for now (hello@pivotroom.africa).
+
+## Seats (migration 083)
+
+Free 1 · Starter 3 · Growth 15 · Scale 40. A seat is an active member or a
+pending invite. When every seat is used, Team hides the add form and says
+why; the database refuses `org_add_or_invite` too. Nobody is removed after
+a downgrade or an expired plan: the company keeps its people, can't add
+more until it is under the limit, and pending invites wait for a free seat
+(`claim_my_org_invites` skips them until then).
