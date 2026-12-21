@@ -15,6 +15,9 @@ import {
   WaitlistStickyBar,
 } from "@/components/waitlist/WaitlistJoin";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
+import { JsonLd, orgJsonLd } from "@/components/site/JsonLd";
+import { ORG } from "@/lib/site/aeo";
+import { siteUrl } from "@/lib/site";
 import "./waitlist.css";
 
 export const metadata: Metadata = {
@@ -205,6 +208,7 @@ export default async function WaitlistPage() {
 
   return (
     <div className="pr wl">
+      <JsonLd data={orgJsonLd(siteUrl() ?? `https://${ORG.domain}`)} />
       <RevealOnScroll />
       <div className="wl-sky" aria-hidden="true">
         <span className="wl-cloud c1" />
@@ -540,6 +544,7 @@ export default async function WaitlistPage() {
         <InstallAppButton className="wl-install" />
         <ThemeSwitch className="wl-theme" />
         <span>© {new Date().getFullYear()} Pivotroom</span>
+        <Link href="/guides">Guides</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
         <a href="mailto:hello@pivotroom.africa">hello@pivotroom.africa</a>

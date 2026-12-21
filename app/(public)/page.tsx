@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
 import { Landing } from "@/components/site/Landing";
+import { JsonLd, faqJsonLd, orgJsonLd } from "@/components/site/JsonLd";
+import { ORG } from "@/lib/site/aeo";
+import { siteUrl } from "@/lib/site";
 import { LANDING, LANG_COOKIE, isLang } from "@/lib/i18n/landing";
 import { getLandingTeaser } from "@/lib/public/teaser";
 import { createClient } from "@/lib/supabase/server";
@@ -15,5 +18,11 @@ export default async function Home() {
   const lang = isLang(stored) ? stored : "en";
   const supabase = await createClient();
   const [teaser, waitlistOn] = await Promise.all([getLandingTeaser(), waitlistModeOn(supabase)]);
-  return <Landing copy={LANDING[lang]} lang={lang} teaser={teaser} waitlistOn={waitlistOn} />;
+  const base = siteUrl() ?? `https://${ORG.domain}`;
+  return (
+    <>
+      <JsonLd data={[...orgJsonLd(base), faqJsonLd(LANDING[lang].faq.items)]} />
+      <Landing copy={LANDING[lang]} lang={lang} teaser={teaser} waitlistOn={waitlistOn} />
+    </>
+  );
 }

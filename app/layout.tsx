@@ -54,7 +54,8 @@ export const metadata: Metadata = {
   // Staging and local copies stay out of search results.
   ...(isProductionSite() ? {} : { robots: { index: false, follow: false } }),
   title: "Pivotroom",
-  description: "One hour with someone who has done it. Book a paid one-to-one session with a vetted Ethiopian founder, executive or professional.",
+  description:
+    "B2B platform for companies in Ethiopia and Africa: describe what your business needs and Pivotroom finds verified distributors, suppliers, buyers and partners, plus senior experts to book.",
   applicationName: "Pivotroom",
   // iPhone/iPad "Add to Home Screen": opens full screen, named Pivotroom.
   appleWebApp: { capable: true, title: "Pivotroom", statusBarStyle: "default" },

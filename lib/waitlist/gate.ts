@@ -35,6 +35,11 @@ const OPEN_PREFIXES = [
   // Legal pages and static data the open pages use.
   "/terms",
   "/privacy",
+  // Plain answers for search engines and AI assistants (AEO), so they can
+  // learn what Pivotroom does even while the waitlist is on.
+  "/guides",
+  "/llms.txt",
+  "/llms-full.txt",
   "/geo",
   "/flags",
   "/fonts",

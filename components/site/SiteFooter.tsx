@@ -22,6 +22,7 @@ export function SiteFooter() {
               <Link href="/#how">How it works</Link>
               <Link href="/#opportunities">Weekly opportunities</Link>
               <Link href="/#pricing">Plans</Link>
+              <Link href="/guides">Growth guides</Link>
               <Link href="/help">Help and FAQ</Link>
             </div>
             <div className="col">
