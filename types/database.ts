@@ -1897,6 +1897,45 @@ export type Database = {
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
       free_appearance_info: { Args: { p_org: string }; Returns: Json }
       org_seats: { Args: { p_org: string }; Returns: Json }
+      start_outreach: { Args: { p_opportunity: string; p_body: string }; Returns: string }
+      respond_outreach: { Args: { p_thread: string; p_accept: boolean }; Returns: undefined }
+      send_outreach_message: { Args: { p_thread: string; p_body: string }; Returns: undefined }
+      share_outreach_contact: { Args: { p_thread: string }; Returns: undefined }
+      propose_outreach_meeting: { Args: { p_thread: string; p_at: string; p_place: string }; Returns: undefined }
+      block_outreach: { Args: { p_thread: string }; Returns: undefined }
+      report_outreach: { Args: { p_thread: string; p_reason: string }; Returns: undefined }
+      mark_outreach_read: { Args: { p_thread: string }; Returns: undefined }
+      my_unread_outreach: { Args: { p_org: string }; Returns: number }
+      outreach_thread: { Args: { p_thread: string }; Returns: Json }
+      my_outreach_threads: {
+        Args: { p_org: string }
+        Returns: {
+          id: string
+          direction: string
+          status: string
+          other_name: string
+          other_verified: boolean
+          interest_title: string | null
+          last_message_at: string
+          preview: string | null
+          unread: boolean
+          opportunity_id: string | null
+        }[]
+      }
+      outreach_thread_messages: {
+        Args: { p_thread: string }
+        Returns: {
+          id: string
+          kind: string
+          body: string
+          meeting_at: string | null
+          meeting_place: string | null
+          created_at: string
+          mine: boolean
+          my_company: boolean
+          sender_name: string | null
+        }[]
+      }
       request_org_verification: { Args: { p_org: string; p_tin: string; p_licence_path: string }; Returns: undefined }
       admin_review_org_verification: { Args: { p_org: string; p_approve: boolean; p_note?: string | null }; Returns: undefined }
       my_unread_notifications: { Args: Record<string, never>; Returns: number }

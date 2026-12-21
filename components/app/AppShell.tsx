@@ -20,16 +20,18 @@ export async function AppShell({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [{ data: profile }, { data: expert }, { data: unread }] = await Promise.all([
+  const [{ data: profile }, { data: expert }, { data: unread }, { data: unreadMessages }] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", context.userId).maybeSingle(),
     supabase.from("expert_profiles").select("application_status").eq("user_id", context.userId).maybeSingle(),
     supabase.rpc("my_unread_notifications"),
+    supabase.rpc("my_unread_outreach", { p_org: context.current.id }),
   ]);
 
   const items: AppNavItem[] = [
     { href: "/app", label: "Find experts", icon: "travel_explore", exact: true },
     { href: "/app/interests", label: "Interests", icon: "track_changes" },
     { href: "/app/opportunities", label: "Opportunities", icon: "handshake" },
+    { href: "/app/messages", label: "Messages", icon: "forum", badge: unreadMessages ?? 0 },
     { href: "/app/notifications", label: "Notifications", icon: "notifications", badge: unread ?? 0 },
     { href: "/dashboard/sessions", label: "Sessions", icon: "event" },
     { href: "/app/team", label: "Team", icon: "group" },

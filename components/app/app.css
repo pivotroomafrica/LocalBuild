@@ -1106,3 +1106,15 @@
 .pr .app-note strong { display: block; }
 .pr .app-note p { margin: 4px 0 0; }
 .pr .app-note time { font-size: 12px; }
+.pr .msg-thread { display: flex; flex-direction: column; gap: 12px; }
+.pr .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--pr-bg-soft, rgba(0, 0, 0, 0.04)); border: 1px solid var(--pr-line); }
+.pr .msg.mine { align-self: flex-end; background: color-mix(in srgb, var(--pr-blue, #2f5bea) 12%, var(--pr-surface, #fff)); border-color: color-mix(in srgb, var(--pr-blue, #2f5bea) 25%, transparent); }
+.pr .msg p { margin: 0; }
+.pr .msg-meta { font-size: 12px; margin-bottom: 4px !important; }
+.pr .msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pr .msg-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--pr-blue, #2f5bea); }
+.pr .msg-system { margin: 0; text-align: center; font-size: 13px; color: var(--pr-slate); }
+.pr .msg-compose { display: flex; flex-direction: column; gap: 8px; }
+.pr .msg-compose button { align-self: flex-end; }
+.pr .msg-safety { margin-top: 8px; font-size: 14px; }
+.pr .msg-safety summary, .pr .app-card details summary { cursor: pointer; }

@@ -32,7 +32,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
   if (typeof interestFilter === "string") all = all.filter((o) => o.interest_id === interestFilter);
 
   const ids = all.map((o) => o.id);
-  const [{ data: notesData }, { data: team }, { data: followups }, { data: notedInterests }] = await Promise.all([
+  const [{ data: notesData }, { data: team }, { data: followups }, { data: notedInterests }, { data: threads }] = await Promise.all([
     ids.length
       ? supabase
           .from("opportunity_notes")
@@ -47,7 +47,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
       .select("id, title, owner_user_id, status, trial, remaining_count")
       .eq("org_id", current.id)
       .neq("status", "archived"),
+    supabase.rpc("my_outreach_threads", { p_org: current.id }),
   ]);
+  const threadFor = new Map(
+    (threads ?? [])
+      .filter((t) => t.opportunity_id && ["pending", "accepted"].includes(t.status))
+      .map((t) => [t.opportunity_id!, t.id]),
+  );
   const titles = new Map((notedInterests ?? []).map((i) => [i.id, i.title]));
   const trialTitle = onTrial ? (notedInterests ?? [])[0]?.title : undefined;
   const noted = (followups ?? [])
@@ -227,6 +233,15 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/ap
                 ) : null}
               </dl>
               <div className="opp-actions">
+                {threadFor.get(o.id) ? (
+                  <Link href={`/app/messages/${threadFor.get(o.id)}`} className="btn btn-line md">
+                    Open conversation
+                  </Link>
+                ) : o.status !== "dismissed" ? (
+                  <Link href={`/app/opportunities/${o.id}/reach-out`} className="btn btn-ink md">
+                    Reach out
+                  </Link>
+                ) : null}
                 <OpportunityStatus id={o.id} status={o.status} />
                 <span className="muted opp-date">
                   {o.resurfaced ? "Updated" : "Shown"} {dateFmt.format(new Date(o.visible_from))}
