@@ -65,7 +65,6 @@ export function formatEtb(n: number): string {
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {
   initiated: "Not paid yet",
-  pending_review: "Waiting for our check",
   paid: "Paid",
   failed: "Not completed",
   cancelled: "Replaced",

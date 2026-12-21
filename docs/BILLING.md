@@ -1,4 +1,4 @@
-# Company plans: paying with Chapa or bank transfer
+# Company plans: paying with Chapa
 
 Migration `081_plan_billing.sql` (needs 080). Not applied anywhere yet — apply
 it with 078–080 when Pivotroom's Supabase project is reconnected.
@@ -12,7 +12,7 @@ it with 078–080 when Pivotroom's Supabase project is reconnected.
 | Scale   | 120,000   | 66,000                |
 
 All prices **include 15% VAT** (e.g. 60,000 ETB = 52,173.91 + 7,826.09 VAT).
-The app shows the VAT part on checkout, bank details and payment history.
+The app shows the VAT part on checkout and in the payment history.
 The prices live in `plan_price()` (SQL) and `lib/billing/plans.ts` (app);
 keep them the same. Landing copy is in `lib/i18n/landing.ts`.
 
@@ -30,9 +30,11 @@ Paying during the free trial or within 7 days after it ends adds
   Chapa's Verify API and calls `finalize_plan_order` (service role only). The
   plan starts only if amount, currency (ETB) and reference all match;
   otherwise the order waits in **Admin → Plan payments** as "Being checked".
-- **Bank transfer:** the customer sees the CBE account and the order code to
-  write in the description, then sends their transfer reference. An admin
-  confirms it in **Admin → Plan payments**.
+- **Chapa only (owner decision 2026-12-21):** there is no bank-transfer
+  option for plans. Chapa covers telebirr, CBE Birr and bank cards. If Chapa
+  isn't configured, the Pay button is disabled with a short notice.
+  (Expert bookings above the manual-verification threshold still use the
+  separate booking bank-transfer flow; that is unchanged.)
 - **Renewing the same plan** adds the time to the current end date.
   **Switching plan** starts the new plan now; the unused days of the old one
   are converted into days of the new one by value.

@@ -3,7 +3,6 @@ import { requireOrg } from "@/lib/org/context";
 import { getTrial } from "@/lib/interests/data";
 import { nowMs } from "@/lib/interests/trial";
 import { isChapaConfigured } from "@/lib/chapa/config";
-import { getBankConfig } from "@/lib/payment/bankConfig";
 import { isPlanTxRef, verifyAndFinalizePlanOrder } from "@/lib/billing/verify";
 import {
   ORDER_STATUS_LABEL,
@@ -16,7 +15,7 @@ import {
   vatOf,
 } from "@/lib/billing/plans";
 import { PLAN_LABEL } from "@/lib/interests/constants";
-import { BankReferenceForm, PlanPicker } from "@/components/app/BillingForms";
+import { PlanPicker } from "@/components/app/BillingForms";
 
 export const metadata = { title: "Plan & billing — Pivotroom" };
 
@@ -31,7 +30,6 @@ type OrderRow = {
   method: string;
   status: string;
   tx_ref: string;
-  bank_reference: string | null;
   bonus_days: number;
   credit_days: number;
   period_end: string | null;
@@ -47,7 +45,7 @@ function orderName(o: { plan: string; period: string }): string {
 /** Company plan: what you have, until when, and paying for 6 or 12 months. */
 export default async function BillingPage({ searchParams }: PageProps<"/app/billing">) {
   const { current } = await requireOrg();
-  const { tx_ref: txRefParam, order: orderParam } = await searchParams;
+  const { tx_ref: txRefParam } = await searchParams;
   const txRef = typeof txRefParam === "string" ? txRefParam : null;
   const isAdmin = current.role !== "member";
 
@@ -66,7 +64,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
     isAdmin
       ? supabase
           .from("plan_orders")
-          .select("id, plan, period, amount, method, status, tx_ref, bank_reference, bonus_days, credit_days, period_end, paid_at, created_at")
+          .select("id, plan, period, amount, method, status, tx_ref, bonus_days, credit_days, period_end, paid_at, created_at")
           .eq("org_id", current.id)
           .order("created_at", { ascending: false })
           .limit(20)
@@ -78,16 +76,16 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
   const now = nowMs();
   const bonusEligible =
     ["waiting", "active", "ended"].includes(trial.state) && (!trial.bonusUntil || now <= new Date(trial.bonusUntil).getTime());
-  const bankOrder = orders.find((o) => o.method === "bank" && (o.status === "initiated" || o.status === "pending_review"));
-  const focusBank = bankOrder && (orderParam === bankOrder.id || bankOrder.status === "pending_review" || !orderParam);
-  const bank = getBankConfig();
+  // Payments under review by hand (a Chapa amount mismatch): don't offer a
+  // second payment while one is being checked.
+  const reviewOrder = orders.find((o) => o.status === "requires_review");
   const lastPaid = orders.find((o) => o.status === "paid");
 
   return (
     <div className="app-page">
       <h1 className="app-h1">Plan &amp; billing</h1>
       <p className="app-sub">
-        Pay for 6 or 12 months with Chapa or by bank transfer. Prices include 15% VAT. No automatic renewals.
+        Pay for 6 or 12 months with Chapa (telebirr, CBE Birr or a bank card). Prices include 15% VAT. No automatic renewals.
       </p>
 
       {returned ? (
@@ -136,48 +134,20 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
         <section className="app-card">
           <p className="muted" style={{ margin: 0 }}>Only your company&apos;s owner or admins can change or pay for the plan.</p>
         </section>
-      ) : focusBank && bankOrder ? (
-        <section className="app-card bill-bank">
-          <p className="trial-kicker">Bank transfer</p>
+      ) : reviewOrder ? (
+        <section className="app-card">
+          <p className="trial-kicker">Payment being checked</p>
           <h2>
-            {orderName(bankOrder)} — {formatEtb(bankOrder.amount)}
+            {orderName(reviewOrder)} — {formatEtb(reviewOrder.amount)}
           </h2>
-          {bankOrder.status === "pending_review" ? (
-            <p className="muted" style={{ margin: 0 }}>
-              We received your reference <strong>{bankOrder.bank_reference}</strong> and are checking the transfer. Your
-              plan starts as soon as it&apos;s confirmed, usually within one working day.
-            </p>
-          ) : (
-            <>
-              <dl className="bill-dl">
-                <dt>Bank</dt>
-                <dd>{bank.bankName}</dd>
-                <dt>Account name</dt>
-                <dd>{bank.accountName}</dd>
-                <dt>Account number</dt>
-                <dd>
-                  <strong>{bank.accountNumber}</strong>
-                </dd>
-                <dt>Amount</dt>
-                <dd>
-                  <strong>{formatEtb(bankOrder.amount)}</strong>{" "}
-                  <span className="muted">(includes {formatEtbCents(vatOf(bankOrder.amount))} VAT)</span>
-                </dd>
-                <dt>Write in the description</dt>
-                <dd>
-                  <strong>{bankOrder.tx_ref}</strong>
-                </dd>
-              </dl>
-              <BankReferenceForm orderId={bankOrder.id} />
-              <p className="muted" style={{ margin: "12px 0 0", fontSize: 14 }}>
-                Changed your mind? Choose another plan or Chapa below — this transfer request will be replaced.
-              </p>
-            </>
-          )}
+          <p className="muted" style={{ margin: 0 }}>
+            Our team is checking this payment by hand. Your plan starts as soon as it&apos;s confirmed, usually within one
+            working day. There is no need to pay again.
+          </p>
         </section>
       ) : null}
 
-      {isAdmin && bankOrder?.status !== "pending_review" ? (
+      {isAdmin && !reviewOrder ? (
         <section className="app-card">
           <h2>{plan === "free" ? "Choose a plan" : "Extend or change your plan"}</h2>
           <p className="muted" style={{ marginTop: 0 }}>
@@ -198,7 +168,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/app/bill
                 <span>
                   <strong>{orderName(o)}</strong>
                   <span className="muted">
-                    {day(o.paid_at ?? o.created_at)} · {o.method === "chapa" ? "Chapa" : "Bank transfer"} ·{" "}
+                    {day(o.paid_at ?? o.created_at)} · Chapa ·{" "}
                     <span className="bill-code">{o.tx_ref}</span>
                     {o.status === "paid" && o.period_end ? ` · until ${day(o.period_end)}` : ""}
                   </span>

@@ -75,7 +75,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
         supabase
           .from("plan_orders")
           .select("id", { count: "exact", head: true })
-          .in("status", ["pending_review", "requires_review"]),
+          .eq("status", "requires_review"),
         supabase.from("organizations").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
       ]);
       adminCounts = {

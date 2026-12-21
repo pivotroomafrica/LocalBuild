@@ -1,4 +1,4 @@
--- 081: Paying for company plans (Chapa or bank transfer), 6 or 12 months.
+-- 081: Paying for company plans (Chapa only), 6 or 12 months.
 --
 -- Owner decisions (2026-12-20):
 --   * Prices per period (ETB):      6 months   12 months
@@ -13,9 +13,9 @@
 -- (PR-PL-XXXXXXXX) and, after the customer returns or Chapa calls the
 -- webhook, the SERVER calls Chapa's Verify API and then
 -- finalize_plan_order() (service_role only), which checks amount, currency
--- and tx_ref before applying the plan. For bank transfer the customer
--- submits their transfer reference and a Pivotroom admin confirms it
--- (admin_review_plan_order).
+-- and tx_ref before applying the plan. A Chapa payment whose details
+-- disagree goes to requires_review and a Pivotroom admin confirms or
+-- rejects it (admin_review_plan_order).
 --
 -- Paying for the plan you're on extends it from its current end date.
 -- Switching to another plan starts now; unused days of the old plan are
@@ -65,8 +65,7 @@ create table if not exists public.plan_orders (
   currency text not null default 'ETB',
   method text not null,
   status text not null default 'initiated',
-  tx_ref text not null unique,                  -- also the code to put on a bank transfer
-  bank_reference text,                          -- the customer's transfer reference
+  tx_ref text not null unique,
   provider_reference text,
   provider_status text,
   provider_mode text,
@@ -81,19 +80,17 @@ create table if not exists public.plan_orders (
   updated_at timestamptz not null default now(),
   constraint plan_orders_plan_check check (plan in ('starter', 'growth', 'scale')),
   constraint plan_orders_period_check check (period in ('6m', '12m')),
-  constraint plan_orders_method_check check (method in ('chapa', 'bank')),
+  constraint plan_orders_method_check check (method = 'chapa'),   -- plans are paid only through Chapa
   constraint plan_orders_status_check check (status in (
-    'initiated',        -- Chapa started / bank transfer not reported yet
-    'pending_review',   -- bank transfer reported, waiting for an admin
+    'initiated',        -- Chapa checkout started
     'paid',
     'failed',
     'cancelled',        -- replaced by a newer order before paying
     'requires_review'   -- Chapa said success but amount/currency/tx_ref disagreed
-  )),
-  constraint plan_orders_bank_reference_length check (bank_reference is null or char_length(bank_reference) <= 120)
+  ))
 );
 create index if not exists plan_orders_org_idx on public.plan_orders (org_id, created_at desc);
-create index if not exists plan_orders_status_idx on public.plan_orders (status) where status in ('pending_review', 'requires_review');
+create index if not exists plan_orders_status_idx on public.plan_orders (status) where status = 'requires_review';
 
 alter table public.plan_orders enable row level security;
 revoke all on public.plan_orders from anon, authenticated;
@@ -123,8 +120,8 @@ begin
 end;
 $$;
 
--- Org owner/admin starts paying. Replaces any unpaid Chapa/bank order that
--- hasn't been reported yet; refuses while a bank transfer awaits review.
+-- Org owner/admin starts paying (Chapa only). Replaces any unpaid order;
+-- refuses while a payment is being checked by hand.
 create or replace function public.create_plan_order(p_org uuid, p_plan text, p_period text, p_method text,
                                                     p_provider_mode text default null)
 returns table (order_id uuid, tx_ref text, amount numeric, currency text)
@@ -138,9 +135,9 @@ begin
     raise exception 'Only your company''s owner or admins can pay for a plan.' using errcode = '22023';
   end if;
   if v_price is null then raise exception 'Choose a plan and a period.' using errcode = '22023'; end if;
-  if p_method not in ('chapa', 'bank') then raise exception 'Choose how to pay.' using errcode = '22023'; end if;
-  if exists (select 1 from public.plan_orders o where o.org_id = p_org and o.status = 'pending_review') then
-    raise exception 'A bank transfer for your company is waiting for our confirmation. We''ll update your plan as soon as it''s checked.'
+  if coalesce(p_method, '') <> 'chapa' then raise exception 'Choose how to pay.' using errcode = '22023'; end if;
+  if exists (select 1 from public.plan_orders o where o.org_id = p_org and o.status = 'requires_review') then
+    raise exception 'A payment for your company is waiting for our confirmation. We''ll update your plan as soon as it''s checked.'
       using errcode = '22023';
   end if;
   perform 1 from public.organizations where id = p_org for update;
@@ -148,8 +145,7 @@ begin
     where o.org_id = p_org and o.status = 'initiated';
   v_ref := public.generate_plan_tx_ref();
   insert into public.plan_orders (org_id, created_by, plan, period, amount, method, tx_ref, provider_mode)
-  values (p_org, auth.uid(), p_plan, p_period, v_price, p_method, v_ref,
-          case when p_method = 'chapa' then p_provider_mode end)
+  values (p_org, auth.uid(), p_plan, p_period, v_price, 'chapa', v_ref, p_provider_mode)
   returning id into v_id;
   return query select v_id, v_ref, v_price, 'ETB'::text;
 end;
@@ -162,27 +158,6 @@ begin
   update public.plan_orders o
     set status = 'failed', provider_status = left(coalesce(p_reason, 'failed'), 60), updated_at = now()
   where o.id = p_order and o.status = 'initiated' and public.is_org_admin(o.org_id);
-end;
-$$;
-
--- Bank transfer: the customer reports their transfer reference.
-create or replace function public.submit_plan_bank_reference(p_order uuid, p_reference text)
-returns void language plpgsql security definer set search_path = public as $$
-declare
-  v public.plan_orders;
-  v_ref text := left(trim(coalesce(p_reference, '')), 120);
-begin
-  select * into v from public.plan_orders where id = p_order for update;
-  if v.id is null or not public.is_org_admin(v.org_id) then
-    raise exception 'not authorized' using errcode = '42501';
-  end if;
-  if v.method <> 'bank' or v.status <> 'initiated' then
-    raise exception 'This payment can''t be changed any more.' using errcode = '22023';
-  end if;
-  if char_length(v_ref) < 3 then
-    raise exception 'Enter the reference from your bank transfer.' using errcode = '22023';
-  end if;
-  update public.plan_orders set bank_reference = v_ref, status = 'pending_review', updated_at = now() where id = p_order;
 end;
 $$;
 
@@ -304,8 +279,7 @@ begin
 end;
 $$;
 
--- Pivotroom admins: confirm a bank transfer (or a Chapa payment that needed
--- review) or reject it.
+-- Pivotroom admins: confirm or reject a Chapa payment that needed review.
 create or replace function public.admin_review_plan_order(p_order uuid, p_approve boolean, p_note text default null)
 returns text language plpgsql security definer set search_path = public as $$
 declare
@@ -313,7 +287,7 @@ declare
 begin
   if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
   select * into v from public.plan_orders where id = p_order for update;
-  if v.id is null or v.status not in ('pending_review', 'requires_review', 'initiated') then
+  if v.id is null or v.status not in ('requires_review', 'initiated') then
     raise exception 'This payment has already been handled.' using errcode = '22023';
   end if;
   update public.plan_orders set review_note = nullif(left(trim(coalesce(p_note, '')), 400), ''),
@@ -369,7 +343,6 @@ begin
   foreach f in array array[
     'create_plan_order(uuid, text, text, text, text)',
     'mark_plan_order_failed(uuid, text)',
-    'submit_plan_bank_reference(uuid, text)',
     'admin_review_plan_order(uuid, boolean, text)',
     'admin_set_org_plan(uuid, text)',
     'plan_price(text, text)',

@@ -878,41 +878,6 @@
   background: #fff6e0;
   font-weight: 600;
 }
-.pr .bill-methods {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.pr .bill-methods legend {
-  margin-bottom: 8px;
-  font-weight: 600;
-}
-.pr .bill-method {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 14px;
-  border: 1.5px solid var(--pr-line);
-  border-radius: 14px;
-  cursor: pointer;
-}
-.pr .bill-method.on {
-  border-color: var(--pr-blue, #2f5bea);
-}
-.pr .bill-method input {
-  margin-top: 3px;
-  accent-color: var(--pr-blue, #2f5bea);
-}
-.pr .bill-method > span {
-  display: grid;
-  gap: 2px;
-}
-.pr .bill-method .muted {
-  font-size: 14px;
-}
 .pr .bill-total {
   display: flex;
   flex-wrap: wrap;
@@ -927,19 +892,6 @@
 }
 .pr .bill-total strong {
   font-size: 22px;
-}
-.pr .bill-dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
-  margin: 0 0 16px;
-}
-.pr .bill-dl dt {
-  color: var(--pr-muted, #5b6270);
-}
-.pr .bill-dl dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 .pr .bill-history {
   display: grid;
@@ -985,17 +937,6 @@
 @media (max-width: 860px) {
   .pr .bill-plans {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 640px) {
-  .pr .bill-methods {
-    grid-template-columns: 1fr;
-  }
-  .pr .bill-dl {
-    grid-template-columns: 1fr;
-  }
-  .pr .bill-dl dd {
-    margin-bottom: 6px;
   }
 }
 .pr .bill-plans .sr-only {
@@ -1118,3 +1059,15 @@
 .pr .msg-compose button { align-self: flex-end; }
 .pr .msg-safety { margin-top: 8px; font-size: 14px; }
 .pr .msg-safety summary, .pr .app-card details summary { cursor: pointer; }
+
+.pr .bill-chapa {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 14px;
+}
+.pr .bill-chapa .ms {
+  font-size: 18px;
+  margin-top: 1px;
+}

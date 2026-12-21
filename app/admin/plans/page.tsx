@@ -28,7 +28,6 @@ type Row = {
   method: string;
   status: string;
   tx_ref: string;
-  bank_reference: string | null;
   provider_reference: string | null;
   provider_mode: string | null;
   review_note: string | null;
@@ -39,8 +38,8 @@ type Row = {
   paid_at: string | null;
 };
 
-/** Admin: company plan payments. Bank transfers and Chapa payments that
- * didn't match the order are confirmed or rejected here. */
+/** Admin: company plan payments. Chapa payments that didn't match the
+ * order are confirmed or rejected here. */
 export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<"/admin/plans">) {
   const { tab } = await searchParams;
   const current = tab === "paid" || tab === "all" ? tab : "";
@@ -48,11 +47,11 @@ export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<
   let query = supabase
     .from("plan_orders")
     .select(
-      "id, org_id, plan, period, amount, method, status, tx_ref, bank_reference, provider_reference, provider_mode, review_note, bonus_days, credit_days, period_end, created_at, paid_at",
+      "id, org_id, plan, period, amount, method, status, tx_ref, provider_reference, provider_mode, review_note, bonus_days, credit_days, period_end, created_at, paid_at",
     )
     .order("created_at", { ascending: false })
     .limit(100);
-  if (current === "") query = query.in("status", ["pending_review", "requires_review"]);
+  if (current === "") query = query.eq("status", "requires_review");
   if (current === "paid") query = query.eq("status", "paid");
   const { data } = await query.returns<Row[]>();
   const rows = data ?? [];
@@ -67,8 +66,8 @@ export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<
       <div className="stack" style={{ gap: 6 }}>
         <h1 className="ws-h1">Plan payments</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Company plans paid with Chapa start automatically. Bank transfers — and Chapa payments whose amount or reference
-          didn&apos;t match — wait here. Check the bank statement for the payment code, then confirm.
+          Company plans are paid only with Chapa and start automatically. Chapa payments whose amount or reference
+          didn&apos;t match wait here. Check the payment in the Chapa dashboard by its code, then confirm or reject.
         </p>
       </div>
       <nav className="opp-tabs" aria-label="Plan payment views">
@@ -86,7 +85,7 @@ export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<
       ) : null}
 
       {rows.map((r) => {
-        const toCheck = r.status === "pending_review" || r.status === "requires_review";
+        const toCheck = r.status === "requires_review";
         return (
           <section key={r.id} className="panel stack" style={{ gap: 10 }}>
             <div className="wk-head">
@@ -96,7 +95,7 @@ export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<
                   {isPeriod(r.period) ? PERIOD_LABEL[r.period] : r.period}
                 </h2>
                 <p className="muted" style={{ margin: "4px 0 0" }}>
-                  {formatEtb(r.amount)} · {r.method === "chapa" ? `Chapa${r.provider_mode ? ` (${r.provider_mode})` : ""}` : "Bank transfer"} ·
+                  {formatEtb(r.amount)} · Chapa{r.provider_mode ? ` (${r.provider_mode})` : ""} ·
                   code <strong>{r.tx_ref}</strong> · {fmt.format(new Date(r.created_at))}
                 </p>
               </div>
@@ -105,12 +104,6 @@ export default async function AdminPlanPaymentsPage({ searchParams }: PageProps<
               </span>
             </div>
             <dl className="opp-facts">
-              {r.bank_reference ? (
-                <>
-                  <dt>Their reference</dt>
-                  <dd>{r.bank_reference}</dd>
-                </>
-              ) : null}
               {r.provider_reference ? (
                 <>
                   <dt>Chapa reference</dt>

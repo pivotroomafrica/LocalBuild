@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { startPlanPaymentAction, submitBankReferenceAction, type BillingFormState } from "@/lib/billing/actions";
+import { startPlanPaymentAction, type BillingFormState } from "@/lib/billing/actions";
 import {
   PAID_PLANS,
   PERIODS,
@@ -34,7 +34,7 @@ function Notice({ state }: { state: BillingFormState }) {
   return null;
 }
 
-/** Choose plan, 6 or 12 months, and how to pay. */
+/** Choose plan and 6 or 12 months; payment is always through Chapa. */
 export function PlanPicker({
   currentPlan,
   bonusEligible,
@@ -46,7 +46,6 @@ export function PlanPicker({
 }) {
   const [period, setPeriod] = useState<PlanPeriod>("12m");
   const [plan, setPlan] = useState<PaidPlan>(currentPlan === "starter" || currentPlan === "scale" ? currentPlan : "growth");
-  const [method, setMethod] = useState<"chapa" | "bank">(chapaAvailable ? "chapa" : "bank");
   const [state, action, pending] = useActionState<BillingFormState, FormData>(async (prev, formData) => {
     const result = await startPlanPaymentAction(prev, formData);
     if (result.goTo) window.location.assign(result.goTo);
@@ -115,25 +114,18 @@ export function PlanPicker({
         </p>
       ) : null}
 
-      <fieldset className="bill-methods">
-        <legend>How to pay</legend>
-        {chapaAvailable ? (
-          <label className={`bill-method${method === "chapa" ? " on" : ""}`}>
-            <input type="radio" name="method" value="chapa" checked={method === "chapa"} onChange={() => setMethod("chapa")} />
-            <span>
-              <strong>Chapa</strong>
-              <span className="muted">telebirr, CBE Birr or a bank card. Your plan starts as soon as it&apos;s paid.</span>
-            </span>
-          </label>
-        ) : null}
-        <label className={`bill-method${method === "bank" ? " on" : ""}`}>
-          <input type="radio" name="method" value="bank" checked={method === "bank"} onChange={() => setMethod("bank")} />
-          <span>
-            <strong>Bank transfer</strong>
-            <span className="muted">Pay to our CBE account and send us the reference. We confirm within one working day.</span>
-          </span>
-        </label>
-      </fieldset>
+      <input type="hidden" name="method" value="chapa" />
+      <p className="muted bill-chapa">
+        <span className="ms" aria-hidden="true">
+          lock
+        </span>
+        You pay securely with Chapa: telebirr, CBE Birr or a bank card. Your plan starts as soon as it&apos;s paid.
+      </p>
+      {chapaAvailable ? null : (
+        <p className="notice err" role="alert">
+          Online payment is paused for a moment. Please try again later.
+        </p>
+      )}
 
       <div className="bill-total">
         <div>
@@ -144,38 +136,10 @@ export function PlanPicker({
           </span>
           <span className="muted bill-vat">Includes 15% VAT ({formatEtbCents(vatOf(price))})</span>
         </div>
-        <button type="submit" className="btn btn-ink md" disabled={pending}>
-          {pending ? "Starting…" : method === "chapa" ? "Pay with Chapa" : "Get bank details"}
+        <button type="submit" className="btn btn-ink md" disabled={pending || !chapaAvailable}>
+          {pending ? "Starting…" : "Pay with Chapa"}
         </button>
       </div>
-    </form>
-  );
-}
-
-/** Bank transfer: send us the transfer reference. */
-export function BankReferenceForm({ orderId }: { orderId: string }) {
-  const [state, action, pending] = useActionState<BillingFormState, FormData>(submitBankReferenceAction, {});
-  if (state.ok) return <Notice state={state} />;
-  return (
-    <form action={action} className="app-form">
-      <Notice state={state} />
-      <input type="hidden" name="order" value={orderId} />
-      <div className="field">
-        <label htmlFor="bank-ref">Transfer reference</label>
-        <input
-          id="bank-ref"
-          name="reference"
-          className="input"
-          required
-          minLength={3}
-          maxLength={120}
-          placeholder="e.g. FT24355ABCDE"
-          autoComplete="off"
-        />
-      </div>
-      <button type="submit" className="btn btn-ink md" disabled={pending}>
-        {pending ? "Sending…" : "I've paid — send reference"}
-      </button>
     </form>
   );
 }
