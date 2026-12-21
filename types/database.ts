@@ -1356,6 +1356,10 @@ export type Database = {
           updated_at: string
           verification_status: string
           verified_at: string | null
+          licence_path: string | null
+          verification_requested_at: string | null
+          verification_note: string | null
+          verification_reviewed_by: string | null
           website: string | null
           plan: string
           company_type: string | null
@@ -1893,6 +1897,8 @@ export type Database = {
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
       free_appearance_info: { Args: { p_org: string }; Returns: Json }
       org_seats: { Args: { p_org: string }; Returns: Json }
+      request_org_verification: { Args: { p_org: string; p_tin: string; p_licence_path: string }; Returns: undefined }
+      admin_review_org_verification: { Args: { p_org: string; p_approve: boolean; p_note?: string | null }; Returns: undefined }
       my_unread_notifications: { Args: Record<string, never>; Returns: number }
       mark_my_notifications_read: { Args: Record<string, never>; Returns: number }
       claim_due_pushes: {

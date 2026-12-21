@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrg, canManageOrg } from "@/lib/org/context";
 import { OrgProfileForm } from "@/components/app/OrgForms";
+import { VerificationForm } from "@/components/app/VerificationForm";
 import { MATCHABLE_AT, profileCompleteness } from "@/lib/interests/completeness";
 import { PLAN_LABEL } from "@/lib/interests/constants";
 
@@ -22,7 +23,7 @@ export default async function CompanySettingsPage() {
   const supabase = await createClient();
   const { data: org } = await supabase
     .from("organizations")
-    .select("id, name, industry, size_range, country, city, website, description, offers, needs, company_type, products_services, regions_served, verification_status, plan")
+    .select("id, name, industry, size_range, country, city, website, description, offers, needs, company_type, products_services, regions_served, verification_status, plan, tin, verification_note, verification_requested_at, verified_at")
     .eq("id", current.id)
     .maybeSingle();
   if (!org) notFound();
@@ -64,6 +65,39 @@ export default async function CompanySettingsPage() {
             <Link href="/app/billing">Paid plans have no limit.</Link>
           </p>
         ) : null}
+      </section>
+      <section className="app-card" id="verification">
+        <h2>Verification</h2>
+        {org.verification_status === "verified" ? (
+          <p className="muted" style={{ margin: 0 }}>
+            ✓ Verified{org.verified_at ? ` on ${fmtDay.format(new Date(org.verified_at))}` : ""}. Other companies see the
+            Verified mark on your profile.
+          </p>
+        ) : org.verification_status === "pending" ? (
+          <p className="muted" style={{ margin: 0 }}>
+            We&apos;re checking your TIN and business licence
+            {org.verification_requested_at ? ` (sent ${fmtDay.format(new Date(org.verification_requested_at))})` : ""}. We
+            usually answer within one working day and will notify you here.
+          </p>
+        ) : canManageOrg(current) ? (
+          <>
+            {org.verification_status === "rejected" && org.verification_note ? (
+              <p className="notice err" role="alert">
+                We couldn&apos;t verify your company: {org.verification_note}
+              </p>
+            ) : (
+              <p className="muted" style={{ margin: 0 }}>
+                Verified companies can appear in other companies&apos; weekly opportunities. Send your TIN and a photo
+                or PDF of your business licence.
+              </p>
+            )}
+            <VerificationForm orgId={org.id} tin={org.tin} />
+          </>
+        ) : (
+          <p className="muted" style={{ margin: 0 }}>
+            Not verified yet. Your company&apos;s owner or an admin can send the TIN and business licence here.
+          </p>
+        )}
       </section>
       <section className="app-card">
         <OrgProfileForm org={org} canEdit={canManageOrg(current)} />

@@ -171,3 +171,7 @@
 
 .wk-launch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .wk-launch input { margin-left: 6px; }
+
+.vf-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.vf-decline { display: flex; flex: 1 1 280px; gap: 8px; min-width: 0; }
+.vf-decline .input { flex: 1; min-width: 0; }

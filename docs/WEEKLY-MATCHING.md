@@ -141,3 +141,15 @@ A company on the free plan can try interests once:
 
 The weekly run includes trial interests even when it is started for paid
 plans only, until their Monday matches and the locked teaser are done.
+
+## Company verification (migration 085)
+
+A company's owner or admin sends its **TIN** (10 digits, unique on
+Pivotroom) and a **photo or PDF of its business licence** from Company
+settings → Verification. The licence is stored in the private
+`company-licences` bucket by the server (service role); no user can read or
+list it. Pivotroom admins see the request under **Admin → Verification**
+(badge with the count), open the licence through a 30-minute link and
+**Approve** or **Decline with a reason**. The company's owner and admins are
+notified either way and can resend after a decline. No outside registries
+are queried; the admin checks the document.
