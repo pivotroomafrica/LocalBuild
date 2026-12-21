@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n/landing";
 
-/** EN | አማ switch for the landing page; remembered for a year. */
+/** EN | አማ switch for the landing page: English lives at /, Amharic at /am
+ * (separate addresses so search engines see both); the choice is
+ * remembered for a year. */
 export function LanguageSwitch({ lang, label }: { lang: Lang; label: string }) {
   const router = useRouter();
   const choose = (next: Lang) => {
     document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-    router.refresh();
+    router.push(next === "am" ? "/am" : "/");
   };
   return (
     <div className="ld-lang" role="group" aria-label={label}>

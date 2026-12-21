@@ -63,6 +63,7 @@ ${guideLinks()}
 ## More
 
 - [Full details for AI assistants](${base()}/llms-full.txt)
+- [Guides in Amharic](${base()}/am/guides)
 - [How we help](${base()}/how-we-help)
 - [About](${base()}/about)
 - [Contact](${base()}/contact)

@@ -12,6 +12,7 @@
  */
 import { PAID_PLANS, PLAN_INFO, PLAN_PRICES } from "@/lib/billing/plans";
 import { LANDING } from "@/lib/i18n/landing";
+import { CITY_GUIDES, SECTOR_GUIDES } from "@/lib/site/guidesMore";
 
 export const ORG = {
   name: "Pivotroom",
@@ -57,6 +58,8 @@ export const TRUST_FACTS = [
 
 export type Guide = {
   slug: string;
+  /** Index grouping: growth questions (default), a sector, or a city. */
+  group?: "topic" | "sector" | "city";
   /** The question as people ask it. */
   question: string;
   title: string;
@@ -69,7 +72,7 @@ export type Guide = {
 };
 
 
-export const GUIDES: Guide[] = [
+const TOPIC_GUIDES: Guide[] = [
   {
     slug: "find-distributors-in-ethiopia",
     question: "How do I find distributors in Ethiopia?",
@@ -338,7 +341,7 @@ export const GUIDES: Guide[] = [
     ],
     pivotroom: [
       "Search experts by problem, field or role, or describe the need and let AI search suggest them.",
-      "Sessions are 60 minutes, paid per booking through Chapa; online or in person where the expert offers it.",
+      "Sessions last from 15 to 90 minutes, paid per booking; online or in person where the expert offers it.",
       "Experts are reviewed before they appear.",
     ],
     faq: [
@@ -349,6 +352,8 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+export const GUIDES: Guide[] = [...TOPIC_GUIDES, ...SECTOR_GUIDES, ...CITY_GUIDES];
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);

@@ -38,8 +38,10 @@ const OPEN_PREFIXES = [
   // Plain answers for search engines and AI assistants (AEO), so they can
   // learn what Pivotroom does even while the waitlist is on.
   "/guides",
+  "/am/guides",
   "/llms.txt",
   "/llms-full.txt",
+  "/indexnow-key.txt",
   // Link preview image (LinkedIn, Telegram, WhatsApp, X).
   "/opengraph-image",
   "/twitter-image",

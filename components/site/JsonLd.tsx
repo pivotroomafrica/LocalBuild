@@ -13,6 +13,19 @@ export function JsonLd({ data }: { data: object | object[] }) {
   );
 }
 
+/**
+ * Pivotroom's official profiles elsewhere (LinkedIn, Facebook, Telegram,
+ * X, Wikidata, Crunchbase...), from SOCIAL_PROFILE_URLS (comma-separated
+ * https links). "sameAs" tells search engines and AI assistants these are
+ * all the same company.
+ */
+export function socialProfiles(): string[] {
+  return (process.env.SOCIAL_PROFILE_URLS ?? "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter((url) => /^https:\/\/[^\s<>"]+$/.test(url));
+}
+
 /** Who Pivotroom is and what it sells (used on the home, waitlist and guide pages). */
 export function orgJsonLd(base: string) {
   return [
@@ -28,6 +41,7 @@ export function orgJsonLd(base: string) {
       description: ORG.oneLine,
       areaServed: ORG.areaServed.map((name) => ({ "@type": "Place", name })),
       knowsLanguage: ORG.languages,
+      ...(socialProfiles().length ? { sameAs: socialProfiles() } : {}),
     },
     {
       "@context": "https://schema.org",

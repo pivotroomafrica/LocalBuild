@@ -15,18 +15,31 @@ const SHARE_IMAGE = {
  * LinkedIn, Telegram, WhatsApp, Facebook or X. The preview image comes from
  * app/opengraph-image.tsx.
  */
-export function pageMeta({ title, description, path }: { title: string; description: string; path: string }): Metadata {
+export function pageMeta({
+  title,
+  description,
+  path,
+  languages,
+  locale = "en_US",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  /** hreflang: the same page in each language, e.g. { en: "/", am: "/am" }. */
+  languages?: Record<string, string>;
+  locale?: string;
+}): Metadata {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(languages ? { languages } : {}) },
     openGraph: {
       title,
       description,
       url: path,
       siteName: "Pivotroom.Africa",
       type: "website",
-      locale: "en_US",
+      locale,
       images: [SHARE_IMAGE],
     },
     twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
@@ -46,3 +59,13 @@ export function breadcrumbJsonLd(base: string, items: { name: string; path: stri
     })),
   };
 }
+
+/** hreflang pairs for a guide that may have an Amharic version. */
+export function guideLanguages(slug: string, hasAmharic: boolean): Record<string, string> | undefined {
+  if (!hasAmharic) return undefined;
+  return { en: `/guides/${slug}`, am: `/am/guides/${slug}`, "x-default": `/guides/${slug}` };
+}
+
+/** hreflang for the home page and the guides index. */
+export const HOME_LANGUAGES = { en: "/", am: "/am", "x-default": "/" };
+export const GUIDES_LANGUAGES = { en: "/guides", am: "/am/guides", "x-default": "/guides" };

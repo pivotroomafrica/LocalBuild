@@ -13,8 +13,10 @@ deploy is about to happen. Tick each step; don't skip the "before" part.
 3. **Server keys in cPanel** (Setup Node.js App → Environment variables):
    `SUPABASE_SERVICE_ROLE_KEY`, OpenAI key, Chapa key (test keys until
    launch), Resend key, SMS key. See `docs/SECURITY.md`.
-4. **Optional, for SEO:** `GOOGLE_SITE_VERIFICATION` and
-   `BING_SITE_VERIFICATION` (the codes Search Console / Bing Webmaster show).
+4. **For SEO/AEO:** `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION`
+   (the codes Search Console / Bing Webmaster show), `INDEXNOW_KEY` (any
+   random 32 letters/digits), and `SOCIAL_PROFILE_URLS` once the profiles
+   exist (comma-separated links).
 
 ## Build and upload
 
@@ -35,21 +37,24 @@ deploy is about to happen. Tick each step; don't skip the "before" part.
 
 11. Home page, sign-in, and the company app load.
 12. `https://pivotroom.africa/robots.txt`, `/sitemap.xml`, `/llms.txt`,
-    `/guides` and `/opengraph-image` load.
-13. Paste the home page link in Telegram or WhatsApp: the dark preview card
+    `/guides`, `/am`, `/am/guides` and `/opengraph-image` load.
+13. Run `INDEXNOW_KEY=<same key> npm run indexnow` to tell Bing about every page.
+14. Paste the home page link in Telegram or WhatsApp: the dark preview card
     with "Find verified B2B partners…" shows.
 
 ## SEO and AI assistants (once, after the first deploy)
 
-14. If the host or Cloudflare has a "block AI bots" / "AI scrapers" switch,
+15. If the host or Cloudflare has a "block AI bots" / "AI scrapers" switch,
     turn it **off**.
-15. Google Search Console: add `pivotroom.africa`, verify (step 4), submit
+16. Google Search Console: add `pivotroom.africa`, verify (step 4), submit
     `https://pivotroom.africa/sitemap.xml`.
-16. Bing Webmaster Tools: same (Bing also feeds ChatGPT search and Copilot).
-17. Test previews: Facebook Sharing Debugger, LinkedIn Post Inspector, and
+17. Bing Webmaster Tools: same (Bing also feeds ChatGPT search and Copilot).
+18. Test previews: Facebook Sharing Debugger, LinkedIn Post Inspector, and
     Google's Rich Results Test on a guide page (FAQ and breadcrumbs).
-18. Ask partners (chambers of commerce, eTrade, press) to link to
+19. Ask partners (chambers of commerce, eTrade, press) to link to
     pivotroom.africa. Links and mentions are what make Google and AI
     assistants trust and recommend the site.
-19. Monthly: search "find distributors in Ethiopia" on Google and ask two or
+20. Monthly: search "find distributors in Ethiopia" on Google and ask two or
     three AI assistants; note whether Pivotroom appears. See `docs/AEO.md`.
+21. Before launch: a native speaker reviews the Amharic pages (`/am`,
+    `/am/guides`, and the app's Amharic text).

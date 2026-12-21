@@ -112,3 +112,26 @@
   font-size: 14px;
   margin: 0;
 }
+.pr .gd-group {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+.pr .gd-h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.pr .gd-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* Amharic guides: the same Ethiopic face as the Amharic landing page. */
+.pr .gd-page[lang="am"],
+.pr .gd-page [lang="am"] {
+  font-family: var(--font-noto-ethiopic, "Noto Sans Ethiopic"), var(--font-sans, system-ui), sans-serif;
+}
+.pr .gd-page[lang="am"] [lang="en"] {
+  font-family: var(--font-sans, system-ui), sans-serif;
+}
