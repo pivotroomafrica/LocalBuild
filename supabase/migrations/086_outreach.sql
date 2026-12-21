@@ -361,7 +361,8 @@ $$;
 
 create or replace function public.my_outreach_threads(p_org uuid)
 returns table (id uuid, direction text, status text, other_name text, other_verified boolean,
-               interest_title text, last_message_at timestamptz, preview text, unread boolean, opportunity_id uuid)
+               interest_title text, last_message_at timestamptz, preview text, unread boolean, opportunity_id uuid,
+               other_org uuid)
 language sql stable security definer set search_path = public as $$
   select t.id,
          case when t.from_org = p_org then 'sent' else 'received' end,
@@ -371,7 +372,8 @@ language sql stable security definer set search_path = public as $$
          t.last_message_at,
          (select left(m.body, 140) from public.outreach_messages m where m.thread_id = t.id order by m.created_at desc limit 1),
          t.last_message_at > coalesce((select r.read_at from public.outreach_reads r where r.thread_id = t.id and r.user_id = auth.uid()), '-infinity'),
-         case when t.from_org = p_org then t.opportunity_id end
+         case when t.from_org = p_org then t.opportunity_id end,
+         o.id
   from public.outreach_threads t
   join public.organizations o on o.id = case when t.from_org = p_org then t.to_org else t.from_org end
   where (t.from_org = p_org or t.to_org = p_org)

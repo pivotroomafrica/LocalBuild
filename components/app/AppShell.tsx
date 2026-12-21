@@ -3,6 +3,7 @@ import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { SignOutIconButton } from "@/components/site/SignOutIconButton";
 import { switchOrgAction } from "@/lib/org/actions";
 import { createClient } from "@/lib/supabase/server";
+import { getRecentSearches } from "@/lib/search/data";
 import type { OrgContext, OrgSummary } from "@/lib/org/context";
 import "./app.css";
 
@@ -20,15 +21,16 @@ export async function AppShell({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [{ data: profile }, { data: expert }, { data: unread }, { data: unreadMessages }] = await Promise.all([
+  const [{ data: profile }, { data: expert }, { data: unread }, { data: unreadMessages }, recent] = await Promise.all([
     supabase.from("profiles").select("role").eq("id", context.userId).maybeSingle(),
     supabase.from("expert_profiles").select("application_status").eq("user_id", context.userId).maybeSingle(),
     supabase.rpc("my_unread_notifications"),
     supabase.rpc("my_unread_outreach", { p_org: context.current.id }),
+    getRecentSearches(context.current.id, context.userId),
   ]);
 
   const items: AppNavItem[] = [
-    { href: "/app", label: "Find experts", icon: "travel_explore", exact: true },
+    { href: "/app", label: "Search", icon: "travel_explore", exact: true },
     { href: "/app/interests", label: "Interests", icon: "track_changes" },
     { href: "/app/opportunities", label: "Opportunities", icon: "handshake" },
     { href: "/app/messages", label: "Messages", icon: "forum", badge: unreadMessages ?? 0 },
@@ -58,6 +60,7 @@ export async function AppShell({
         footerItems={footerItems}
         orgs={context.orgs.map((org) => ({ id: org.id, name: org.name }))}
         currentOrgId={context.current.id}
+        recent={recent.map((r) => ({ id: r.id, label: r.query }))}
         userName={context.fullName}
         switchAction={switchOrgAction}
         signOut={<SignOutIconButton />}

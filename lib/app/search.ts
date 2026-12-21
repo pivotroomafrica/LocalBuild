@@ -39,3 +39,33 @@ export function searchExperts(experts: PublicDirectoryCard[], query: string): Pu
 
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((item) => item.expert);
 }
+
+/**
+ * AI search (087): any of the terms may match (a term matches when all its
+ * words appear). More matching terms, and matches on fields or role, rank
+ * higher; ties keep the directory's own order.
+ */
+export function rankExpertsByTerms(experts: PublicDirectoryCard[], terms: string[]): PublicDirectoryCard[] {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ");
+  const termWords = terms
+    .map((t) => norm(t).split(/\s+/).filter((w) => w.length >= 2))
+    .filter((words) => words.length)
+    .slice(0, 16);
+  if (!termWords.length) return [];
+  const scored: { expert: PublicDirectoryCard; score: number; index: number }[] = [];
+  experts.forEach((expert, index) => {
+    const strong = norm(`${expert.categoryNames.join(" ")} ${expert.currentPosition ?? ""} ${expert.fullName}`);
+    const weak = norm(`${expert.headline ?? ""} ${expert.currentCompany ?? ""}`);
+    let score = 0;
+    for (const words of termWords) {
+      if (words.every((w) => strong.includes(w))) score += 3;
+      else if (words.every((w) => strong.includes(w) || weak.includes(w))) score += 1;
+    }
+    if (score > 0) scored.push({ expert, score, index });
+  });
+  return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((item) => item.expert);
+}

@@ -1475,6 +1475,26 @@ export type Database = {
         Update: Record<string, never>
         Relationships: []
       }
+      app_searches: {
+        Row: {
+          id: string
+          org_id: string
+          user_id: string
+          query: string
+          mode: string
+          used_ai: boolean
+          summary: string | null
+          result: Json
+          followup_status: string
+          followup_note: string | null
+          followup_at: string | null
+          followup_closed_by: string | null
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       app_notifications: {
         Row: {
           id: string
@@ -1897,6 +1917,57 @@ export type Database = {
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
       free_appearance_info: { Args: { p_org: string }; Returns: Json }
       org_seats: { Args: { p_org: string }; Returns: Json }
+      org_ai_allowance: { Args: { p_org: string }; Returns: Json }
+      save_app_search: {
+        Args: { p_org: string; p_query: string; p_mode: string; p_used_ai: boolean; p_summary: string | null; p_result: Json }
+        Returns: string
+      }
+      my_searches_today: { Args: Record<string, never>; Returns: number }
+      request_search_followup: { Args: { p_search: string }; Returns: undefined }
+      admin_search_followups: {
+        Args: Record<string, never>
+        Returns: {
+          id: string
+          org_id: string
+          org_name: string
+          org_plan: string
+          user_name: string
+          query: string
+          summary: string | null
+          followup_at: string
+        }[]
+      }
+      admin_close_search_followup: { Args: { p_search: string; p_note: string }; Returns: undefined }
+      search_companies: {
+        Args: { p_org: string; p_terms: string[]; p_regions?: string[]; p_limit?: number }
+        Returns: {
+          id: string
+          name: string
+          industry: string | null
+          company_type: string | null
+          city: string | null
+          regions_served: string[]
+          offers: string[]
+          products_services: string[]
+          description: string | null
+          size_range: string | null
+          rank: number
+        }[]
+      }
+      company_card: {
+        Args: { p_org: string; p_company: string }
+        Returns: {
+          id: string
+          name: string
+          industry: string | null
+          company_type: string | null
+          city: string | null
+          regions_served: string[]
+          offers: string[]
+          description: string | null
+        }[]
+      }
+      start_direct_outreach: { Args: { p_org: string; p_company: string; p_body: string }; Returns: string }
       start_outreach: { Args: { p_opportunity: string; p_body: string }; Returns: string }
       respond_outreach: { Args: { p_thread: string; p_accept: boolean }; Returns: undefined }
       send_outreach_message: { Args: { p_thread: string; p_body: string }; Returns: undefined }
@@ -1920,6 +1991,7 @@ export type Database = {
           preview: string | null
           unread: boolean
           opportunity_id: string | null
+          other_org: string
         }[]
       }
       outreach_thread_messages: {

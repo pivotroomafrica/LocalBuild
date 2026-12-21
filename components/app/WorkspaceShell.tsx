@@ -43,7 +43,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
     slug: string;
     approved_at: string | null;
   } | null = null;
-  let adminCounts = { applications: 0, payments: 0, receipts: 0, unmet: 0, plans: 0, verify: 0 };
+  let adminCounts = { applications: 0, payments: 0, receipts: 0, unmet: 0, plans: 0, verify: 0, searches: 0 };
 
   if (user) {
     const [{ data: profile }, { data: expertProfile }] = await Promise.all([
@@ -61,7 +61,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
     expert = expertProfile;
 
     if (area === "admin" && isAdmin) {
-      const [{ count: applications }, { count: payments }, { count: receipts }, { count: unmet }, { count: plans }, { count: verify }] = await Promise.all([
+      const [{ count: applications }, { count: payments }, { count: receipts }, { count: unmet }, { count: plans }, { count: verify }, { count: searches }] = await Promise.all([
         supabase
           .from("expert_profiles")
           .select("id", { count: "exact", head: true })
@@ -77,6 +77,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
           .select("id", { count: "exact", head: true })
           .eq("status", "requires_review"),
         supabase.from("organizations").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
+        supabase.from("app_searches").select("id", { count: "exact", head: true }).eq("followup_status", "open"),
       ]);
       adminCounts = {
         applications: applications ?? 0,
@@ -85,6 +86,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
         unmet: unmet ?? 0,
         plans: plans ?? 0,
         verify: verify ?? 0,
+        searches: searches ?? 0,
       };
     }
   }
@@ -108,6 +110,7 @@ export async function WorkspaceShell({ area, children }: { area: WorkspaceArea; 
       { href: "/admin/plans", label: "Plan payments", icon: "credit_card", badge: adminCounts.plans },
       { href: "/admin/weekly", label: "Weekly matching", icon: "event_repeat" },
       { href: "/admin/unmet", label: "Unmet interests", icon: "person_search", badge: adminCounts.unmet },
+      { href: "/admin/searches", label: "Search requests", icon: "manage_search", badge: adminCounts.searches },
       { href: "/admin/ngos", label: "NGOs", icon: "volunteer_activism" },
       { href: "/admin/waitlist", label: "Waitlist", icon: "hourglass_top" },
       { href: "/admin/analytics", label: "Analytics", icon: "monitoring" },

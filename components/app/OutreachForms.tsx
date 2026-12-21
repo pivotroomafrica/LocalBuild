@@ -9,6 +9,7 @@ import {
   startOutreachAction,
   type OutreachState,
 } from "@/lib/outreach/actions";
+import { draftDirectOutreachAction, startDirectOutreachAction } from "@/lib/search/actions";
 
 function Notice({ state }: { state: OutreachState }) {
   if (state.error)
@@ -26,10 +27,18 @@ function Notice({ state }: { state: OutreachState }) {
   return null;
 }
 
-/** First message to a matched company: starts from a plain draft; "Write
- * with AI" replaces it with a tailored one. Always editable. */
-export function ReachOutForm({ opportunityId, initial, company }: { opportunityId: string; initial: string; company: string }) {
-  const [state, action, pending] = useActionState<OutreachState, FormData>(startOutreachAction, {});
+type FirstMessageProps = {
+  hidden: Record<string, string>;
+  initial: string;
+  company: string;
+  submit: (prev: OutreachState, formData: FormData) => Promise<OutreachState>;
+  draft: () => Promise<{ ok: true; text: string; byAi: boolean } | { ok: false; error: string }>;
+};
+
+/** First message to a company: starts from a plain draft; "Write with AI"
+ * replaces it with a tailored one. Always editable. */
+function FirstMessageForm({ hidden, initial, company, submit, draft }: FirstMessageProps) {
+  const [state, action, pending] = useActionState<OutreachState, FormData>(submit, {});
   const [text, setText] = useState(initial);
   const [drafting, startDraft] = useTransition();
   const [draftNote, setDraftNote] = useState<string | null>(null);
@@ -37,7 +46,9 @@ export function ReachOutForm({ opportunityId, initial, company }: { opportunityI
   return (
     <form action={action} className="app-form">
       <Notice state={state} />
-      <input type="hidden" name="opportunity" value={opportunityId} />
+      {Object.entries(hidden).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <div className="field">
         <label htmlFor="reach-body">Your message to {company}</label>
         <textarea
@@ -60,7 +71,7 @@ export function ReachOutForm({ opportunityId, initial, company }: { opportunityI
           disabled={drafting}
           onClick={() =>
             startDraft(async () => {
-              const result = await draftOutreachAction(opportunityId);
+              const result = await draft();
               if (result.ok) {
                 setText(result.text);
                 setDraftNote(result.byAi ? "Written with AI — check it and change anything before sending." : "AI isn't available right now; here's a plain draft to edit.");
@@ -75,10 +86,46 @@ export function ReachOutForm({ opportunityId, initial, company }: { opportunityI
         </button>
       </div>
       <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-        {company}&apos;s team sees your message and your company&apos;s name — not your interest or why it matched. They can
-        accept or decline. Contact details are only shared if you choose to.
+        {company}&apos;s team sees your message and your company&apos;s name — not your search, interest or why it matched.
+        They can accept or decline. Contact details are only shared if you choose to.
       </p>
     </form>
+  );
+}
+
+/** From an opportunity (086). */
+export function ReachOutForm({ opportunityId, initial, company }: { opportunityId: string; initial: string; company: string }) {
+  return (
+    <FirstMessageForm
+      hidden={{ opportunity: opportunityId }}
+      initial={initial}
+      company={company}
+      submit={startOutreachAction}
+      draft={() => draftOutreachAction(opportunityId)}
+    />
+  );
+}
+
+/** From a search result (087). */
+export function DirectReachOutForm({
+  companyId,
+  searchId,
+  initial,
+  company,
+}: {
+  companyId: string;
+  searchId: string | null;
+  initial: string;
+  company: string;
+}) {
+  return (
+    <FirstMessageForm
+      hidden={{ company: companyId }}
+      initial={initial}
+      company={company}
+      submit={startDirectOutreachAction}
+      draft={() => draftDirectOutreachAction(companyId, searchId)}
+    />
   );
 }
 

@@ -7,6 +7,7 @@ import { SiteLogo } from "@/components/site/SiteChrome";
 
 export type AppNavItem = { href: string; label: string; icon: string; exact?: boolean; badge?: number };
 export type AppOrgOption = { id: string; name: string };
+export type AppRecent = { id: string; label: string };
 
 /**
  * The company app's left sidebar (Claude-style). Phones: a top bar with a
@@ -17,6 +18,7 @@ export function AppSidebar({
   footerItems,
   orgs,
   currentOrgId,
+  recent,
   userName,
   switchAction,
   signOut,
@@ -26,6 +28,7 @@ export function AppSidebar({
   footerItems: AppNavItem[];
   orgs: AppOrgOption[];
   currentOrgId: string;
+  recent: AppRecent[];
   userName: string;
   switchAction: (formData: FormData) => void | Promise<void>;
   signOut: React.ReactNode;
@@ -100,7 +103,22 @@ export function AppSidebar({
 
         <div className="app-recent">
           <p className="app-side-label">Recent requests</p>
-          <p className="app-side-empty">Your requests will show here.</p>
+          {recent.length ? (
+            <ul className="app-recent-list">
+              {recent.map((r) => {
+                const href = `/app/search/${r.id}`;
+                return (
+                  <li key={r.id}>
+                    <Link href={href} className={pathname === href ? "on" : undefined} title={r.label}>
+                      {r.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="app-side-empty">Your requests will show here.</p>
+          )}
         </div>
 
         <div className="app-side-foot">
