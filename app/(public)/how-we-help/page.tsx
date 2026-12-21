@@ -1,12 +1,14 @@
+import { pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { HowShowcase } from "@/components/site/HowShowcase";
 import { getCategoryNamesForRequest } from "@/lib/public/cached";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "How we help — Pivotroom",
   description: "Expert calls, in-person meetings, finding the right expert, and clear pricing and payments.",
-};
+  path: "/how-we-help",
+});
 
 const STEPS = [
   { title: "Find the person who has done it", body: "Search by your problem and compare vetted experts' experience, prices and open times." },

@@ -1,7 +1,13 @@
+import { pageMeta } from "@/lib/site/meta";
 import { getCategoryNamesForRequest, getDirectoryForRequest } from "@/lib/public/cached";
 import { ExpertsDirectoryClient } from "@/components/site/ExpertsDirectoryClient";
 
-export const metadata = { title: "Browse experts — Pivotroom" };
+export const metadata = pageMeta({
+  title: "Browse experts — Pivotroom",
+  description:
+    "Vetted Ethiopian founders, executives and professionals you can book for a paid one-to-one session, online or in person.",
+  path: "/experts",
+});
 
 type Props = {
   searchParams: Promise<{ q?: string; category?: string }>;

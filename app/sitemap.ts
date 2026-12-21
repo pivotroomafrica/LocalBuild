@@ -11,7 +11,7 @@ const PAGES = [
   ...HOW_PAGES.map((page) => `/how-we-help/${page.slug}`),
   "/guides",
   ...GUIDES.map((guide) => `/guides/${guide.slug}`),
-  "/waitlist",
+  "/waitlist/experts",
   "/llms.txt",
   "/become-an-expert",
   "/about",

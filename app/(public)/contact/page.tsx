@@ -1,4 +1,10 @@
-export const metadata = { title: "Contact — Pivotroom" };
+import { pageMeta } from "@/lib/site/meta";
+export const metadata = pageMeta({
+  title: "Contact — Pivotroom",
+  description:
+    "Contact the Pivotroom team in Addis Ababa: general questions, partnerships, press and support.",
+  path: "/contact",
+});
 
 const MAILBOXES = [
   {

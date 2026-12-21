@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HOW_PAGES, getHowPage } from "@/lib/site/howWeHelp";
@@ -9,7 +10,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/how-we-help/[slug]">) {
   const page = getHowPage((await params).slug);
-  return page ? { title: `${page.title} — Pivotroom`, description: page.lead } : {};
+  return page ? pageMeta({ title: `${page.title} — Pivotroom`, description: page.lead, path: `/how-we-help/${page.slug}` }) : {};
 }
 
 /** One "How we help" page: intro, facts, what you get, steps, questions. */

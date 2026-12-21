@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site/meta";
 import { cookies } from "next/headers";
 import { Landing } from "@/components/site/Landing";
 import { JsonLd, faqJsonLd, orgJsonLd } from "@/components/site/JsonLd";
@@ -7,6 +8,13 @@ import { LANDING, LANG_COOKIE, isLang } from "@/lib/i18n/landing";
 import { getLandingTeaser } from "@/lib/public/teaser";
 import { createClient } from "@/lib/supabase/server";
 import { waitlistModeOn } from "@/lib/waitlist/gate";
+
+export const metadata = pageMeta({
+  title: "Pivotroom — Find verified B2B partners and experts in Ethiopia",
+  description:
+    "Tell Pivotroom what your business needs. It finds verified distributors, suppliers, buyers and partners in Ethiopia, brings new matches every Monday, and lets you book senior experts.",
+  path: "/",
+});
 
 /**
  * Home (Pivotroom v3): the company landing page. While the waitlist is on,

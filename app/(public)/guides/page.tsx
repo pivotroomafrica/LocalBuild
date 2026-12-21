@@ -1,15 +1,16 @@
+import { pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { GUIDES, ORG } from "@/lib/site/aeo";
 import { siteUrl } from "@/lib/site";
 import { JsonLd, orgJsonLd } from "@/components/site/JsonLd";
 import "./guides.css";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "B2B growth guides for Ethiopian companies — Pivotroom",
   description:
     "Practical answers for companies in Ethiopia and Africa: finding distributors, suppliers, export buyers, partners and financing, building a B2B growth plan, and getting senior expert advice.",
-  alternates: { canonical: "/guides" },
-};
+  path: "/guides",
+});
 
 /** Guides index: the questions companies ask, answered plainly. */
 export default function GuidesPage() {

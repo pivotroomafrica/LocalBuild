@@ -103,7 +103,9 @@ async function guard(request: NextRequest): Promise<{ response: NextResponse; us
   if (waitlistOn && !isOpenDuringWaitlist(pathname) && !(user && (await isAdminUser(supabase, user.id)))) {
     const rewrite = NextResponse.rewrite(new URL("/waitlist", request.url), { request });
     supabaseResponse.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
-    rewrite.headers.set("x-robots-tag", "noindex");
+    // Only the home page is indexed while it shows the waitlist; every other
+    // address would just be a copy of it.
+    if (pathname !== "/") rewrite.headers.set("x-robots-tag", "noindex");
     return done(rewrite, sessionUser?.id ?? null);
   }
   // With the waitlist off, its page goes back to the home page (admins can

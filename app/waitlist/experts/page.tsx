@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ThemeSwitch, ThemeToggle } from "@/components/theme/ThemeSwitch";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site/meta";
 import { createClient } from "@/lib/supabase/server";
 import { getOAuthProviders } from "@/lib/auth/providers";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -13,11 +14,12 @@ import {
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import "../waitlist.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Become a Pivotroom expert",
   description:
     "Share what you've learned with growing businesses in Ethiopia: paid one-to-one sessions, online or in person, at your price and on your schedule.",
-};
+  path: "/waitlist/experts",
+});
 
 type Item = { icon: string; title: string; text: string };
 

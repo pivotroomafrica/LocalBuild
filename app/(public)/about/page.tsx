@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { ThemedImg } from "@/components/ui/ThemedImg";
 import { getDirectoryForRequest } from "@/lib/public/cached";
@@ -6,7 +7,12 @@ import { CountUp } from "@/components/site/CountUp";
 import { initialsOf } from "@/components/site/format";
 import { AboutRules } from "@/components/site/AboutRules";
 
-export const metadata = { title: "About — Pivotroom" };
+export const metadata = pageMeta({
+  title: "About — Pivotroom",
+  description:
+    "Who is behind Pivotroom.Africa, how experts are vetted and how companies are verified before they appear in results.",
+  path: "/about",
+});
 
 const VETTING = [
   {

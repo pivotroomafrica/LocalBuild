@@ -1,7 +1,13 @@
+import { pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Become an expert — Pivotroom" };
+export const metadata = pageMeta({
+  title: "Become an expert — Pivotroom",
+  description:
+    "Share what you know with growing companies in Ethiopia: paid one-to-one sessions, online or in person, at your price and on your schedule.",
+  path: "/become-an-expert",
+});
 
 /** The money and the hours: said once, here. */
 const TERMS = [

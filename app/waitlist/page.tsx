@@ -18,13 +18,17 @@ import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { JsonLd, orgJsonLd } from "@/components/site/JsonLd";
 import { ORG } from "@/lib/site/aeo";
 import { siteUrl } from "@/lib/site";
+import { pageMeta } from "@/lib/site/meta";
 import "./waitlist.css";
 
-export const metadata: Metadata = {
-  title: "Pivotroom is opening soon",
+// During the waitlist this page is what "/" shows, so it carries the home
+// page's canonical address and a B2B description.
+export const metadata: Metadata = pageMeta({
+  title: "Pivotroom — Find verified B2B partners and experts in Ethiopia",
   description:
-    "Stop guessing. Talk to someone who has done it. Pivotroom connects investors and businesses with vetted Ethiopian founders, executives and professionals. Join the waitlist.",
-};
+    "Pivotroom is opening soon: tell it what your business needs and it finds verified distributors, suppliers, buyers and partners in Ethiopia, plus senior experts to book. Join the waitlist.",
+  path: "/",
+});
 
 /** Opens the expert form in the hero (WaitlistJoin listens for it). */
 const EXPERT_SIGNUP = "#join-expert";

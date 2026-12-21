@@ -1,3 +1,4 @@
+import { breadcrumbJsonLd, pageMeta } from "@/lib/site/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDES, ORG, PLAN_FACTS, fmtEtb, getGuide } from "@/lib/site/aeo";
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/guides/[slug]">) {
   const g = getGuide((await params).slug);
   return g
-    ? { title: `${g.title} — Pivotroom`, description: g.description, alternates: { canonical: `/guides/${g.slug}` } }
+    ? pageMeta({ title: `${g.title} — Pivotroom`, description: g.description, path: `/guides/${g.slug}` })
     : {};
 }
 
@@ -46,6 +47,11 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
             about: g.question,
           },
           faqJsonLd([{ q: g.question, a: g.answer }, ...g.faq]),
+          breadcrumbJsonLd(base, [
+            { name: "Home", path: "/" },
+            { name: "Guides", path: "/guides" },
+            { name: g.title, path: `/guides/${g.slug}` },
+          ]),
         ]}
       />
       <header className="wrap section stack" style={{ gap: 16, paddingBottom: 0 }}>

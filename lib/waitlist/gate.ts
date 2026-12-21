@@ -40,6 +40,9 @@ const OPEN_PREFIXES = [
   "/guides",
   "/llms.txt",
   "/llms-full.txt",
+  // Link preview image (LinkedIn, Telegram, WhatsApp, X).
+  "/opengraph-image",
+  "/twitter-image",
   "/geo",
   "/flags",
   "/fonts",

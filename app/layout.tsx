@@ -57,6 +57,14 @@ export const metadata: Metadata = {
   description:
     "B2B platform for companies in Ethiopia and Africa: describe what your business needs and Pivotroom finds verified distributors, suppliers, buyers and partners, plus senior experts to book.",
   applicationName: "Pivotroom",
+  openGraph: { siteName: "Pivotroom.Africa", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  // Search Console / Bing Webmaster ownership codes (public values, set in
+  // the host's environment variables).
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   // iPhone/iPad "Add to Home Screen": opens full screen, named Pivotroom.
   appleWebApp: { capable: true, title: "Pivotroom", statusBarStyle: "default" },
 };
