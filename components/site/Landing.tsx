@@ -110,6 +110,7 @@ export function Landing({
                 {step.icon}
               </span>
               <h3>{step.title}</h3>
+              {step.text ? <p>{step.text}</p> : null}
             </li>
           ))}
         </ol>
@@ -125,6 +126,7 @@ export function Landing({
                 {item.icon}
               </span>
               <h3>{item.title}</h3>
+              {item.text ? <p>{item.text}</p> : null}
             </div>
           ))}
         </div>
@@ -139,13 +141,19 @@ export function Landing({
         <div className="ld-weekly">
           <div>
             <h2 className="ld-h2">{copy.weekly.title}</h2>
+            {copy.weekly.lead ? (
+              <p className="ld-sub">{copy.weekly.lead}</p>
+            ) : null}
             <ul className="ld-points">
               {copy.weekly.points.map((point) => (
                 <li key={point.title}>
                   <span className="ms" aria-hidden="true">
                     {point.icon}
                   </span>
-                  <h3>{point.title}</h3>
+                  <div>
+                    <h3>{point.title}</h3>
+                    {point.text ? <p>{point.text}</p> : null}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -180,6 +188,9 @@ export function Landing({
 
       <section className="ld-section wrap" id="pipeline">
         <h2 className="ld-h2">{copy.pipeline.title}</h2>
+        {copy.pipeline.lead ? (
+          <p className="ld-sub">{copy.pipeline.lead}</p>
+        ) : null}
         <ol className="ld-stages">
           {copy.pipeline.stages.map((stage, index) => (
             <li
@@ -221,6 +232,7 @@ export function Landing({
 
       <section className="ld-section wrap" id="teams">
         <h2 className="ld-h2">{copy.teams.title}</h2>
+        {copy.teams.lead ? <p className="ld-sub">{copy.teams.lead}</p> : null}
         <div className="ld-teams">
           {copy.teams.items.map((item) => (
             <div key={item.title} className="ld-team">
@@ -237,6 +249,9 @@ export function Landing({
       <section className="ld-section wrap" id="trust">
         <div className="ld-safety">
           <h2 className="ld-h2">{copy.safety.title}</h2>
+          {copy.safety.lead ? (
+            <p className="ld-sub">{copy.safety.lead}</p>
+          ) : null}
           <div className="ld-safety-grid">
             {copy.safety.items.map((item) => (
               <div key={item.title}>
@@ -244,6 +259,7 @@ export function Landing({
                   {item.icon}
                 </span>
                 <h3>{item.title}</h3>
+                {item.text ? <p>{item.text}</p> : null}
               </div>
             ))}
           </div>
@@ -431,6 +447,7 @@ export function Landing({
         <div className="ld-experts">
           <div>
             <h2 className="ld-h2">{copy.forExperts.title}</h2>
+            {copy.forExperts.text ? <p>{copy.forExperts.text}</p> : null}
           </div>
           <Link href="/become-an-expert" className="btn btn-ink md">
             {copy.forExperts.cta}
@@ -453,6 +470,7 @@ export function Landing({
       <section className="ld-section wrap">
         <div className="ld-final">
           <h2 className="ld-h2">{copy.finalCta.title}</h2>
+          {copy.finalCta.text ? <p>{copy.finalCta.text}</p> : null}
           <Link href={startHref} className="btn btn-ink lg">
             {startLabel}
           </Link>

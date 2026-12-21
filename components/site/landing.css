@@ -1012,3 +1012,43 @@
     scroll-snap-align: start;
   }
 }
+/* One short line under each label. */
+.pr .ld-steps p {
+  font-size: 14px;
+}
+.pr .ld-points li {
+  align-items: flex-start;
+}
+.pr .ld-points h3 {
+  margin: 0 0 2px;
+}
+.pr .ld-points p,
+.pr .ld-feature p,
+.pr .ld-safety-grid p {
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  /* Steps with a line of text: one row each, icon on the left. */
+  .pr .ld-steps {
+    grid-template-columns: 1fr;
+  }
+  .pr .ld-steps li {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .pr .ld-steps .ld-step-n {
+    display: none;
+  }
+  .pr .ld-steps .ld-step-icon {
+    grid-row: span 2;
+    align-self: center;
+    font-size: 28px;
+  }
+  .pr .ld-steps h3 {
+    font-size: 16px;
+  }
+}

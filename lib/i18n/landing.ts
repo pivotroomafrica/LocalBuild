@@ -10,10 +10,11 @@ export type LandingCopy = {
   nav: { signIn: string; start: string; waitlist: string };
   hero: { kicker: string; title: string; /** Second part of the headline, shown in blue. */ titleAccent?: string; lead: string; ctaStart: string; ctaWaitlist: string; ctaExperts: string };
   preview: { request: string; q1: string; q1a: string; q2: string; q2a: string; experts: string; companies: string };
-  how: { title: string; steps: { title: string; icon: string }[] };
+  how: { title: string; steps: { title: string; icon: string; text?: string }[] };
   weekly: {
     title: string;
-    points: { icon: string; title: string }[];
+    lead?: string;
+    points: { icon: string; title: string; text?: string }[];
     demo: { when: string; interest: string; count: string; reason: string; noMatch: string };
   };
   teaser: { title: string; experts: string; fields: string; companies: string; note: string };
@@ -39,11 +40,12 @@ export type LandingCopy = {
   trust: string[];
   pipeline: {
     title: string;
+    lead?: string;
     stages: string[];
     card: { tag: string; interest: string; whyLabel: string; why: string; nextLabel: string; next: string; actions: string[] };
   };
-  teams: { title: string; items: { icon: string; title: string; example: string }[] };
-  safety: { title: string; items: { icon: string; title: string }[] };
+  teams: { title: string; lead?: string; items: { icon: string; title: string; example: string }[] };
+  safety: { title: string; lead?: string; items: { icon: string; title: string; text?: string }[] };
   compare: {
     title: string;
     lead: string;
@@ -61,10 +63,10 @@ export type LandingCopy = {
     groups: { title: string; rows: { label: string; values: string[]; soon?: boolean }[] }[];
   };
   /** Companies can also book experts for a need (not the "become an expert" block). */
-  bookExperts: { title: string; lead: string; items: { icon: string; title: string }[]; cta: string };
-  forExperts: { title: string; cta: string };
+  bookExperts: { title: string; lead: string; items: { icon: string; title: string; text?: string }[]; cta: string };
+  forExperts: { title: string; text?: string; cta: string };
   faq: { title: string; items: { q: string; a: string }[] };
-  finalCta: { title: string };
+  finalCta: { title: string; text?: string };
   langLabel: string;
 };
 
@@ -74,7 +76,7 @@ const en: LandingCopy = {
     kicker: "For companies in Ethiopia and East Africa",
     title: "Tell us who you need to meet.",
     titleAccent: "We'll find them.",
-    lead: "Partners, buyers, suppliers and experts. Verified, and matched to you every Monday.",
+    lead: "Distributors, suppliers, buyers, banks and advisers. Tell Pivotroom what you need. It finds verified matches, tells you why, and brings new ones every Monday.",
     ctaStart: "Create your company workspace",
     ctaWaitlist: "Join the waitlist",
     ctaExperts: "I'm an expert",
@@ -91,18 +93,19 @@ const en: LandingCopy = {
   how: {
     title: "Three steps to the right introduction",
     steps: [
-      { title: "Say what you need", icon: "edit_note" },
-      { title: "Tap three answers", icon: "touch_app" },
-      { title: "Meet them", icon: "handshake" },
+      { title: "Say what you need", icon: "edit_note", text: "In your own words, English or Amharic." },
+      { title: "Tap three answers", icon: "touch_app", text: "Only what changes who you should meet." },
+      { title: "Meet them", icon: "handshake", text: "Book an expert or reach out to a company." },
     ],
   },
   weekly: {
     title: "Tell us once. New matches every Monday.",
+    lead: "Save what you're looking for once. Pivotroom keeps looking while you work.",
     points: [
-      { icon: "edit_note", title: "In your own words" },
-      { icon: "event_repeat", title: "Every Monday, 8:00" },
-      { icon: "verified", title: "Verified companies only" },
-      { icon: "person_search", title: "No match? We go looking" },
+      { icon: "edit_note", title: "In your own words", text: "\"Distributors in Oromia for our new juice.\" That's enough." },
+      { icon: "event_repeat", title: "Every Monday, 8:00", text: "Strong matches only, each with the reason it fits." },
+      { icon: "verified", title: "Verified companies only", text: "Checked by licence or TIN. No scraped lists." },
+      { icon: "person_search", title: "No match? We go looking", text: "Our team searches outside the app for you." },
     ],
     demo: {
       when: "Monday, 8:00",
@@ -153,15 +156,16 @@ const en: LandingCopy = {
     title: "Need advice? Book someone who has done it.",
     lead: "Someone in Ethiopia has already done it. Book time with them.",
     items: [
-      { icon: "person_search", title: "AI suggests who fits" },
-      { icon: "verified_user", title: "Vetted senior people" },
-      { icon: "schedule", title: "15 to 90 minutes" },
-      { icon: "payments", title: "Pay per session, VAT included" },
+      { icon: "person_search", title: "AI suggests who fits", text: "Describe the problem. See who has solved it." },
+      { icon: "verified_user", title: "Vetted senior people", text: "Founders and executives, reviewed by our team." },
+      { icon: "schedule", title: "15 to 90 minutes", text: "On Google Meet or in person." },
+      { icon: "payments", title: "Pay per session, VAT included", text: "No company plan needed." },
     ],
     cta: "Find an expert",
   },
   forExperts: {
     title: "Are you the person others should meet?",
+    text: "Companies are looking for what you know. Get paid for your time.",
     cta: "Become an expert",
   },
   faq: {
@@ -177,6 +181,7 @@ const en: LandingCopy = {
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
   pipeline: {
     title: "A match is a start. A deal is the point.",
+    lead: "Track every introduction, from first match to signed deal.",
     stages: ["New", "Saved", "Reviewing", "Contacted", "Interested", "Meeting", "Negotiation", "Won"],
     card: {
       tag: "Example",
@@ -190,6 +195,7 @@ const en: LandingCopy = {
   },
   teams: {
     title: "Every team has someone it needs to meet",
+    lead: "Each team writes its own interests. For example:",
     items: [
       { icon: "storefront", title: "Sales and distribution", example: "“Distributors with their own trucks in Amhara and Tigray.”" },
       { icon: "inventory_2", title: "Procurement", example: "“Local suppliers of food-grade packaging, 50,000 units a month.”" },
@@ -201,11 +207,12 @@ const en: LandingCopy = {
   },
   safety: {
     title: "An introduction is only as good as the trust behind it",
+    lead: "These rules apply to every company on Pivotroom. No exceptions.",
     items: [
-      { icon: "verified", title: "Every company verified" },
-      { icon: "visibility_off", title: "Your interests stay private" },
-      { icon: "handshake", title: "Contact only with consent" },
-      { icon: "block", title: "No scraped lists" },
+      { icon: "verified", title: "Every company verified", text: "Licence or TIN checked before it appears." },
+      { icon: "visibility_off", title: "Your interests stay private", text: "Matched companies never see what you wrote." },
+      { icon: "handshake", title: "Contact only with consent", text: "Numbers are shared only when both sides agree." },
+      { icon: "block", title: "No scraped lists", text: "Only companies that joined themselves." },
     ],
   },
   compare: {
@@ -275,6 +282,7 @@ const en: LandingCopy = {
   },
   finalCta: {
     title: "Find out who you should meet.",
+    text: "Write your first interest today. Your first matches can arrive the same day.",
   },
   langLabel: "Language",
 };
