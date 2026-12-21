@@ -10,11 +10,10 @@ export type LandingCopy = {
   nav: { signIn: string; start: string; waitlist: string };
   hero: { kicker: string; title: string; /** Second part of the headline, shown in blue. */ titleAccent?: string; lead: string; ctaStart: string; ctaWaitlist: string; ctaExperts: string };
   preview: { request: string; q1: string; q1a: string; q2: string; q2a: string; experts: string; companies: string };
-  how: { title: string; steps: { title: string; text: string }[] };
+  how: { title: string; steps: { title: string; icon: string }[] };
   weekly: {
     title: string;
-    lead: string;
-    points: { icon: string; title: string; text: string }[];
+    points: { icon: string; title: string }[];
     demo: { when: string; interest: string; count: string; reason: string; noMatch: string };
   };
   teaser: { title: string; experts: string; fields: string; companies: string; note: string };
@@ -38,16 +37,13 @@ export type LandingCopy = {
   };
   /** Short promises under the hero buttons (icons are fixed in the page). */
   trust: string[];
-  features: { title: string; lead: string; soon: string; items: { icon: string; title: string; text: string; soon?: boolean }[] };
   pipeline: {
     title: string;
-    lead: string;
     stages: string[];
     card: { tag: string; interest: string; whyLabel: string; why: string; nextLabel: string; next: string; actions: string[] };
-    points: { title: string; text: string }[];
   };
-  teams: { title: string; lead: string; items: { icon: string; title: string; example: string }[] };
-  safety: { title: string; lead: string; items: { icon: string; title: string; text: string }[] };
+  teams: { title: string; items: { icon: string; title: string; example: string }[] };
+  safety: { title: string; items: { icon: string; title: string }[] };
   compare: {
     title: string;
     lead: string;
@@ -65,10 +61,10 @@ export type LandingCopy = {
     groups: { title: string; rows: { label: string; values: string[]; soon?: boolean }[] }[];
   };
   /** Companies can also book experts for a need (not the "become an expert" block). */
-  bookExperts: { title: string; lead: string; items: { icon: string; title: string; text: string }[]; cta: string };
-  forExperts: { title: string; text: string; cta: string };
+  bookExperts: { title: string; lead: string; items: { icon: string; title: string }[]; cta: string };
+  forExperts: { title: string; cta: string };
   faq: { title: string; items: { q: string; a: string }[] };
-  finalCta: { title: string; text: string };
+  finalCta: { title: string };
   langLabel: string;
 };
 
@@ -78,7 +74,7 @@ const en: LandingCopy = {
     kicker: "For companies in Ethiopia and East Africa",
     title: "Tell us who you need to meet.",
     titleAccent: "We'll find them.",
-    lead: "A distributor, a supplier, a buyer, a bank, or an adviser who has done it before. Describe the need in plain words. Pivotroom finds the verified companies and vetted experts who fit, tells you why, and brings new matches every Monday.",
+    lead: "Partners, buyers, suppliers and experts. Verified, and matched to you every Monday.",
     ctaStart: "Create your company workspace",
     ctaWaitlist: "Join the waitlist",
     ctaExperts: "I'm an expert",
@@ -95,19 +91,18 @@ const en: LandingCopy = {
   how: {
     title: "Three steps to the right introduction",
     steps: [
-      { title: "Say what you need", text: "A partner, a buyer, a supplier, an answer. In your own words, in English or Amharic." },
-      { title: "Answer three questions at most", text: "Tap an answer. We only ask what changes who you should meet." },
-      { title: "Meet them", text: "Book a senior expert, or reach out to a matched company inside the app." },
+      { title: "Say what you need", icon: "edit_note" },
+      { title: "Tap three answers", icon: "touch_app" },
+      { title: "Meet them", icon: "handshake" },
     ],
   },
   weekly: {
     title: "Tell us once. New matches every Monday.",
-    lead: "Save what you're looking for as an interest. Pivotroom keeps looking while you work, and every Monday at 8:00 it brings you the verified companies that fit.",
     points: [
-      { icon: "edit_note", title: "In your own words", text: "\"We need distributors in Oromia for our new juice.\" That's enough. We turn it into a short brief for you to approve." },
-      { icon: "event_repeat", title: "Every Monday at 8:00", text: "New matches for each interest, each with the reason it fits. Strong matches only. Some weeks, none." },
-      { icon: "verified", title: "Verified companies only", text: "Every company is checked by licence or TIN. No scraped lists. No contact details without consent." },
-      { icon: "person_search", title: "No match? We go looking", text: "We note the need, our team searches outside the app, and we bring you the companies we find." },
+      { icon: "edit_note", title: "In your own words" },
+      { icon: "event_repeat", title: "Every Monday, 8:00" },
+      { icon: "verified", title: "Verified companies only" },
+      { icon: "person_search", title: "No match? We go looking" },
     ],
     demo: {
       when: "Monday, 8:00",
@@ -156,18 +151,17 @@ const en: LandingCopy = {
   },
   bookExperts: {
     title: "Need advice? Book someone who has done it.",
-    lead: "Exporting for the first time. Raising a loan. Opening in a new region. Someone in Ethiopia has already done it, and you can book time with them.",
+    lead: "Someone in Ethiopia has already done it. Book time with them.",
     items: [
-      { icon: "person_search", title: "Describe it. We suggest them.", text: "Write what you need help with. AI search suggests the experts whose experience fits, and tells you why." },
-      { icon: "verified_user", title: "Vetted, senior people", text: "Founders, executives and professionals. Our team reviews every one before they are listed." },
-      { icon: "schedule", title: "15 to 90 minutes", text: "On Google Meet or in person, at a time that suits you." },
-      { icon: "payments", title: "Pay per session", text: "You see the price before you book, VAT included. No company plan needed." },
+      { icon: "person_search", title: "AI suggests who fits" },
+      { icon: "verified_user", title: "Vetted senior people" },
+      { icon: "schedule", title: "15 to 90 minutes" },
+      { icon: "payments", title: "Pay per session, VAT included" },
     ],
     cta: "Find an expert",
   },
   forExperts: {
     title: "Are you the person others should meet?",
-    text: "Companies are looking for what you know. Share it, and get paid for your time. Applying takes about 3 minutes, mostly tapping.",
     cta: "Become an expert",
   },
   faq: {
@@ -175,35 +169,14 @@ const en: LandingCopy = {
     items: [
       { q: "What is an interest?", a: "Something your company is looking for: distributors, suppliers, buyers, financing. You write it in your own words. Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
       { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12 (or 2 extra weeks on a 6-month plan). No payment details needed to start." },
-      { q: "What if there's no good match?", a: "We never force one. On a paid plan, we note the need and our team looks outside the app. When a suitable company joins and is verified, we bring it to you." },
       { q: "Who can see our interests?", a: "You choose for each one: only you, you and your company admins (the default), or the whole company." },
-      { q: "Do matched companies know we were looking?", a: "No. They never see your interest text. They only hear from you if you decide to reach out." },
-      { q: "Is AI use limited?", a: "Weekly opportunities never use your allowance. AI search in the app is included with fair use for each plan." },
-      { q: "Can my whole team use it?", a: "Yes. Invite colleagues by email or phone. Everyone shares your company's requests, saved experts and sessions." },
       { q: "How are companies checked?", a: "Companies are verified with their business licence or TIN, and need a complete profile, before they appear in anyone's results." },
       { q: "How do I pay?", a: "With Chapa (telebirr, CBE Birr or a bank card), for 12 or 6 months at a time. Paying for 12 months costs about 9% less. All prices include 15% VAT. Plans don't renew automatically." },
     ],
   },
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
-  features: {
-    title: "One workspace for every introduction",
-    lead: "Find partners, buyers, suppliers and experts. Then turn them into real relationships.",
-    soon: "Coming soon",
-    items: [
-      { icon: "edit_note", title: "Interests in plain words", text: "Write it the way you'd tell a colleague. Pivotroom turns it into a clear brief you approve." },
-      { icon: "event_repeat", title: "Weekly opportunities", text: "Every Monday at 8:00: new verified companies that fit each interest, with the reason they fit." },
-      { icon: "view_kanban", title: "Opportunity pipeline", text: "Move each match from Saved to Contacted, Meeting and Won. Notes keep the whole team in step." },
-      { icon: "person_search", title: "Senior experts on demand", text: "Search vetted experts by field and book a paid session whenever you need advice." },
-      { icon: "groups", title: "Team workspace", text: "Invite colleagues by email or phone, with owner, admin and member roles." },
-      { icon: "lock", title: "Private by default", text: "Choose who sees each interest: only you, you and your admins, or the whole company." },
-      { icon: "forum", title: "AI requests", text: "Ask in a chat. Pivotroom asks up to three quick questions, then returns experts and companies.", soon: true },
-      { icon: "send", title: "Consent-based outreach", text: "AI drafts a tailored first message. Contact details are shared only when the other side accepts.", soon: true },
-      { icon: "bolt", title: "Instant alerts", text: "On Growth and Scale, hear the same day when a strongly matching company joins.", soon: true },
-    ],
-  },
   pipeline: {
     title: "A match is a start. A deal is the point.",
-    lead: "Every opportunity sits in a simple pipeline, so you can see which introductions turned into business.",
     stages: ["New", "Saved", "Reviewing", "Contacted", "Interested", "Meeting", "Negotiation", "Won"],
     card: {
       tag: "Example",
@@ -214,15 +187,9 @@ const en: LandingCopy = {
       next: "Reach out to their Partnerships team",
       actions: ["Save", "Reach out", "Not relevant"],
     },
-    points: [
-      { title: "Notes for the team", text: "Keep calls, prices and next steps on the opportunity, visible to whoever can see the interest." },
-      { title: "Honest results", text: "Up to five matches per interest each week, and only above our quality bar. Some weeks that means none." },
-      { title: "Never the same match twice", text: "A company shown for an interest isn't repeated in later weeks." },
-    ],
   },
   teams: {
     title: "Every team has someone it needs to meet",
-    lead: "Each team writes its own interests. For example:",
     items: [
       { icon: "storefront", title: "Sales and distribution", example: "“Distributors with their own trucks in Amhara and Tigray.”" },
       { icon: "inventory_2", title: "Procurement", example: "“Local suppliers of food-grade packaging, 50,000 units a month.”" },
@@ -234,17 +201,16 @@ const en: LandingCopy = {
   },
   safety: {
     title: "An introduction is only as good as the trust behind it",
-    lead: "These rules apply to every company on Pivotroom. No exceptions.",
     items: [
-      { icon: "verified", title: "Every company verified", text: "Checked with a business licence or TIN, with a complete profile, before it appears in any results." },
-      { icon: "visibility_off", title: "Your interests stay private", text: "Companies you're matched with never see your interest text or who was looking." },
-      { icon: "handshake", title: "Contact only with consent", text: "No phone numbers or emails up front. Details are shared only when both sides agree." },
-      { icon: "block", title: "No scraped lists", text: "Only companies that joined Pivotroom themselves. No bought or copied databases." },
+      { icon: "verified", title: "Every company verified" },
+      { icon: "visibility_off", title: "Your interests stay private" },
+      { icon: "handshake", title: "Contact only with consent" },
+      { icon: "block", title: "No scraped lists" },
     ],
   },
   compare: {
     title: "Why not just ask around?",
-    lead: "Asking around works, if you already know the right people. Here is how Pivotroom compares with the usual ways.",
+    lead: "Asking around works, if you already know the right people.",
     cols: ["Pivotroom", "Business directories", "Cold calls and social media"],
     legend: { yes: "Yes", part: "Partly", no: "No" },
     rows: [
@@ -309,7 +275,6 @@ const en: LandingCopy = {
   },
   finalCta: {
     title: "Find out who you should meet.",
-    text: "Create your company workspace and write your first interest. Your first matches can arrive the same day.",
   },
   langLabel: "Language",
 };
@@ -336,19 +301,18 @@ const am: LandingCopy = {
   how: {
     title: "እንዴት ይሠራል",
     steps: [
-      { title: "የሚፈልጉትን ይግለጹ", text: "ግብ፣ ችግር ወይም የሚፈልጉትን አጋር — በራስዎ ቃላት።" },
-      { title: "ጥቂት ፈጣን ጥያቄዎችን ይመልሱ", text: "መልስ ይንኩ። ፒቮትሩም የሚጠይቀው ማንን ማግኘት እንዳለብዎ የሚቀይረውን ብቻ ነው።" },
-      { title: "ትክክለኛዎቹን ሰዎች ያግኙ", text: "ከፍተኛ ባለሙያ ያስይዙ፣ ወይም ከተዛመዱ ድርጅቶች ጋር በመተግበሪያው ውስጥ ይገናኙ።" },
+      { title: "የሚፈልጉትን ይግለጹ", icon: "edit_note" },
+      { title: "ጥቂት ፈጣን ጥያቄዎችን ይመልሱ", icon: "touch_app" },
+      { title: "ትክክለኛዎቹን ሰዎች ያግኙ", icon: "handshake" },
     ],
   },
   weekly: {
     title: "አንድ ጊዜ ይንገሩን። በየሰኞ ዕድሎችን ያግኙ።",
-    lead: "ድርጅትዎ የሚፈልገውን እንደ ፍላጎት ያስቀምጡ። ፒቮትሩም በተረጋገጡ ድርጅቶች መረብ ውስጥ መፈለጉን ይቀጥላል፤ በየሳምንቱም አዳዲስ ተዛማጆችን ያመጣልዎታል።",
     points: [
-      { icon: "edit_note", title: "በራስዎ ቃላት", text: "«ለአዲሱ ጭማቂያችን በኦሮሚያ አከፋፋዮች እንፈልጋለን።» ፒቮትሩም እርስዎ የሚያረጋግጡትና የሚያጸድቁት አጭር መግለጫ ያዘጋጃል።" },
-      { icon: "event_repeat", title: "በየሰኞ ከጠዋቱ 2:00", text: "ለእያንዳንዱ ፍላጎት አዳዲስ ተዛማጆች፣ ለምን እንደሚስማሙ ከማብራሪያ ጋር። ጠንካራ ተዛማጆች ብቻ።" },
-      { icon: "verified", title: "የተረጋገጡ ድርጅቶች ብቻ", text: "እያንዳንዱ ድርጅት በንግድ ፈቃዱ ወይም በTIN ይረጋገጣል። ያለፈቃድ የመገኛ መረጃ አይታይም።" },
-      { icon: "person_search", title: "ተዛማጅ ከሌለ እኛ እንፈልግልዎታለን", text: "ፍላጎቱን እንመዘግባለን፤ ቡድናችን ከመተግበሪያው ውጭ ይፈልጋል፣ ያገኘናቸውንም ድርጅቶች ወደ እርስዎ እናመጣለን።" },
+      { icon: "edit_note", title: "በራስዎ ቃላት" },
+      { icon: "event_repeat", title: "በየሰኞ ከጠዋቱ 2:00" },
+      { icon: "verified", title: "የተረጋገጡ ድርጅቶች ብቻ" },
+      { icon: "person_search", title: "ተዛማጅ ከሌለ እኛ እንፈልግልዎታለን" },
     ],
     demo: {
       when: "ሰኞ፣ ከጠዋቱ 2:00",
@@ -399,16 +363,15 @@ const am: LandingCopy = {
     title: "ምክር ያስፈልግዎታል? ለዚያው ባለሙያ ይያዙ።",
     lead: "አንዳንድ ፍላጎቶች በተሻለ የሚመለሱት ከዚህ በፊት ባደረገው ሰው ነው። Pivotroom ከአጋር ኩባንያዎች በተጨማሪ ከተመረጡ የኢትዮጵያ መሥራቾች፣ ሥራ አስፈጻሚዎችና ባለሙያዎች ጋር ያገናኝዎታል — ለኤክስፖርት፣ ለፋይናንስ፣ ለቅጥር፣ ወደ አዲስ ክልል ለመግባት እና ለሌሎችም።",
     items: [
-      { icon: "person_search", title: "ይግለጹት፣ እኛ እንጠቁማለን", text: "እገዛ የሚፈልጉበትን ይጻፉ። AI ፍለጋ ልምዳቸው የሚስማማ ባለሙያዎችን ከምክንያቱ ጋር ይጠቁማል።" },
-      { icon: "verified_user", title: "የተመረጡ ከፍተኛ ባለሙያዎች", text: "ከመታየታቸው በፊት በቡድናችን የተገመገሙ መሥራቾች፣ ሥራ አስፈጻሚዎችና ባለሙያዎች።" },
-      { icon: "schedule", title: "ከ15 እስከ 90 ደቂቃ፣ እንደ ምርጫዎ", text: "በGoogle Meet በኦንላይን ወይም በአካል፣ በሚመችዎ ሰዓት።" },
-      { icon: "payments", title: "በእያንዳንዱ ቀጠሮ ይክፈሉ", text: "ዋጋው አስቀድሞ ይታያል፣ 15% ቫትንም ያካትታል። ለመያዝ የኩባንያ ዕቅድ አያስፈልግም።" },
+      { icon: "person_search", title: "ይግለጹት፣ እኛ እንጠቁማለን" },
+      { icon: "verified_user", title: "የተመረጡ ከፍተኛ ባለሙያዎች" },
+      { icon: "schedule", title: "ከ15 እስከ 90 ደቂቃ፣ እንደ ምርጫዎ" },
+      { icon: "payments", title: "በእያንዳንዱ ቀጠሮ ይክፈሉ" },
     ],
     cta: "ባለሙያ ያግኙ",
   },
   forExperts: {
     title: "ባለሙያ ነዎት?",
-    text: "የሚያውቁትን ለሚፈልጉት ድርጅቶች ያካፍሉ፣ ለጊዜዎም ይከፈልዎታል። 3 ደቂቃ ያህል ይወስዳል፣ በአብዛኛው መንካት ብቻ።",
     cta: "ባለሙያ ይሁኑ",
   },
   faq: {
@@ -416,35 +379,14 @@ const am: LandingCopy = {
     items: [
       { q: "ፍላጎት ምንድን ነው?", a: "ድርጅትዎ የሚፈልገው ነገር — አከፋፋዮች፣ አቅራቢዎች፣ ገዢዎች፣ ፋይናንስ። በራስዎ ቃላት ይጽፉታል፤ ፒቮትሩም በየሳምንቱ ከተረጋገጡ ድርጅቶች ጋር ያዛምደዋል። ጀማሪ በወር 2፣ እድገት 8፣ ልኬት 16 አዳዲስ ፍላጎቶችን ያካትታሉ።" },
       { q: "ነፃ ሙከራ አለ?", a: "አዎ። አንድ ፍላጎት ይጻፉ፤ ወዲያውኑ የሚስማሙ እስከ 3 የተረጋገጡ ድርጅቶችን፣ በሚቀጥለው ሰኞ ደግሞ እስከ 3 ተጨማሪ ያገኛሉ። ከዚያ በኋላ ስንት ተጨማሪ እንዳገኘን እናሳይዎታለን። በ14 ቀኑ ሙከራ ውስጥ ወይም ካለቀ በኋላ በ7 ቀናት ውስጥ ዕቅድ ከመረጡ 13 ወራትን በ12 ወራት ዋጋ ያገኛሉ (ለ6 ወራት ዕቅድ ደግሞ 2 ተጨማሪ ሳምንታት)። ለመጀመር የክፍያ መረጃ አያስፈልግም።" },
-      { q: "ጥሩ ተዛማጅ ከሌለስ?", a: "በግድ አናዛምድም። በክፍያ ዕቅድ ላይ ከሆኑ ፍላጎቱን እንመዘግባለን፣ ቡድናችን ከመተግበሪያው ውጭ ተስማሚ ድርጅቶችን ይፈልጋል፣ ሲቀላቀሉና ሲረጋገጡም ወደ እርስዎ እናመጣቸዋለን።" },
       { q: "ፍላጎቶቻችንን ማን ማየት ይችላል?", a: "ለእያንዳንዱ እርስዎ ይመርጣሉ፦ እርስዎ ብቻ፣ እርስዎና የድርጅትዎ አስተዳዳሪዎች (ነባሪ)፣ ወይም መላው ድርጅት።" },
-      { q: "የተዛመዱን ድርጅቶች እንደፈለግናቸው ያውቃሉ?", a: "አይ። የፍላጎትዎን ጽሑፍ በፍጹም አያዩም። ከእርስዎ የሚሰሙት እርስዎ ለማግኘት ከወሰኑ ብቻ ነው።" },
-      { q: "የAI አጠቃቀም የተገደበ ነው?", a: "ሳምንታዊ ዕድሎች ከድርሻዎ አይቀንሱም። በመተግበሪያው ውስጥ ያለው የAI ፍለጋ ለእያንዳንዱ ዕቅድ በፍትሐዊ አጠቃቀም ተካትቷል።" },
-      { q: "መላው ቡድኔ ሊጠቀምበት ይችላል?", a: "አዎ። የሥራ ባልደረቦችዎን በኢሜል ወይም በስልክ ይጋብዙ። ሁሉም የድርጅትዎን ጥያቄዎች፣ የተቀመጡ ባለሙያዎችንና ክፍለ ጊዜዎችን ይጋራሉ።" },
       { q: "ድርጅቶች እንዴት ይረጋገጣሉ?", a: "ድርጅቶች በማንም ውጤት ውስጥ ከመታየታቸው በፊት በንግድ ፈቃዳቸው ወይም በTIN ይረጋገጣሉ፤ የተሟላ መገለጫም ያስፈልጋቸዋል።" },
       { q: "እንዴት እከፍላለሁ?", a: "በቻፓ (ቴሌብር፣ ሲቢኢ ብር ወይም የባንክ ካርድ)፣ ለ12 ወይም ለ6 ወራት። ለ12 ወራት መክፈል 9% ገደማ ያነሰ ያስከፍላል። ሁሉም ዋጋዎች 15% ቫትን ያካትታሉ። ዕቅዶች በራሳቸው አይታደሱም።" },
     ],
   },
   trust: ["የተረጋገጡ ድርጅቶች ብቻ", "ግንኙነት በፈቃድ ብቻ", "በእንግሊዝኛና በአማርኛ"],
-  features: {
-    title: "ቡድንዎ አዲስ ንግድ ለማግኘት የሚያስፈልገው ሁሉ",
-    lead: "አጋሮችን፣ ገዢዎችን፣ አቅራቢዎችንና ባለሙያዎችን ለማግኘት — ወደ እውነተኛ ግንኙነትም ለመቀየር — አንድ የሥራ ቦታ።",
-    soon: "በቅርቡ",
-    items: [
-      { icon: "edit_note", title: "ፍላጎቶች በቀላል ቃላት", text: "ለሥራ ባልደረባዎ እንደሚነግሩት የሚፈልጉትን ይጻፉ። ፒቮትሩም እርስዎ የሚያጸድቁት ግልጽ መግለጫ ያደርገዋል።" },
-      { icon: "event_repeat", title: "ሳምንታዊ ዕድሎች", text: "በየሰኞ ከጠዋቱ 2:00፦ ለእያንዳንዱ ፍላጎት የሚስማሙ አዳዲስ የተረጋገጡ ድርጅቶች፣ ከምክንያቱ ጋር።" },
-      { icon: "view_kanban", title: "የዕድሎች መከታተያ", text: "እያንዳንዱን ተዛማጅ ከ«ተቀምጧል» ወደ «ተገናኝተናል»፣ «ስብሰባ» እና «ተሳክቷል» ያንቀሳቅሱ። ቡድኑ እንዲከታተል ማስታወሻ ይጨምሩ።" },
-      { icon: "person_search", title: "ከፍተኛ ባለሙያዎች በፈለጉ ጊዜ", text: "የተረጋገጡ ባለሙያዎችን በዘርፍ ይፈልጉ፤ ምክር ሲያስፈልግዎ የሚከፈልበት ክፍለ ጊዜ ያስይዙ።" },
-      { icon: "groups", title: "የቡድን የሥራ ቦታ", text: "ባልደረቦችዎን በኢሜል ወይም በስልክ ይጋብዙ፤ የባለቤት፣ የአስተዳዳሪና የአባል ሚናዎች አሉ።" },
-      { icon: "lock", title: "በነባሪ የግል", text: "እያንዳንዱን ፍላጎት ማን እንደሚያየው ይምረጡ፦ እርስዎ ብቻ፣ እርስዎና አስተዳዳሪዎች፣ ወይም መላው ድርጅት።" },
-      { icon: "forum", title: "የAI ጥያቄዎች", text: "በውይይት ይጠይቁ። ፒቮትሩም እስከ ሦስት ፈጣን ጥያቄዎች ጠይቆ ባለሙያዎችንና ድርጅቶችን ያመጣል።", soon: true },
-      { icon: "send", title: "በፈቃድ ላይ የተመሠረተ ግንኙነት", text: "AI ለእያንዳንዱ ድርጅት የተዘጋጀ የመጀመሪያ መልዕክት ያረቅቃል። የመገኛ መረጃ የሚጋራው ሌላኛው ወገን ሲቀበል ብቻ ነው።", soon: true },
-      { icon: "bolt", title: "ፈጣን ማሳወቂያዎች", text: "በእድገትና በልኬት ዕቅዶች፣ በጣም የሚስማማ ድርጅት ሲቀላቀል በዚያው ቀን ይነገርዎታል።", soon: true },
-    ],
-  },
   pipeline: {
     title: "ከተዛማጅ እስከ ስምምነት — ሁሉም ይከታተላል",
-    lead: "ምክረ ሐሳብ ጅማሬ ብቻ ነው። እያንዳንዱ ዕድል በቀላል መከታተያ ውስጥ ይቀመጣል፤ የትኞቹ ወደ እውነተኛ ንግድ እንደተቀየሩ ያያሉ።",
     stages: ["አዲስ", "ተቀምጧል", "በግምገማ ላይ", "ተገናኝተናል", "ፍላጎት አሳይቷል", "ስብሰባ", "ድርድር", "ተሳክቷል"],
     card: {
       tag: "ምሳሌ",
@@ -455,15 +397,9 @@ const am: LandingCopy = {
       next: "የአጋርነት ክፍላቸውን ያግኙ",
       actions: ["አስቀምጥ", "አግኝ", "አይመለከተኝም"],
     },
-    points: [
-      { title: "ለቡድኑ ማስታወሻዎች", text: "ጥሪዎችን፣ ዋጋዎችንና ቀጣይ እርምጃዎችን በዕድሉ ላይ ያስቀምጡ፤ ፍላጎቱን ማየት የሚችል ሁሉ ያያቸዋል።" },
-      { title: "ታማኝ ውጤቶች", text: "ለእያንዳንዱ ፍላጎት በሳምንት እስከ አምስት ተዛማጆች፣ ከጥራት መለኪያችን በላይ የሆኑ ብቻ። አንዳንድ ሳምንት ምንም ላይኖር ይችላል።" },
-      { title: "አንድ ተዛማጅ ሁለት ጊዜ አይመጣም", text: "ለአንድ ፍላጎት የታየ ድርጅት በሚቀጥሉት ሳምንታት አይደገምም።" },
-    ],
   },
   teams: {
     title: "ንግድዎን ለሚያሳድጉ ቡድኖች የተሠራ",
-    lead: "እያንዳንዱ ቡድን የራሱን ፍላጎቶች ይጽፋል። ይህን ሊመስሉ ይችላሉ፦",
     items: [
       { icon: "storefront", title: "ሽያጭና ስርጭት", example: "«በአማራና በትግራይ የራሳቸው መኪኖች ያሏቸው አከፋፋዮች።»" },
       { icon: "inventory_2", title: "ግዥ", example: "«በወር 50,000 ለምግብ የሚሆን ማሸጊያ የሚያቀርቡ የአገር ውስጥ አቅራቢዎች።»" },
@@ -475,12 +411,11 @@ const am: LandingCopy = {
   },
   safety: {
     title: "እምነት ከመሠረቱ",
-    lead: "የንግድ ግንኙነት እምነት ይፈልጋል። እነዚህ ሕጎች በፒቮትሩም ላይ ላለ እያንዳንዱ ድርጅት ይሠራሉ።",
     items: [
-      { icon: "verified", title: "እያንዳንዱ ድርጅት የተረጋገጠ ነው", text: "በማንም ውጤት ውስጥ ከመታየቱ በፊት በንግድ ፈቃድ ወይም በTIN ይረጋገጣል፤ የተሟላ መገለጫም ያስፈልገዋል።" },
-      { icon: "visibility_off", title: "ፍላጎቶችዎ የግል ናቸው", text: "የተዛመዱዎት ድርጅቶች የፍላጎትዎን ጽሑፍ ወይም ማን እንደፈለጋቸው አያዩም።" },
-      { icon: "handshake", title: "ግንኙነት በፈቃድ ብቻ", text: "ስልክ ቁጥር ወይም ኢሜል አስቀድሞ አይታይም። መረጃ የሚጋራው ሁለቱም ወገኖች ሲስማሙ ብቻ ነው።" },
-      { icon: "block", title: "ከሌላ ቦታ የተሰበሰቡ ዝርዝሮች የሉም", text: "ራሳቸው ፒቮትሩምን የተቀላቀሉ ድርጅቶች ብቻ። የተገዙ ወይም የተቀዱ የመረጃ ቋቶች የሉም።" },
+      { icon: "verified", title: "እያንዳንዱ ድርጅት የተረጋገጠ ነው" },
+      { icon: "visibility_off", title: "ፍላጎቶችዎ የግል ናቸው" },
+      { icon: "handshake", title: "ግንኙነት በፈቃድ ብቻ" },
+      { icon: "block", title: "ከሌላ ቦታ የተሰበሰቡ ዝርዝሮች የሉም" },
     ],
   },
   compare: {
@@ -550,7 +485,6 @@ const am: LandingCopy = {
   },
   finalCta: {
     title: "ትክክለኛ አጋሮችን ማግኘት ይጀምሩ",
-    text: "የድርጅትዎን የሥራ ቦታ ያዘጋጁና በነፃ ሙከራ ይጀምሩ — የመጀመሪያ ተዛማጆችዎ በዚያው ቀን ሊደርሱ ይችላሉ።",
   },
   langLabel: "ቋንቋ",
 };
