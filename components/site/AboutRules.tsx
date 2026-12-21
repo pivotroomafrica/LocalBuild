@@ -6,25 +6,25 @@ const RULES = [
   {
     icon: "verified",
     title: "Verified only",
-    body: "Only checked companies and vetted experts appear. No scraped lists, no fake profiles.",
+    body: "Every company is checked. Every expert is vetted. Nobody buys their way in.",
     practice: "Companies are checked with their licence or TIN; every expert's application is reviewed.",
   },
   {
     icon: "handshake",
     title: "Consent first",
-    body: "Nobody gets your contact details or sees what you're looking for unless you choose.",
+    body: "Nobody gets your number, or sees what you are looking for, unless you say so.",
     practice: "Companies accept or decline a request; contact details are shared only when both agree.",
   },
   {
     icon: "target",
     title: "Honest matches",
-    body: "A strong match or none. We never pad results to look busy.",
+    body: "One good match beats ten weak ones. We never pad a list to look busy.",
     practice: "No good match this week? We say so, and keep looking.",
   },
   {
     icon: "receipt_long",
     title: "Plain dealing",
-    body: "Prices and terms are on the page before you pay. No surprises afterwards.",
+    body: "The price you see is the price you pay. No surprises afterwards.",
     practice: "Prices include 15% VAT, and plans don't renew automatically.",
   },
 ];
@@ -42,7 +42,7 @@ export function AboutRules() {
           <span style={{ color: "var(--pr-blue)" }}>we don&apos;t bend</span>
         </h2>
         <p className="muted" style={{ margin: 0, maxWidth: "52ch" }}>
-          Every decision on Pivotroom, from the way a profile looks to the way money moves, is tested against these.
+          Every decision we make, from who gets listed to how money moves, is tested against these four.
         </p>
       </div>
       <div className="rgridwrap">

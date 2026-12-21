@@ -18,36 +18,36 @@ export const metadata = pageMeta({
 const COMPANY_CHECKS = [
   {
     n: "01",
-    title: "They create a workspace",
-    body: "With the company's name, what it offers, what it needs and where it works.",
+    title: "They tell us who they are",
+    body: "Name, what they sell, what they need and where they work.",
   },
   {
     n: "02",
-    title: "We check they are real",
-    body: "Our team checks the business licence or TIN by hand before the company can appear in any results.",
+    title: "We check the paperwork",
+    body: "Our team checks the business licence or TIN by hand.",
   },
   {
     n: "03",
-    title: "Profiles must be complete",
-    body: "Only companies with a complete enough profile are matched, so every match has something to go on.",
+    title: "The profile must be complete",
+    body: "No real profile, no matches. Every match needs something solid to go on.",
   },
   {
     n: "04",
-    title: "Contact is by consent",
-    body: "Companies accept or decline each request. Contact details are shared only when both sides agree.",
+    title: "Contact only by consent",
+    body: "Companies accept or decline each request. Phone numbers stay private until both sides agree.",
   },
-];
+]
 
 const VETTING = [
   {
     n: "01",
     title: "They apply",
-    body: "With a written application about what they have built, who they help and what they charge.",
+    body: "With what they have built, who they help and what they charge.",
   },
   {
     n: "02",
-    title: "We check who they are",
-    body: "Our team reviews every application and the track record behind it before anything goes live.",
+    title: "We check the record",
+    body: "Our team reviews every application and the track record behind it.",
   },
   {
     n: "03",
@@ -57,9 +57,9 @@ const VETTING = [
   {
     n: "04",
     title: "Clients keep them honest",
-    body: "After every session the client can leave a review. Experts who stop delivering stop being shown.",
+    body: "Every client can leave a review. Experts who stop delivering stop being shown.",
   },
-];
+]
 
 /** The team. `expertSlug`: use the photo from that person's published
  * expert profile; `photo`: a file in public/team/. Initials otherwise. */
@@ -144,24 +144,19 @@ export default async function AboutPage() {
           <h2 className="h2">Why we built Pivotroom</h2>
           <div className="stack" style={{ gap: 16, fontSize: 18, lineHeight: 1.65 }}>
             <p style={{ margin: 0 }}>
-              In East Africa, the most useful business knowledge and the best business relationships have never been
-              written down. They live in the heads and phone books of people who opened the second branch, found the
-              distributor who delivers, signed the first export contract, won the bank loan or lost it and learned why.
+              Every business owner here knows the feeling. The distributor who could double your sales is two towns
+              away. The supplier who delivers on time is a friend of a friend. The banker who understands your sector
+              doesn&apos;t answer cold calls.
             </p>
             <p style={{ margin: 0 }}>
-              If you knew them, you could ask. Most people and most companies don&apos;t. They aren&apos;t connected to
-              the right people, so they search for months, make cold calls that go nowhere, or guess. Guessing is
+              If you know them, you grow. If you don&apos;t, you search for months, or you guess. Guessing is
               expensive.
             </p>
             <p style={{ margin: 0 }}>
-              Pivotroom changes who gets connected. Describe what your company needs, in English or Amharic. We match
-              it against verified companies and vetted experts, show you why each one fits, and let you reach out with
-              their consent.
+              Pivotroom puts those people within reach. Tell us what your company needs, in English or Amharic. We find
+              the verified companies and vetted experts who fit, and tell you why.
             </p>
-            <p style={{ margin: 0 }}>
-              Save the need as an interest and Pivotroom keeps looking for you, every week. You leave with the
-              connection you were missing, not a list of names.
-            </p>
+            <p style={{ margin: 0 }}>Then we keep looking, every Monday.</p>
           </div>
         </div>
       </section>
@@ -187,9 +182,9 @@ export default async function AboutPage() {
       <section style={{ background: "var(--pr-mist)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 16 }}>
-            <h2 className="h2">How a company joins the network</h2>
+            <h2 className="h2">Every company is checked. No exceptions.</h2>
             <p className="muted" style={{ margin: 0, maxWidth: "44ch" }}>
-              Every company passes the same checks before anyone can find it, on the free plan or a paid one.
+              Free plan or paid, the same four steps before anyone can find you.
             </p>
           </div>
           <ol className="steplist">
@@ -215,9 +210,9 @@ export default async function AboutPage() {
       <section className="ink" style={{ background: "var(--pr-ink)", color: "var(--pr-on-ink)" }}>
         <div className="wrap section split">
           <div className="stack" style={{ gap: 16 }}>
-            <h2 className="h2">How someone becomes a Pivotroom expert</h2>
+            <h2 className="h2">Not every expert who applies is listed.</h2>
             <p style={{ margin: 0, color: "var(--pr-slate-light)", maxWidth: "44ch" }}>
-              Not everyone who applies is listed. Every expert passes the same checks, however well known they are.
+              Every expert passes the same four checks, however well known they are.
             </p>
           </div>
           <ol className="steplist">
@@ -241,10 +236,10 @@ export default async function AboutPage() {
       <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap section stack" style={{ gap: 40 }}>
           <div className="stack" style={{ gap: 12 }}>
-            <h2 className="h2">The people behind it</h2>
+            <h2 className="h2">The people who make the introductions</h2>
             <p className="muted" style={{ margin: 0, maxWidth: "60ch" }}>
-              A small team in Addis Ababa that has spent years getting the right people into the same room. We built
-              Pivotroom so the right connection can happen for any company, not only the well connected.
+              A small team in Addis Ababa. We have spent years putting the right people in the same room. Pivotroom
+              lets us do it for every company, not only the well connected.
             </p>
           </div>
           <div className="team">
@@ -279,17 +274,17 @@ export default async function AboutPage() {
 
       <section style={{ background: "var(--pr-surface)" }}>
         <div className="wrap stack" style={{ paddingBlockEnd: "clamp(80px, 9vw, 128px)", gap: 32 }}>
-          <h2 className="h2">Where to go from here</h2>
+          <h2 className="h2">Who should you meet next?</h2>
           <div className="ctas2">
-            <Link href="/experts">
+            <Link href={`/auth/signup?next=${encodeURIComponent("/app/onboarding")}`}>
               <span className="muted" style={{ fontSize: 14, fontWeight: 500 }}>
-                For clients
+                For companies
               </span>
               <span className="d" style={{ fontSize: 26, lineHeight: 1.2 }}>
-                Find the person who has already solved what you&apos;re facing.
+                Tell us what your business needs. We&apos;ll find who you should meet.
               </span>
               <span className="link-arrow" style={{ color: "var(--pr-blue)" }}>
-                Find an expert{" "}
+                Create your company workspace{" "}
                 <span className="ms af" aria-hidden="true">
                   arrow_forward
                 </span>
