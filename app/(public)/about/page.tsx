@@ -108,13 +108,13 @@ export default async function AboutPage() {
               About Pivotroom
             </span>
             <h1 id="about-title" className="d ah-h">
-              The right partner is usually one introduction away.{" "}
-              <span style={{ color: "var(--pr-blue)" }}>We make that introduction.</span>
+              East Africa&apos;s best business connections were never written down.{" "}
+              <span style={{ color: "var(--pr-blue)" }}>Now you can find them.</span>
             </h1>
             <p className="ah-p">
-              Pivotroom is a B2B platform for companies in Ethiopia and across Africa. Tell it what your business needs
-              and it finds verified distributors, suppliers, buyers and partners, plus senior experts you can book, and
-              keeps bringing new matches every Monday.
+              They live with people who already know the right distributor, supplier, buyer or adviser. Pivotroom
+              brings them into one verified network: tell it what your business needs, and it finds the companies and
+              senior experts that fit, and keeps bringing new matches every Monday.
             </p>
           </div>
           <div className="ah-map">
@@ -144,21 +144,23 @@ export default async function AboutPage() {
           <h2 className="h2">Why we built Pivotroom</h2>
           <div className="stack" style={{ gap: 16, fontSize: 18, lineHeight: 1.65 }}>
             <p style={{ margin: 0 }}>
-              In Ethiopia, most business still grows through who you know. The distributor in Adama, the packaging
-              supplier who delivers on time, the bank officer who understands your sector: if you know them, you grow. If
-              you don&apos;t, you spend months searching, or you guess.
+              In East Africa, the most useful business knowledge and the best business relationships have never been
+              written down. They live in the heads and phone books of people who opened the second branch, found the
+              distributor who delivers, signed the first export contract, won the bank loan or lost it and learned why.
             </p>
             <p style={{ margin: 0 }}>
-              Directories are out of date and cold calls rarely work. Good companies are hard to find and harder to
-              check.
+              If you knew them, you could ask. Most people and most companies don&apos;t. They aren&apos;t connected to
+              the right people, so they search for months, make cold calls that go nowhere, or guess. Guessing is
+              expensive.
             </p>
             <p style={{ margin: 0 }}>
-              Pivotroom changes that. Describe what your company needs in plain words, in English or Amharic. We match
-              it against a network of verified companies, show you why each one fits, and let you reach out with their
-              consent. When the answer is advice rather than a partner, you can book someone who has already done it.
+              Pivotroom changes who gets connected. Describe what your company needs, in English or Amharic. We match
+              it against verified companies and vetted experts, show you why each one fits, and let you reach out with
+              their consent.
             </p>
             <p style={{ margin: 0 }}>
-              Save the need as an interest and Pivotroom keeps looking for you, every week.
+              Save the need as an interest and Pivotroom keeps looking for you, every week. You leave with the
+              connection you were missing, not a list of names.
             </p>
           </div>
         </div>
@@ -242,7 +244,7 @@ export default async function AboutPage() {
             <h2 className="h2">The people behind it</h2>
             <p className="muted" style={{ margin: 0, maxWidth: "60ch" }}>
               A small team in Addis Ababa that has spent years getting the right people into the same room. We built
-              Pivotroom so the right introduction can happen for any company, not only the well connected.
+              Pivotroom so the right connection can happen for any company, not only the well connected.
             </p>
           </div>
           <div className="team">
