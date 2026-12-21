@@ -82,6 +82,14 @@ matched 42 interests" or "nothing to do (released)").
 
 - Only companies that are **verified**, not suspended and at least **60%
   complete** are matched (`org_is_matchable`).
+- **Free companies** appear in other companies' results at most **3 times a
+  calendar month** (Addis time; admin-added matches don't count), starting
+  **6 months after launch** (`org_can_appear`). Before that there is no
+  limit, so early subscribers get real results. Launch =
+  `platform_settings.launched_at`: set when migration 080 runs on a site
+  that is already open, otherwise when the waitlist is switched off; an
+  admin can correct it under Admin → Weekly matching. Companies on a paid
+  plan never have a limit; a free company sees its count in Company settings.
 - Score = 0.45 keyword/needs coverage + 0.25 structured fit (region, type,
   industry) + 0.15 mutual fit (only when already relevant) + 0.10 profile
   quality + 0.05 freshness; ×0.6 when the regions don't overlap, ×0.7 when the

@@ -623,6 +623,80 @@ returns text[] language sql immutable as $$
   select coalesce(array_agg(lower(trim(x))), '{}') from unnest(p) x where trim(x) <> '';
 $$;
 
+-- Free companies appear in other companies' results at most 3 times a
+-- calendar month (Addis time). Waived for the first 6 months after launch
+-- (owner decision 2026-12-21), so early subscribers get real results.
+-- Launch = platform_settings.launched_at: set when this migration runs on a
+-- site that is already open, else when the waitlist is switched off; admins
+-- can correct it on Admin -> Weekly matching. Not set = not launched = no cap.
+alter table public.platform_settings add column if not exists launched_at timestamptz;
+update public.platform_settings set launched_at = now() where id and launched_at is null and not waitlist_mode;
+
+create or replace function public.set_waitlist_mode(p_on boolean)
+returns boolean language plpgsql security definer set search_path = public, pg_catalog as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  update public.platform_settings
+    set waitlist_mode = p_on, updated_at = now(),
+        launched_at = case when not p_on and launched_at is null then now() else launched_at end
+    where id;
+  return p_on;
+end;
+$$;
+revoke execute on function public.set_waitlist_mode(boolean) from public;
+grant execute on function public.set_waitlist_mode(boolean) to authenticated;
+
+-- When the free-company cap starts to apply (null: not launched yet).
+create or replace function public.free_cap_from()
+returns timestamptz language sql stable security definer set search_path = public as $$
+  select launched_at + interval '6 months' from public.platform_settings where id;
+$$;
+
+-- Times a company was put in other companies' results this month
+-- (admin-added matches don't count).
+create or replace function public.org_month_appearances(p_org uuid)
+returns integer language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.opportunities op
+  where op.company_org_id = p_org and op.source <> 'manual'
+    and op.created_at >= (date_trunc('month', now() at time zone 'Africa/Addis_Ababa') at time zone 'Africa/Addis_Ababa');
+$$;
+
+create or replace function public.org_can_appear(p_org uuid, p_plan text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select p_plan <> 'free'
+      or coalesce(now() < public.free_cap_from(), true)
+      or public.org_month_appearances(p_org) < 3;
+$$;
+
+-- For the company's own settings page: is the cap on, and how many are left.
+create or replace function public.free_appearance_info(p_org uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_org_member(p_org) and not public.is_admin() then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'cap_from', public.free_cap_from(),
+    'cap_on', coalesce(now() >= public.free_cap_from(), false),
+    'used', public.org_month_appearances(p_org),
+    'limit', 3);
+end;
+$$;
+
+create or replace function public.admin_set_launch_date(p_date date)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  update public.platform_settings
+    set launched_at = case when p_date is null then null
+                           else (p_date::timestamp at time zone 'Africa/Addis_Ababa') end,
+        updated_at = now()
+    where id;
+end;
+$$;
+
 -- Top candidates for one interest with score parts (no AI).
 -- base = 0.45 keyword + 0.25 structured + 0.15 mutual (only when already
 -- relevant) + 0.10 quality + 0.05 freshness; then x0.6 when the interest
@@ -666,6 +740,7 @@ language sql stable security definer set search_path = public as $$
     from public.organizations o, i
     where public.org_is_matchable(o) and o.id <> i.org_id
       and exists (select 1 from public.opportunities op where op.interest_id = i.id and op.company_org_id = o.id) = p_shown
+      and (p_shown or public.org_can_appear(o.id, o.plan))
   ),
   s as (
     select c.id,
@@ -1350,7 +1425,9 @@ begin
     'org_trial_state(public.organizations)',
     'trial_info(uuid)',
     'interest_widen_options(uuid)',
-    'widen_interest(uuid, text, text)'
+    'widen_interest(uuid, text, text)',
+    'free_appearance_info(uuid)',
+    'admin_set_launch_date(date)'
   ]
   loop
     execute format('revoke execute on function public.%s from public, anon', f);
@@ -1359,6 +1436,10 @@ begin
 end $$;
 
 -- Internal-only (no app caller): scoring helpers and housekeeping.
+revoke execute on function public.free_cap_from() from public, anon, authenticated;
+revoke execute on function public.org_month_appearances(uuid) from public, anon, authenticated;
+revoke execute on function public.org_can_appear(uuid, text) from public, anon, authenticated;
+grant execute on function public.free_cap_from(), public.org_month_appearances(uuid), public.org_can_appear(uuid, text) to service_role;
 revoke execute on function public.interest_scored(uuid, jsonb, boolean, numeric) from public, anon, authenticated;
 grant execute on function public.interest_scored(uuid, jsonb, boolean, numeric) to service_role;
 revoke execute on function public.interest_candidates(uuid, integer, numeric) from public, anon, authenticated;

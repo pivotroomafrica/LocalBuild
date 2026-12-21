@@ -212,6 +212,17 @@ export async function skipWeeklyAction(runId: string, reason: string): Promise<W
   return { ok: true };
 }
 
+/** Launch date: the free-company limit (3 a month) starts 6 months later. */
+export async function setLaunchDateAction(formData: FormData) {
+  const ctx = await adminClient();
+  if ("error" in ctx) return;
+  const raw = String(formData.get("launch") ?? "").trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
+  const { error } = await ctx.supabase.rpc("admin_set_launch_date", { p_date: date });
+  if (error) console.error(`setLaunchDateAction: ${describeSupabaseError(error)}`);
+  revalidatePath(PAGE);
+}
+
 export async function setOrgPlanAction(formData: FormData) {
   const ctx = await adminClient();
   if ("error" in ctx) return;

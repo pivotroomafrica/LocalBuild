@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { setLaunchDateAction } from "@/lib/admin/weekly";
 import { PrepareButton, ReleaseControls, RunProgress, StartControls } from "@/components/admin/WeeklyControls";
 import "./weekly.css";
 
@@ -37,6 +38,8 @@ const fmtTime = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
   timeZone: "Africa/Addis_Ababa",
 });
+const fmtDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Addis_Ababa" });
+const fmtIso = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Africa/Addis_Ababa" });
 const n = (value: number | null | undefined) => (value ?? 0).toLocaleString("en-US");
 
 /** Admin: this week's interest matching. Saturday 20:00 the run is prepared
@@ -53,6 +56,11 @@ export default async function AdminWeeklyPage() {
   const { data: livePreview } = open?.status === "prepared" || !open ? await supabase.rpc("weekly_preview", { p_paid_only: true }) : { data: null };
   const preview = (open?.status === "prepared" ? livePreview : (open?.preview ?? livePreview)) as Preview | null;
   const { data: sample } = open?.status === "done" ? await supabase.rpc("weekly_qa_sample", { p_run: open.id, p_n: 20 }) : { data: null };
+  const { data: settings } = await supabase.from("platform_settings").select("launched_at").maybeSingle();
+  const launchedAt = settings?.launched_at ? new Date(settings.launched_at) : null;
+  const capFrom = launchedAt ? new Date(launchedAt) : null;
+  if (capFrom) capFrom.setMonth(capFrom.getMonth() + 6);
+  const launchDay = launchedAt ? fmtIso.format(launchedAt) : "";
   const aiOn = Boolean(process.env.OPENAI_API_KEY?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   return (
@@ -179,6 +187,24 @@ export default async function AdminWeeklyPage() {
             <ReleaseControls runId={open.id} canExplain={aiOn && open.opportunities_created > 0} />
           </>
         )}
+      </section>
+
+      <section className="panel stack" style={{ gap: 10 }}>
+        <h2 className="ws-h2">Free companies in results</h2>
+        <p className="muted" style={{ margin: 0 }}>
+          A free company appears in other companies&apos; results at most 3 times a month, starting 6 months after
+          launch. {capFrom ? `The limit starts on ${fmtDay.format(capFrom)}.` : "No launch date yet, so there is no limit."}{" "}
+          The launch date is set when the waitlist is switched off; correct it here if needed.
+        </p>
+        <form action={setLaunchDateAction} className="wk-launch">
+          <label>
+            Launch date{" "}
+            <input type="date" name="launch" defaultValue={launchDay} />
+          </label>
+          <button type="submit" className="btn btn-line md">
+            Save
+          </button>
+        </form>
       </section>
 
       {runs?.length ? (

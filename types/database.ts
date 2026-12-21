@@ -1226,6 +1226,7 @@ export type Database = {
           updated_at: string
           vat_rate: number
           waitlist_mode: boolean
+          launched_at: string | null
         }
         Insert: {
           commission_rate?: number
@@ -1868,6 +1869,8 @@ export type Database = {
       }
       is_org_member: { Args: { p_org: string }; Returns: boolean }
       admin_set_org_plan: { Args: { p_org: string; p_plan: string }; Returns: undefined }
+      free_appearance_info: { Args: { p_org: string }; Returns: Json }
+      admin_set_launch_date: { Args: { p_date: string | null }; Returns: undefined }
       admin_set_org_verification: { Args: { p_org: string; p_status: string }; Returns: undefined }
       interest_allowance: {
         Args: { p_org: string }

@@ -15,6 +15,8 @@ const VERIFICATION: Record<string, string> = {
   rejected: "Verification declined — contact us",
 };
 
+const fmtDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Addis_Ababa" });
+
 export default async function CompanySettingsPage() {
   const { current } = await requireOrg();
   const supabase = await createClient();
@@ -25,6 +27,8 @@ export default async function CompanySettingsPage() {
     .maybeSingle();
   if (!org) notFound();
   const { score, missing } = profileCompleteness(org);
+  const { data: appearRaw } = org.plan === "free" ? await supabase.rpc("free_appearance_info", { p_org: org.id }) : { data: null };
+  const appear = appearRaw as { cap_from: string | null; cap_on: boolean; used: number; limit: number } | null;
   const verified = org.verification_status === "verified";
 
   return (
@@ -50,6 +54,16 @@ export default async function CompanySettingsPage() {
                 score < MATCHABLE_AT ? ` and ${MATCHABLE_AT}% complete. Add: ${missing.join(", ")}` : ""
               }.`}
         </p>
+        {appear ? (
+          <p className="muted" style={{ margin: 0 }}>
+            {appear.cap_on
+              ? `On the free plan your company appears in up to ${appear.limit} other companies' results a month (${Math.min(appear.used, appear.limit)} used this month). `
+              : appear.cap_from
+                ? `On the free plan your company can appear in other companies' results without limit until ${fmtDay.format(new Date(appear.cap_from))}; after that, up to ${appear.limit} times a month. `
+                : "On the free plan your company can appear in other companies' results without limit for now. "}
+            <Link href="/app/billing">Paid plans have no limit.</Link>
+          </p>
+        ) : null}
       </section>
       <section className="app-card">
         <OrgProfileForm org={org} canEdit={canManageOrg(current)} />

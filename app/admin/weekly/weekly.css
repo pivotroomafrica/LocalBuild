@@ -168,3 +168,6 @@
     min-width: 0;
   }
 }
+
+.wk-launch { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wk-launch input { margin-left: 6px; }
