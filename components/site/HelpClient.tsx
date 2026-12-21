@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CONTACT_EMAIL } from "@/lib/legal/content";
 import { HELP_FAQS as FAQS } from "@/lib/site/helpFaqs";
 
-const CATEGORIES = ["All", "Booking", "Payments", "Sessions", "Account", "Experts"];
+const CATEGORIES = ["All", "Companies", "Plans", "Booking", "Payments", "Sessions", "Account", "Experts"];
 
 /** /help (website design): a light card on a dark stage, search, topic
  * filter and numbered questions that open one at a time. */
@@ -35,7 +35,7 @@ export function HelpClient() {
             Answers before you have to ask.
           </h1>
           <p className="muted" style={{ margin: 0, maxWidth: "46ch", fontSize: "clamp(15px, 1.3vw, 17px)" }}>
-            Booking, paying, meeting your expert and managing your account, in plain words.
+            Company workspaces, plans, matches and outreach, booking experts and managing your account, in plain words.
           </p>
           <label className="hsearch">
             <span className="ms" aria-hidden="true" style={{ fontSize: 22, color: "var(--pr-slate)" }}>

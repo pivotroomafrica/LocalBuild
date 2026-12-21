@@ -1,4 +1,5 @@
 import { pageMeta } from "@/lib/site/meta";
+import { getLandingTeaser } from "@/lib/public/teaser";
 import Link from "next/link";
 import { ThemedImg } from "@/components/ui/ThemedImg";
 import { getDirectoryForRequest } from "@/lib/public/cached";
@@ -10,9 +11,32 @@ import { AboutRules } from "@/components/site/AboutRules";
 export const metadata = pageMeta({
   title: "About — Pivotroom",
   description:
-    "Who is behind Pivotroom.Africa, how experts are vetted and how companies are verified before they appear in results.",
+    "Who is behind Pivotroom.Africa, why we built a verified B2B network for companies in Ethiopia, how companies are verified and how experts are vetted.",
   path: "/about",
 });
+
+const COMPANY_CHECKS = [
+  {
+    n: "01",
+    title: "They create a workspace",
+    body: "With the company's name, what it offers, what it needs and where it works.",
+  },
+  {
+    n: "02",
+    title: "We check they are real",
+    body: "Our team checks the business licence or TIN by hand before the company can appear in any results.",
+  },
+  {
+    n: "03",
+    title: "Profiles must be complete",
+    body: "Only companies with a complete enough profile are matched, so every match has something to go on.",
+  },
+  {
+    n: "04",
+    title: "Contact is by consent",
+    body: "Companies accept or decline each request. Contact details are shared only when both sides agree.",
+  },
+];
 
 const VETTING = [
   {
@@ -60,10 +84,14 @@ async function getPlatformStats() {
 /** About (website design). "Pivotroom today" shows live counts read on
  * every visit, never fixed marketing numbers. */
 export default async function AboutPage() {
-  const [stats, experts] = await Promise.all([getPlatformStats(), getDirectoryForRequest()]);
+  const [stats, experts, teaser] = await Promise.all([getPlatformStats(), getDirectoryForRequest(), getLandingTeaser()]);
   const photoBySlug = new Map(experts.map((expert) => [expert.slug, expert.photoUrl]));
 
   const figures = [
+    {
+      value: teaser.companies,
+      label: teaser.companies === 1 ? "Verified company in the network" : "Verified companies in the network",
+    },
     {
       value: stats.liveExperts,
       label: stats.liveExperts === 1 ? "Vetted expert you can book today" : "Vetted experts you can book today",
@@ -80,13 +108,13 @@ export default async function AboutPage() {
               About Pivotroom
             </span>
             <h1 id="about-title" className="d ah-h">
-              East Africa&apos;s best business advice was never written down.{" "}
-              <span style={{ color: "var(--pr-blue)" }}>Now you can book it.</span>
+              The right partner is usually one introduction away.{" "}
+              <span style={{ color: "var(--pr-blue)" }}>We make that introduction.</span>
             </h1>
             <p className="ah-p">
-              It lives in the heads of people who have already done what you are about to try. Pivotroom finds them,
-              checks what they have actually done, and puts you in a room with them for one paid session. It costs less
-              than the mistake.
+              Pivotroom is a B2B platform for companies in Ethiopia and across Africa. Tell it what your business needs
+              and it finds verified distributors, suppliers, buyers and partners, plus senior experts you can book, and
+              keeps bringing new matches every Monday.
             </p>
           </div>
           <div className="ah-map">
@@ -116,19 +144,21 @@ export default async function AboutPage() {
           <h2 className="h2">Why we built Pivotroom</h2>
           <div className="stack" style={{ gap: 16, fontSize: 18, lineHeight: 1.65 }}>
             <p style={{ margin: 0 }}>
-              In Ethiopia, the most useful business advice has never been written down. It lives in the heads of people
-              who opened the second branch, signed the first export contract, won the bank loan or lost it and learned
-              why.
+              In Ethiopia, most business still grows through who you know. The distributor in Adama, the packaging
+              supplier who delivers on time, the bank officer who understands your sector: if you know them, you grow. If
+              you don&apos;t, you spend months searching, or you guess.
             </p>
             <p style={{ margin: 0 }}>
-              If you knew one of them, you could ask. Most people don&apos;t. So they guess, and guessing is expensive.
+              Directories are out of date and cold calls rarely work. Good companies are hard to find and harder to
+              check.
             </p>
             <p style={{ margin: 0 }}>
-              Pivotroom changes who gets to ask. Find the people whose experience fits, see their price up front, and
-              meet them on Google Meet or in person.
+              Pivotroom changes that. Describe what your company needs in plain words, in English or Amharic. We match
+              it against a network of verified companies, show you why each one fits, and let you reach out with their
+              consent. When the answer is advice rather than a partner, you can book someone who has already done it.
             </p>
             <p style={{ margin: 0 }}>
-              The expert is paid for their time. You leave with an answer, not a reading list.
+              Save the need as an interest and Pivotroom keeps looking for you, every week.
             </p>
           </div>
         </div>
@@ -151,6 +181,34 @@ export default async function AboutPage() {
       ) : null}
 
       <AboutRules />
+
+      <section style={{ background: "var(--pr-mist)" }}>
+        <div className="wrap section split">
+          <div className="stack" style={{ gap: 16 }}>
+            <h2 className="h2">How a company joins the network</h2>
+            <p className="muted" style={{ margin: 0, maxWidth: "44ch" }}>
+              Every company passes the same checks before anyone can find it, on the free plan or a paid one.
+            </p>
+          </div>
+          <ol className="steplist">
+            {COMPANY_CHECKS.map((step) => (
+              <li key={step.n}>
+                <span className="muted num" style={{ fontSize: 14, fontWeight: 500 }}>
+                  {step.n}
+                </span>
+                <span className="stack" style={{ gap: 2 }}>
+                  <span className="d" style={{ fontSize: 19 }}>
+                    {step.title}
+                  </span>
+                  <span className="muted" style={{ fontSize: 15 }}>
+                    {step.body}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <section className="ink" style={{ background: "var(--pr-ink)", color: "var(--pr-on-ink)" }}>
         <div className="wrap section split">
@@ -183,8 +241,8 @@ export default async function AboutPage() {
           <div className="stack" style={{ gap: 12 }}>
             <h2 className="h2">The people behind it</h2>
             <p className="muted" style={{ margin: 0, maxWidth: "60ch" }}>
-              A small team that has spent years getting the right people into the same room. We built Pivotroom so that
-              conversation can happen for anyone, not only the well connected.
+              A small team in Addis Ababa that has spent years getting the right people into the same room. We built
+              Pivotroom so the right introduction can happen for any company, not only the well connected.
             </p>
           </div>
           <div className="team">

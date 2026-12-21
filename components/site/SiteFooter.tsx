@@ -20,6 +20,7 @@ export function SiteFooter() {
             <div className="col">
               <span>Companies</span>
               <Link href="/#how">How it works</Link>
+              <Link href="/how-we-help/ai-search">AI search</Link>
               <Link href="/#opportunities">Weekly opportunities</Link>
               <Link href="/#pricing">Plans</Link>
               <Link href="/guides">Growth guides</Link>
@@ -27,7 +28,8 @@ export function SiteFooter() {
             </div>
             <div className="col">
               <span>Experts</span>
-              <Link href="/become-an-expert">Apply</Link>
+              <Link href="/#experts">Book an expert</Link>
+              <Link href="/become-an-expert">Become an expert</Link>
               <Link href="/expert-terms">Expert terms</Link>
               <Link href="/expert-terms#payouts">Payouts</Link>
             </div>

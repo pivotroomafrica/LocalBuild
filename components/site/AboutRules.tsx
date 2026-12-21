@@ -4,28 +4,28 @@ import { useState } from "react";
 
 const RULES = [
   {
-    icon: "key",
-    title: "Access",
-    body: "You reach someone you could not have reached alone. No feeds, no endless scrolling.",
-    practice: "You can book people you would never get to through a cold message.",
-  },
-  {
-    icon: "videocam",
-    title: "Presence",
-    body: "One session, one person, full attention. Nothing competes with the conversation.",
-    practice: "One-to-one only. No recording unless both of you agree.",
-  },
-  {
     icon: "verified",
-    title: "Standing",
-    body: "Our experts' time has real value, and we treat it that way, from vetting to pricing.",
-    practice: "Every expert's application is reviewed before they are listed.",
+    title: "Verified only",
+    body: "Only checked companies and vetted experts appear. No scraped lists, no fake profiles.",
+    practice: "Companies are checked with their licence or TIN; every expert's application is reviewed.",
+  },
+  {
+    icon: "handshake",
+    title: "Consent first",
+    body: "Nobody gets your contact details or sees what you're looking for unless you choose.",
+    practice: "Companies accept or decline a request; contact details are shared only when both agree.",
+  },
+  {
+    icon: "target",
+    title: "Honest matches",
+    body: "A strong match or none. We never pad results to look busy.",
+    practice: "No good match this week? We say so, and keep looking.",
   },
   {
     icon: "receipt_long",
     title: "Plain dealing",
-    body: "Price, length and terms are on the page before you book. No surprises afterwards.",
-    practice: "VAT and refund terms are shown before you pay, never after.",
+    body: "Prices and terms are on the page before you pay. No surprises afterwards.",
+    practice: "Prices include 15% VAT, and plans don't renew automatically.",
   },
 ];
 

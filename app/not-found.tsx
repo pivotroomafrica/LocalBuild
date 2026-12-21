@@ -16,12 +16,13 @@ export default function NotFound() {
             <SiteLogo />
           </Link>
           <nav aria-label="Main">
-            <Link href="/experts">Find an expert</Link>
-            <Link href="/become-an-expert">Become an expert</Link>
+            <Link href="/#how">For companies</Link>
+            <Link href="/#experts">Experts</Link>
+            <Link href="/guides">Guides</Link>
             <Link href="/about">About</Link>
           </nav>
-          <Link href="/experts" className="btn btn-ink hide-sm">
-            Book an expert{" "}
+          <Link href={`/auth/signup?next=${encodeURIComponent("/app/onboarding")}`} className="btn btn-ink hide-sm">
+            Get started{" "}
             <span className="ms af" aria-hidden="true">
               arrow_forward
             </span>

@@ -14,12 +14,12 @@ export function NotFoundContent() {
           This page has left the room.
         </h1>
         <p>
-          The link may be old, or a letter may have slipped. The experts are all still here. Here is where people
+          The link may be old, or a letter may have slipped. Everything else is still here. Here is where people
           usually go next.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-          <Link href="/experts" className="btn btn-ink lg">
-            Find an expert{" "}
+          <Link href="/app" className="btn btn-ink lg">
+            Open your workspace{" "}
             <span className="ms af" aria-hidden="true">
               arrow_forward
             </span>
@@ -30,8 +30,8 @@ export function NotFoundContent() {
         </div>
         <nav className="quick" aria-label="Popular pages" style={{ marginBlockStart: 24 }}>
           {[
-            { href: "/dashboard", label: "My sessions" },
-            { href: "/become-an-expert", label: "Become an expert" },
+            { href: "/guides", label: "Growth guides" },
+            { href: "/experts", label: "Book an expert" },
             { href: "/help", label: "Help and FAQ" },
           ].map((link) => (
             <Link key={link.href} href={link.href}>

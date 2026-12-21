@@ -18,6 +18,120 @@ export type HowPage = {
 
 export const HOW_PAGES: HowPage[] = [
   {
+    slug: "ai-search",
+    title: "AI search for companies and experts",
+    lead: "Describe what your business needs in plain words. Pivotroom finds verified companies that fit and senior experts you can book, and says why each one fits.",
+    image: "/images/how-2.svg",
+    facts: [
+      { value: "EN · አማ", label: "write in English or Amharic" },
+      { value: "≤3", label: "quick questions, only if they matter" },
+      { value: "Why", label: "a reason with every match" },
+    ],
+    points: [
+      { icon: "edit_note", title: "In your own words", body: "“We need distributors for bottled juice in Adama.” No forms and no keywords to guess." },
+      { icon: "quiz", title: "Only the questions that matter", body: "Pivotroom asks a few quick questions, with tap-to-answer choices, only where the answer changes who you should meet." },
+      { icon: "domain", title: "Verified companies that fit", body: "Partners, distributors, suppliers, buyers and service providers from Pivotroom's verified network, each with the reason it fits." },
+      { icon: "auto_awesome", title: "Deep mode", body: "On Growth and Scale plans, AI reviews the best matches in more depth and explains each pick." },
+    ],
+    steps: [
+      { title: "Write the need", body: "A goal, a problem or the kind of partner you are looking for." },
+      { title: "Answer a question or two", body: "Tap an answer; skip anything that doesn't matter." },
+      { title: "See who fits", body: "Companies to reach out to and experts to book, side by side." },
+      { title: "Keep it going", body: "Save the need as an interest and get new matches every Monday." },
+    ],
+    faqs: [
+      { q: "Do the companies see what I searched for?", a: "No. Matched companies never see your search. They only hear from you if you decide to reach out." },
+      { q: "Who in my company can see my searches?", a: "Your searches are yours. Colleagues don't see them." },
+      { q: "What if nothing fits?", a: "On a paid plan you can ask our team to look outside the app; we bring suitable companies in once they join and are verified." },
+    ],
+    cta: { label: "Create your company workspace", href: "/auth/signup?next=/app/onboarding" },
+  },
+  {
+    slug: "weekly-opportunities",
+    title: "Weekly opportunities",
+    lead: "Tell Pivotroom once what your company is looking for. It keeps looking in its verified network and brings new matches every Monday morning.",
+    image: "/images/how-1.svg",
+    facts: [
+      { value: "Mon 8:00", label: "new matches, Addis Ababa time" },
+      { value: "2 · 8 · 16", label: "new interests a month by plan" },
+      { value: "0", label: "AI allowance used by weekly matching" },
+    ],
+    points: [
+      { icon: "bookmark_add", title: "Save a need as an interest", body: "Pivotroom turns it into a short brief you check and approve." },
+      { icon: "event_repeat", title: "Every Monday at 8:00", body: "New matches for each interest, with the reason they fit. Only strong matches, never filler." },
+      { icon: "visibility_lock", title: "You choose who sees it", body: "Only you, you and your company admins (the default), or the whole company." },
+      { icon: "view_kanban", title: "Track every match", body: "Saved → Contacted → Interested → Meeting → Won, so discovery turns into real relationships." },
+    ],
+    steps: [
+      { title: "Write what you're looking for", body: "Distributors, suppliers, buyers, sponsors, financing partners and more." },
+      { title: "Approve the brief", body: "Check the summary and choose who can see it." },
+      { title: "Open Monday's matches", body: "Each with why it fits and a suggested next step." },
+      { title: "Reach out and track", body: "Contact the companies you like and move them through your pipeline." },
+    ],
+    faqs: [
+      { q: "Which plans include weekly opportunities?", a: "All paid plans: Starter (2 new interests a month), Growth (8) and Scale (16). The free trial includes one interest." },
+      { q: "What if there are no good matches this week?", a: "You'll see that honestly. We never force a match, and we keep looking." },
+      { q: "Do weekly matches use our AI allowance?", a: "No. Weekly opportunities never use your plan's AI allowance." },
+    ],
+    cta: { label: "See plans", href: "/#pricing" },
+  },
+  {
+    slug: "reaching-out",
+    title: "Reaching out to companies",
+    lead: "Contact matched companies inside Pivotroom. They accept or decline, and contact details are shared only when each side chooses to.",
+    image: "/images/how-4.svg",
+    facts: [
+      { value: "Consent", label: "before any contact details" },
+      { value: "AI", label: "drafts a tailored first message" },
+      { value: "1 place", label: "messages, files and meetings" },
+    ],
+    points: [
+      { icon: "draft", title: "A first message that fits", body: "Pivotroom drafts a short, tailored message from your need and their profile. You edit and send it." },
+      { icon: "how_to_reg", title: "They choose to accept", body: "The other company accepts or declines. No cold calls and no exposed phone numbers." },
+      { icon: "forum", title: "Talk in one place", body: "Messages, shared contact details when both agree, and meeting times in the same conversation." },
+      { icon: "event", title: "Agree a meeting", body: "Propose a time inside the conversation, online or in person." },
+    ],
+    steps: [
+      { title: "Pick a match", body: "From AI search or your Monday opportunities." },
+      { title: "Send a tailored message", body: "Start from the AI draft and make it yours." },
+      { title: "Wait for their answer", body: "You're told when they accept or decline." },
+      { title: "Meet and move forward", body: "Share contact details, agree a meeting, and track the result." },
+    ],
+    faqs: [
+      { q: "Can anyone message our company?", a: "Only companies on Pivotroom, through a request you can accept or decline. Your contact details stay private until you share them." },
+      { q: "Is there a limit?", a: "Yes, to keep requests meaningful: a company can start up to 10 new conversations a day." },
+    ],
+    cta: { label: "Create your company workspace", href: "/auth/signup?next=/app/onboarding" },
+  },
+  {
+    slug: "verified-companies",
+    title: "A verified company network",
+    lead: "Every company that appears in Pivotroom results has been checked. No scraped lists, no fake profiles.",
+    image: "/images/how-3.svg",
+    facts: [
+      { value: "TIN", label: "or business licence checked" },
+      { value: "60%+", label: "profile complete to appear" },
+      { value: "No", label: "scraped or bought lists" },
+    ],
+    points: [
+      { icon: "verified", title: "Checked before they appear", body: "Companies are verified with their business licence or TIN by our team." },
+      { icon: "fact_check", title: "Complete profiles only", body: "A company needs a complete enough profile (what it offers, needs and where it works) to be matched." },
+      { icon: "storefront", title: "Be found too", body: "Your verified profile lets other companies find you for what you offer, even on the free plan." },
+      { icon: "shield_lock", title: "Your data stays yours", body: "Licence documents are seen only by our verification team, and contact details only by companies you choose." },
+    ],
+    steps: [
+      { title: "Create a workspace", body: "Free to start, with no payment details." },
+      { title: "Complete your profile", body: "What you offer, what you need, and where you work." },
+      { title: "Get verified", body: "Upload your licence or enter your TIN; our team checks it." },
+      { title: "Start matching", body: "Appear in others' results and find the companies you need." },
+    ],
+    faqs: [
+      { q: "Who checks the companies?", a: "Pivotroom's own team reviews each company by hand before it can appear in anyone's results." },
+      { q: "Can a free company be found?", a: "Yes. Free company profiles can appear in other companies' results (from month 7 after launch, up to 3 times a month)." },
+    ],
+    cta: { label: "Create your company workspace", href: "/auth/signup?next=/app/onboarding" },
+  },
+  {
     slug: "expert-calls",
     title: "Expert calls",
     lead: "A one-to-one video call on Google Meet with someone who has already done what you're about to do.",
@@ -106,8 +220,8 @@ export const HOW_PAGES: HowPage[] = [
   },
   {
     slug: "pricing-and-payments",
-    title: "Pricing and payments",
-    lead: "The price on the profile is the price you pay. Here's how paying, receipts and refunds work.",
+    title: "Expert session prices and payments",
+    lead: "For expert sessions, the price on the profile is the price you pay. Here's how paying, receipts and refunds work.",
     image: "/images/how-3.svg",
     facts: [
       { value: "15%", label: "VAT included in every price" },

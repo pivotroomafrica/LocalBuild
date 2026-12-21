@@ -29,8 +29,8 @@ function activeHref(pathname: string, hrefs: string[]) {
 
 /**
  * Mobile bottom bar (app navbar guideline): five equal slots, 72px tall,
- * 24px icons with 12px labels, and a raised round "Find an expert" button
- * in the middle. The current page is highlighted. Profile goes to sign-in
+ * 24px icons with 12px labels, and a raised round Search button in the
+ * middle (AI search for companies and experts, in the company app). The current page is highlighted. Profile goes to sign-in
  * when signed out.
  */
 export function MobileTabBar(who: Who) {
@@ -40,7 +40,7 @@ export function MobileTabBar(who: Who) {
     ? { href: PROFILE, label: "Profile", icon: "person" }
     : { href: `/auth/login?next=${encodeURIComponent(PROFILE)}`, label: "Profile", icon: "person" };
   const signInPage = !who.isLoggedIn && pathname.startsWith("/auth/");
-  const current = activeHref(pathname, ["/", PROFILE, "/experts"]);
+  const current = activeHref(pathname, ["/", PROFILE, "/app"]);
   const isOn = (href: string) =>
     href.startsWith("/auth/login") ? signInPage : current === href.split("?")[0];
 
@@ -62,10 +62,10 @@ export function MobileTabBar(who: Who) {
     <nav className="mtabbar" aria-label="Main">
       {tab(home)}
       <Link
-        href="/experts"
-        className={current === "/experts" ? "mt-center on" : "mt-center"}
-        aria-label="Find an expert"
-        aria-current={current === "/experts" ? "page" : undefined}
+        href="/app"
+        className={current === "/app" ? "mt-center on" : "mt-center"}
+        aria-label="Search for companies and experts"
+        aria-current={current === "/app" ? "page" : undefined}
       >
         <span className="mt-fab">
           <span className="ms" aria-hidden="true">
@@ -80,10 +80,13 @@ export function MobileTabBar(who: Who) {
 
 /**
  * ☰ button for phones, opening a full-screen menu that drills down: the
- * sections (How we help, Find an expert, For experts, About us), then a
+ * sections (For companies, Experts, Guides, About us), then a
  * section's sub-pages with a Back button. In dashboards it also lists the
  * dashboard's own sections.
  */
+/** Sign-up that leads straight into creating a company workspace. */
+const START_HREF = `/auth/signup?next=${encodeURIComponent("/app/onboarding")}`;
+
 export function MobileMenu({
   who,
   sections,
@@ -199,8 +202,8 @@ export function MobileMenu({
                   </li>
                 ))}
               </ul>
-              <Link href="/experts" className="btn btn-ink md block" onClick={close}>
-                Find an expert
+              <Link href={who.isLoggedIn ? "/app" : START_HREF} className="btn btn-ink md block" onClick={close}>
+                {who.isLoggedIn ? "Open your workspace" : "Get started"}
               </Link>
             </div>
           ) : (
@@ -217,8 +220,8 @@ export function MobileMenu({
                   </li>
                 ))}
               </ul>
-              <Link href="/experts" className="btn btn-ink md block" onClick={close}>
-                Find an expert
+              <Link href={who.isLoggedIn ? "/app" : START_HREF} className="btn btn-ink md block" onClick={close}>
+                {who.isLoggedIn ? "Open your workspace" : "Get started"}
               </Link>
               <InstallAppButton className="in-menu" />
               <ThemeSwitch className="in-menu" />
