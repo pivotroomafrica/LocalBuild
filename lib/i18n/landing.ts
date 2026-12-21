@@ -64,6 +64,8 @@ export type LandingCopy = {
     note: string;
     groups: { title: string; rows: { label: string; values: string[]; soon?: boolean }[] }[];
   };
+  /** Companies can also book experts for a need (not the "become an expert" block). */
+  bookExperts: { title: string; lead: string; items: { icon: string; title: string; text: string }[]; cta: string };
   forExperts: { title: string; text: string; cta: string };
   faq: { title: string; items: { q: string; a: string }[] };
   finalCta: { title: string; text: string };
@@ -150,6 +152,17 @@ const en: LandingCopy = {
     taglines: ["For small teams starting to look for partners", "For growing companies with several teams", "For large companies sourcing across many teams"],
     monthly: ["About 1,250 ETB a month", "About 5,000 ETB a month", "About 10,000 ETB a month"],
     sixMonth: ["Or 8,250 ETB for 6 months", "Or 33,000 ETB for 6 months", "Or 66,000 ETB for 6 months"],
+  },
+  bookExperts: {
+    title: "Need advice? Book an expert for it.",
+    lead: "Some needs are best answered by a person who has done it. Alongside partner companies, Pivotroom connects you with vetted Ethiopian founders, executives and professionals — for exporting, financing, hiring, entering a new region and more.",
+    items: [
+      { icon: "person_search", title: "Describe it, we suggest them", text: "Write what you need help with. AI search suggests the experts whose experience fits, and says why." },
+      { icon: "verified_user", title: "Vetted, senior people", text: "Founders, executives and professionals, reviewed by our team before they appear." },
+      { icon: "schedule", title: "15 to 90 minutes, your way", text: "Online on Google Meet or in person, at a time that suits you." },
+      { icon: "payments", title: "Pay per session", text: "The price is shown up front and includes 15% VAT. No company plan needed to book." },
+    ],
+    cta: "Find an expert",
   },
   forExperts: {
     title: "Are you an expert?",
@@ -380,6 +393,17 @@ const am: LandingCopy = {
     taglines: ["አጋሮችን መፈለግ ለሚጀምሩ ትናንሽ ቡድኖች", "ብዙ ቡድኖች ላሏቸው እያደጉ ላሉ ድርጅቶች", "በብዙ ቡድኖች ለሚፈልጉ ትላልቅ ድርጅቶች"],
     monthly: ["በወር 1,250 ብር ገደማ", "በወር 5,000 ብር ገደማ", "በወር 10,000 ብር ገደማ"],
     sixMonth: ["ወይም ለ6 ወራት 8,250 ብር", "ወይም ለ6 ወራት 33,000 ብር", "ወይም ለ6 ወራት 66,000 ብር"],
+  },
+  bookExperts: {
+    title: "ምክር ያስፈልግዎታል? ለዚያው ባለሙያ ይያዙ።",
+    lead: "አንዳንድ ፍላጎቶች በተሻለ የሚመለሱት ከዚህ በፊት ባደረገው ሰው ነው። Pivotroom ከአጋር ኩባንያዎች በተጨማሪ ከተመረጡ የኢትዮጵያ መሥራቾች፣ ሥራ አስፈጻሚዎችና ባለሙያዎች ጋር ያገናኝዎታል — ለኤክስፖርት፣ ለፋይናንስ፣ ለቅጥር፣ ወደ አዲስ ክልል ለመግባት እና ለሌሎችም።",
+    items: [
+      { icon: "person_search", title: "ይግለጹት፣ እኛ እንጠቁማለን", text: "እገዛ የሚፈልጉበትን ይጻፉ። AI ፍለጋ ልምዳቸው የሚስማማ ባለሙያዎችን ከምክንያቱ ጋር ይጠቁማል።" },
+      { icon: "verified_user", title: "የተመረጡ ከፍተኛ ባለሙያዎች", text: "ከመታየታቸው በፊት በቡድናችን የተገመገሙ መሥራቾች፣ ሥራ አስፈጻሚዎችና ባለሙያዎች።" },
+      { icon: "schedule", title: "ከ15 እስከ 90 ደቂቃ፣ እንደ ምርጫዎ", text: "በGoogle Meet በኦንላይን ወይም በአካል፣ በሚመችዎ ሰዓት።" },
+      { icon: "payments", title: "በእያንዳንዱ ቀጠሮ ይክፈሉ", text: "ዋጋው አስቀድሞ ይታያል፣ 15% ቫትንም ያካትታል። ለመያዝ የኩባንያ ዕቅድ አያስፈልግም።" },
+    ],
+    cta: "ባለሙያ ያግኙ",
   },
   forExperts: {
     title: "ባለሙያ ነዎት?",

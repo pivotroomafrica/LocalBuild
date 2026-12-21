@@ -103,6 +103,27 @@ export function Landing({
         </ol>
       </section>
 
+      <section className="ld-section wrap" id="experts">
+        <h2 className="ld-h2">{copy.bookExperts.title}</h2>
+        <p className="ld-sub">{copy.bookExperts.lead}</p>
+        <div className="ld-features ld-features-4">
+          {copy.bookExperts.items.map((item) => (
+            <div key={item.title} className="ld-feature">
+              <span className="ms ld-feature-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="ld-ctas ld-ctas-left">
+          <Link href="/experts" className="btn btn-ink lg">
+            {copy.bookExperts.cta}
+          </Link>
+        </div>
+      </section>
+
       <section className="ld-section wrap" id="features">
         <h2 className="ld-h2">{copy.features.title}</h2>
         <p className="ld-sub">{copy.features.lead}</p>

@@ -33,28 +33,36 @@ deploy is about to happen. Tick each step; don't skip the "before" part.
 9. Upload the zip → **Extract**.
 10. **Start App**, then open the site and press **Ctrl+Shift+R**.
 
+## Open the site (remove the waitlist)
+
+11. Admin → Waitlist → turn the waitlist **off**. Do it right after the new
+  version is live, not before: until then the public would see the old site.
+  Turning it off also lets non-admins book experts again (the database refuses
+  bookings while it is on) and records the launch date that starts the
+  6-month free-company waiver.
+
 ## Check right after
 
-11. Home page, sign-in, and the company app load.
-12. `https://pivotroom.africa/robots.txt`, `/sitemap.xml`, `/llms.txt`,
+12. Home page (no waitlist), sign-in, and the company app load.
+13. `https://pivotroom.africa/robots.txt`, `/sitemap.xml`, `/llms.txt`,
     `/guides`, `/am`, `/am/guides` and `/opengraph-image` load.
-13. Run `INDEXNOW_KEY=<same key> npm run indexnow` to tell Bing about every page.
-14. Paste the home page link in Telegram or WhatsApp: the dark preview card
+14. Run `INDEXNOW_KEY=<same key> npm run indexnow` to tell Bing about every page.
+15. Paste the home page link in Telegram or WhatsApp: the dark preview card
     with "Find verified B2B partners…" shows.
 
 ## SEO and AI assistants (once, after the first deploy)
 
-15. If the host or Cloudflare has a "block AI bots" / "AI scrapers" switch,
+16. If the host or Cloudflare has a "block AI bots" / "AI scrapers" switch,
     turn it **off**.
-16. Google Search Console: add `pivotroom.africa`, verify (step 4), submit
+17. Google Search Console: add `pivotroom.africa`, verify (step 4), submit
     `https://pivotroom.africa/sitemap.xml`.
-17. Bing Webmaster Tools: same (Bing also feeds ChatGPT search and Copilot).
-18. Test previews: Facebook Sharing Debugger, LinkedIn Post Inspector, and
+18. Bing Webmaster Tools: same (Bing also feeds ChatGPT search and Copilot).
+19. Test previews: Facebook Sharing Debugger, LinkedIn Post Inspector, and
     Google's Rich Results Test on a guide page (FAQ and breadcrumbs).
-19. Ask partners (chambers of commerce, eTrade, press) to link to
+20. Ask partners (chambers of commerce, eTrade, press) to link to
     pivotroom.africa. Links and mentions are what make Google and AI
     assistants trust and recommend the site.
-20. Monthly: search "find distributors in Ethiopia" on Google and ask two or
+21. Monthly: search "find distributors in Ethiopia" on Google and ask two or
     three AI assistants; note whether Pivotroom appears. See `docs/AEO.md`.
-21. Before launch: a native speaker reviews the Amharic pages (`/am`,
+22. Before launch: a native speaker reviews the Amharic pages (`/am`,
     `/am/guides`, and the app's Amharic text).
