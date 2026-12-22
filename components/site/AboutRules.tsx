@@ -7,25 +7,39 @@ const RULES = [
     icon: "verified",
     title: "Verified only",
     body: "Every company is checked. Every expert is vetted. Nobody buys their way in.",
-    practice: "Companies are checked with their licence or TIN; every expert's application is reviewed.",
+    practice: [
+      "Our team checks every company's licence or TIN by hand.",
+      "Only complete profiles get matched.",
+      "Every expert's record is reviewed before listing.",
+    ],
   },
   {
     icon: "handshake",
     title: "Consent first",
     body: "Nobody gets your number, or sees what you are looking for, unless you say so.",
-    practice: "Companies accept or decline a request; contact details are shared only when both agree.",
+    practice: [
+      "Companies accept or decline each request.",
+      "Phone numbers stay private until both sides agree.",
+      "Matched companies never see what you wrote.",
+    ],
   },
   {
     icon: "target",
     title: "Honest matches",
     body: "One good match beats ten weak ones. We never pad a list to look busy.",
-    practice: "No good match this week? We say so, and keep looking.",
+    practice: [
+      "Every match comes with the reason it fits.",
+      "No good match this week? We say so, and keep looking.",
+    ],
   },
   {
     icon: "receipt_long",
     title: "Plain dealing",
     body: "The price you see is the price you pay. No surprises afterwards.",
-    practice: "Prices include 15% VAT, and plans don't renew automatically.",
+    practice: [
+      "Every price includes 15% VAT.",
+      "Plans don't renew automatically.",
+    ],
   },
 ];
 
@@ -42,7 +56,8 @@ export function AboutRules() {
           <span style={{ color: "var(--pr-blue)" }}>we don&apos;t bend</span>
         </h2>
         <p className="muted" style={{ margin: 0, maxWidth: "52ch" }}>
-          Every decision we make, from who gets listed to how money moves, is tested against these four.
+          Free plan or paid, company or expert: everyone on Pivotroom is held to
+          the same four rules. Here is what each one means in practice.
         </p>
       </div>
       <div className="rgridwrap">
@@ -59,10 +74,20 @@ export function AboutRules() {
                 <span className="d rt">{rule.title}</span>
                 <span className="rb">{rule.body}</span>
                 <span className="rfoot">
-                  <span className="ms" aria-hidden="true" style={{ fontSize: 20 }}>
-                    {rule.icon}
+                  <span className="rpractice">
+                    <span className="ms" aria-hidden="true">
+                      {rule.icon}
+                    </span>
+                    In practice
                   </span>
-                  <span>{rule.practice}</span>
+                  {rule.practice.map((line) => (
+                    <span key={line} className="rline">
+                      <span className="ms" aria-hidden="true">
+                        check
+                      </span>
+                      {line}
+                    </span>
+                  ))}
                 </span>
               </button>
             </div>

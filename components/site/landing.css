@@ -1052,3 +1052,51 @@
     font-size: 16px;
   }
 }
+
+/* ---------- More blue (owner feedback, 2026-12-22) ---------- */
+/* Headline accents may wrap inside section titles (the hero keeps nowrap). */
+.pr .ld-h2 .ld-accent {
+  white-space: normal;
+}
+.pr .ld-step-icon {
+  color: var(--pr-blue);
+}
+.pr .ld-stages li.won {
+  border-color: #2b4fe0;
+  background: #2b4fe0;
+  color: #ffffff;
+}
+/* Trust box: blue instead of black. Fixed white text so it reads the same in dark mode. */
+.pr .ld-safety {
+  background: linear-gradient(150deg, #4a6af0 0%, #2b4fe0 45%, #1a2f8f 100%);
+  color: #ffffff;
+}
+.pr .ld-safety .ld-accent {
+  color: #c9d4ff;
+}
+.pr .ld-safety-grid .ms {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.pr .ld-experts,
+.pr .ld-final {
+  background: var(--pr-blue-tint);
+}
+.pr .ld-experts p,
+.pr .ld-final p {
+  color: var(--pr-ink);
+  opacity: 0.8;
+}
+.pr .ld-final .btn-ink {
+  background: #2b4fe0;
+  border-color: #2b4fe0;
+  color: #ffffff;
+}
+.pr .ld-final .btn-ink:hover {
+  background: #1f3bae;
+  border-color: #1f3bae;
+}

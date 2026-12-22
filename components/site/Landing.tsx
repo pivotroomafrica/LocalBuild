@@ -101,7 +101,9 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap" id="how">
-        <h2 className="ld-h2">{copy.how.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.how.title} />
+        </h2>
         <ol className="ld-steps">
           {copy.how.steps.map((step, index) => (
             <li key={step.title}>
@@ -117,7 +119,9 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap" id="experts">
-        <h2 className="ld-h2">{copy.bookExperts.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.bookExperts.title} />
+        </h2>
         <p className="ld-sub">{copy.bookExperts.lead}</p>
         <div className="ld-features ld-features-4">
           {copy.bookExperts.items.map((item) => (
@@ -140,7 +144,9 @@ export function Landing({
       <section className="ld-section wrap" id="opportunities">
         <div className="ld-weekly">
           <div>
-            <h2 className="ld-h2">{copy.weekly.title}</h2>
+            <h2 className="ld-h2">
+              <Accent text={copy.weekly.title} />
+            </h2>
             {copy.weekly.lead ? (
               <p className="ld-sub">{copy.weekly.lead}</p>
             ) : null}
@@ -187,7 +193,9 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap" id="pipeline">
-        <h2 className="ld-h2">{copy.pipeline.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.pipeline.title} />
+        </h2>
         {copy.pipeline.lead ? (
           <p className="ld-sub">{copy.pipeline.lead}</p>
         ) : null}
@@ -231,7 +239,9 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap" id="teams">
-        <h2 className="ld-h2">{copy.teams.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.teams.title} />
+        </h2>
         {copy.teams.lead ? <p className="ld-sub">{copy.teams.lead}</p> : null}
         <div className="ld-teams">
           {copy.teams.items.map((item) => (
@@ -248,7 +258,9 @@ export function Landing({
 
       <section className="ld-section wrap" id="trust">
         <div className="ld-safety">
-          <h2 className="ld-h2">{copy.safety.title}</h2>
+          <h2 className="ld-h2">
+            <Accent text={copy.safety.title} />
+          </h2>
           {copy.safety.lead ? (
             <p className="ld-sub">{copy.safety.lead}</p>
           ) : null}
@@ -267,14 +279,18 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap" id="compare">
-        <h2 className="ld-h2">{copy.compare.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.compare.title} />
+        </h2>
         <p className="ld-sub">{copy.compare.lead}</p>
         <div className="ld-table-wrap">
           <table className="ld-table ld-compare">
             <thead>
               <tr>
                 <th scope="col">
-                  <span className="sr-only">{copy.compare.title}</span>
+                  <span className="sr-only">
+                    {copy.compare.title.replace("|", "")}
+                  </span>
                 </th>
                 {copy.compare.cols.map((col, index) => (
                   <th
@@ -308,7 +324,9 @@ export function Landing({
 
       {stats.length ? (
         <section className="ld-section wrap">
-          <h2 className="ld-h2">{copy.teaser.title}</h2>
+          <h2 className="ld-h2">
+            <Accent text={copy.teaser.title} />
+          </h2>
           <div className="ld-stats">
             {stats.map((stat) => (
               <div key={stat.label} className="ld-stat">
@@ -324,7 +342,9 @@ export function Landing({
       ) : null}
 
       <section className="ld-section wrap" id="pricing">
-        <h2 className="ld-h2">{copy.pricing.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.pricing.title} />
+        </h2>
         <p className="ld-sub">{copy.pricing.lead}</p>
         <div className="ld-plans">
           <div className="ld-plan ld-plan-free">
@@ -446,7 +466,9 @@ export function Landing({
       <section className="ld-section wrap">
         <div className="ld-experts">
           <div>
-            <h2 className="ld-h2">{copy.forExperts.title}</h2>
+            <h2 className="ld-h2">
+              <Accent text={copy.forExperts.title} />
+            </h2>
             {copy.forExperts.text ? <p>{copy.forExperts.text}</p> : null}
           </div>
           <Link href="/become-an-expert" className="btn btn-ink md">
@@ -456,7 +478,9 @@ export function Landing({
       </section>
 
       <section className="ld-section wrap">
-        <h2 className="ld-h2">{copy.faq.title}</h2>
+        <h2 className="ld-h2">
+          <Accent text={copy.faq.title} />
+        </h2>
         <div className="ld-faq">
           {copy.faq.items.map((item) => (
             <details key={item.q}>
@@ -469,7 +493,9 @@ export function Landing({
 
       <section className="ld-section wrap">
         <div className="ld-final">
-          <h2 className="ld-h2">{copy.finalCta.title}</h2>
+          <h2 className="ld-h2">
+            <Accent text={copy.finalCta.title} />
+          </h2>
           {copy.finalCta.text ? <p>{copy.finalCta.text}</p> : null}
           <Link href={startHref} className="btn btn-ink lg">
             {startLabel}
@@ -477,6 +503,18 @@ export function Landing({
         </div>
       </section>
     </div>
+  );
+}
+
+/** Headline with an optional blue part: everything after "|" is blue. */
+function Accent({ text }: { text: string }) {
+  const at = text.indexOf("|");
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="ld-accent">{text.slice(at + 1)}</span>
+    </>
   );
 }
 

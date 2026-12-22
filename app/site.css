@@ -8437,3 +8437,77 @@ a.hws-card:hover,
   width: 100%;
   justify-content: center;
 }
+
+/* ---------- About: more blue (owner feedback, 2026-12-22) ---------- */
+.pr .nums .d {
+  color: var(--pr-blue);
+}
+.pr .nums > div {
+  border-top-color: var(--pr-blue);
+}
+.pr .ctas2 a.blue {
+  background: var(--pr-blue-tint);
+}
+.pr .ctas2 a.blue:hover {
+  background: #2b4fe0;
+  color: #ffffff;
+}
+.pr .ctas2 a.blue:hover span {
+  color: #ffffff !important;
+}
+/* The selected rule card is blue, not grey. Fixed white text: the blue stays in dark mode. */
+.pr .rcard.on {
+  background: linear-gradient(165deg, #6f88f5 0%, #2b4fe0 50%, #1a2f8f 100%);
+  border-color: #2b4fe0;
+  color: #ffffff;
+  box-shadow: 0 30px 50px -20px rgba(43, 79, 224, 0.5);
+}
+.pr .rcard.on .rtag {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.pr .rcard.on .rb,
+.pr .rcard.on .rfoot {
+  color: #dfe5ff;
+}
+/* "In practice" list inside each rule (merged from the company checks). */
+.pr .rcard .rfoot {
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pr-line);
+  width: 100%;
+}
+.pr .rcard.on .rfoot {
+  border-top-color: rgba(255, 255, 255, 0.25);
+}
+.pr .rcard .rpractice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pr-blue);
+}
+.pr .rcard.on .rpractice {
+  color: #ffffff;
+}
+.pr .rcard .rpractice .ms {
+  font-size: 18px;
+}
+.pr .rcard .rline {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.pr .rcard .rline .ms {
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--pr-blue);
+}
+.pr .rcard.on .rline .ms {
+  color: #ffffff;
+}

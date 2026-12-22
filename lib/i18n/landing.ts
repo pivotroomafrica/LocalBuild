@@ -10,6 +10,7 @@ export type LandingCopy = {
   nav: { signIn: string; start: string; waitlist: string };
   hero: { kicker: string; title: string; /** Second part of the headline, shown in blue. */ titleAccent?: string; lead: string; ctaStart: string; ctaWaitlist: string; ctaExperts: string };
   preview: { request: string; q1: string; q1a: string; q2: string; q2a: string; experts: string; companies: string };
+  /** Section titles: text after "|" is shown in blue. */
   how: { title: string; steps: { title: string; icon: string; text?: string }[] };
   weekly: {
     title: string;
@@ -91,7 +92,7 @@ const en: LandingCopy = {
     companies: "Companies that fit",
   },
   how: {
-    title: "Three steps to the right introduction",
+    title: "Three steps to |the right introduction",
     steps: [
       { title: "Say what you need", icon: "edit_note", text: "In your own words, English or Amharic." },
       { title: "Tap three answers", icon: "touch_app", text: "Only what changes who you should meet." },
@@ -99,7 +100,7 @@ const en: LandingCopy = {
     ],
   },
   weekly: {
-    title: "Tell us once. New matches every Monday.",
+    title: "Tell us once. |New matches every Monday.",
     lead: "Save what you're looking for once. Pivotroom keeps looking while you work.",
     points: [
       { icon: "edit_note", title: "In your own words", text: "\"Distributors in Oromia for our new juice.\" That's enough." },
@@ -116,14 +117,14 @@ const en: LandingCopy = {
     },
   },
   teaser: {
-    title: "Who you'll meet",
+    title: "Who |you'll meet",
     experts: "vetted experts",
     fields: "fields",
     companies: "verified companies",
     note: "Profiles open after you sign in.",
   },
   pricing: {
-    title: "One plan for the whole team",
+    title: "One plan for |the whole team",
     lead: "Paid for 12 or 6 months. Every price includes 15% VAT. Expert sessions are paid per booking.",
     perYear: "per year, incl. VAT",
     choose: "Choose",
@@ -153,7 +154,7 @@ const en: LandingCopy = {
     sixMonth: ["Or 8,250 ETB for 6 months", "Or 33,000 ETB for 6 months", "Or 66,000 ETB for 6 months"],
   },
   bookExperts: {
-    title: "Need advice? Book someone who has done it.",
+    title: "Need advice? |Book someone who has done it.",
     lead: "Someone in Ethiopia has already done it. Book time with them.",
     items: [
       { icon: "person_search", title: "AI suggests who fits", text: "Describe the problem. See who has solved it." },
@@ -164,12 +165,12 @@ const en: LandingCopy = {
     cta: "Find an expert",
   },
   forExperts: {
-    title: "Are you the person others should meet?",
+    title: "Are you the person |others should meet?",
     text: "Companies are looking for what you know. Get paid for your time.",
     cta: "Become an expert",
   },
   faq: {
-    title: "Questions, answered",
+    title: "Questions, |answered",
     items: [
       { q: "What is an interest?", a: "Something your company is looking for: distributors, suppliers, buyers, financing. You write it in your own words. Pivotroom matches it against verified companies every week. Starter includes 2 new interests a month, Growth 8 and Scale 16." },
       { q: "Is there a free trial?", a: "Yes. Write one interest and get up to 3 verified companies that fit straight away, plus up to 3 more the next Monday. After that we show you how many more we found. Choose a plan during the 14-day trial or within 7 days after and get 13 months for the price of 12 (or 2 extra weeks on a 6-month plan). No payment details needed to start." },
@@ -180,7 +181,7 @@ const en: LandingCopy = {
   },
   trust: ["Verified companies only", "Contact only with consent", "English and Amharic"],
   pipeline: {
-    title: "A match is a start. A deal is the point.",
+    title: "A match is a start. |A deal is the point.",
     lead: "Track every introduction, from first match to signed deal.",
     stages: ["New", "Saved", "Reviewing", "Contacted", "Interested", "Meeting", "Negotiation", "Won"],
     card: {
@@ -194,7 +195,7 @@ const en: LandingCopy = {
     },
   },
   teams: {
-    title: "Every team has someone it needs to meet",
+    title: "Every team has |someone it needs to meet",
     lead: "Each team writes its own interests. For example:",
     items: [
       { icon: "storefront", title: "Sales and distribution", example: "“Distributors with their own trucks in Amhara and Tigray.”" },
@@ -206,7 +207,7 @@ const en: LandingCopy = {
     ],
   },
   safety: {
-    title: "An introduction is only as good as the trust behind it",
+    title: "An introduction is only as good as |the trust behind it",
     lead: "These rules apply to every company on Pivotroom. No exceptions.",
     items: [
       { icon: "verified", title: "Every company verified", text: "Licence or TIN checked before it appears." },
@@ -216,7 +217,7 @@ const en: LandingCopy = {
     ],
   },
   compare: {
-    title: "Why not just ask around?",
+    title: "Why not just |ask around?",
     lead: "Asking around works, if you already know the right people.",
     cols: ["Pivotroom", "Business directories", "Cold calls and social media"],
     legend: { yes: "Yes", part: "Partly", no: "No" },
@@ -281,7 +282,7 @@ const en: LandingCopy = {
     ],
   },
   finalCta: {
-    title: "Find out who you should meet.",
+    title: "Find out who |you should meet.",
     text: "Write your first interest today. Your first matches can arrive the same day.",
   },
   langLabel: "Language",

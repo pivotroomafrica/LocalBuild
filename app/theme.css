@@ -309,3 +309,11 @@
 :root[data-theme="dark"] .themed-dark {
   display: revert !important;
 }
+
+/* ---------- Dark: About rule cards (light card background otherwise hides the text) ---------- */
+:root[data-theme="dark"] .pr .rcard:not(.on) {
+  background: #15171b;
+}
+:root[data-theme="dark"] .pr .rcard:not(.on):hover {
+  background: #1c1f24;
+}
